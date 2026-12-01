@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { waDisplay, waSalesUrl } from '../site';
 
 // Text is the Kebijakan Privasi document as issued; edit here when legal revises it.
 const sections = [
@@ -8,6 +9,7 @@ const sections = [
   { id: 'data', title: 'Data Pribadi yang Dikumpulkan' },
   { id: 'tujuan', title: 'Tujuan dan Dasar Pemrosesan' },
   { id: 'pengungkapan', title: 'Pengungkapan dan Integrasi Pihak Ketiga' },
+  { id: 'aplikasi', title: 'Aplikasi Qash Mobile (Android)' },
   { id: 'keamanan', title: 'Penyimpanan, Keamanan, dan Transfer Data' },
   { id: 'hak', title: 'Hak Subjek Data Pribadi' },
   { id: 'umum', title: 'Ketentuan Umum' },
@@ -72,6 +74,25 @@ const sections = [
         <p>Data Pribadi dapat diungkapkan kepada Mitra Pembayaran untuk memproses transaksi on-gateway, Merchant atas data Pengguna Akhir dan Staf Merchant yang bersangkutan, penyedia infrastruktur teknologi yang bertindak sebagai Prosesor Data Pribadi, instansi pemerintah atau penegak hukum sepanjang diwajibkan peraturan perundang-undangan, dan calon penerima dalam hal penggabungan, akuisisi, atau pengalihan usaha Qash. Qash tidak menjual Data Pribadi kepada pihak ketiga untuk kepentingan komersial di luar tujuan dalam kebijakan ini.</p>
         <p>Layanan dapat terintegrasi dengan sistem pihak ketiga, termasuk Mitra Pembayaran. Kebijakan Privasi ini tidak berlaku atas praktik pihak ketiga tersebut. Pengguna disarankan membaca kebijakan privasi pihak ketiga sebelum menggunakan fitur terkait. Data yang telah diungkapkan kepada pihak ketiga berada di luar kendali Qash.</p>
 
+        <h2 id="aplikasi">Aplikasi Qash Mobile (Android)</h2>
+        <p>Bagian ini berlaku khusus untuk aplikasi Android Qash Mobile (ID paket <code>mobile.qash.production</code>), yaitu aplikasi print station yang digunakan Merchant dan Staf Merchant untuk mencetak struk pelanggan, tiket dapur dan pelayan, slip QR meja, dan laporan sesi kasir melalui printer Bluetooth, serta untuk melihat ringkasan penjualan outlet. Aplikasi ini tidak ditujukan untuk Pengguna Akhir maupun anak-anak dan tidak memerlukan pembuatan akun; perangkat dihubungkan ke print station Merchant menggunakan kode aktivasi dari backoffice.</p>
+        <p>Data yang dikirim aplikasi ke server Qash:</p>
+        <ul>
+          <li>Kode aktivasi yang dimasukkan Staf Merchant untuk menghubungkan perangkat dengan print station.</li>
+          <li>Nama produsen dan model perangkat, yang ditampilkan di backoffice Merchant untuk mengenali perangkat.</li>
+          <li>Status koneksi printer dan nama printer Bluetooth yang terhubung, agar Merchant mengetahui apabila printer terputus.</li>
+          <li>Status setiap tugas cetak (berhasil atau gagal).</li>
+        </ul>
+        <p>Data yang disimpan pada perangkat: token akses print station, alamat server Merchant, dan antrean tugas cetak. Tugas cetak dapat memuat nama Pengguna Akhir, rincian pesanan, dan nilai transaksi. Data tersebut diterima dari server Merchant semata untuk dicetak dan tidak dikirim ke pihak lain. Tugas yang berhasil dicetak dihapus dari perangkat saat aplikasi dibuka kembali, tugas yang belum tercetak dihapus setelah 2 (dua) jam, dan paling banyak 20 (dua puluh) tugas gagal terakhir disimpan untuk dicetak ulang. Nomor tugas yang telah dicetak disimpan selama 24 (dua puluh empat) jam untuk mencegah cetak ganda.</p>
+        <p>Izin perangkat yang digunakan:</p>
+        <ul>
+          <li><strong>Bluetooth</strong>, untuk mencari dan terhubung ke printer.</li>
+          <li><strong>Lokasi</strong>, hanya diminta pada Android 11 ke bawah karena sistem Android mewajibkannya untuk memindai perangkat Bluetooth. Aplikasi tidak membaca, menyimpan, atau mengirim lokasi perangkat.</li>
+          <li><strong>Notifikasi, layanan latar depan, dan pengecualian penghematan baterai</strong>, agar print station tetap menerima dan mencetak tugas saat aplikasi berjalan di latar belakang serta menampilkan statusnya.</li>
+        </ul>
+        <p>Aplikasi tidak memuat iklan, tidak menggunakan layanan analitik atau pelacakan pihak ketiga, dan hanya berkomunikasi dengan server Qash melalui koneksi terenkripsi (HTTPS). Data dari aplikasi tidak dijual dan hanya diungkapkan sebagaimana diatur pada bagian Pengungkapan dan Integrasi Pihak Ketiga.</p>
+        <p>Menghapus aplikasi atau data aplikasi akan menghapus seluruh data yang tersimpan di perangkat. Merchant dapat menonaktifkan perangkat kapan saja dari halaman Print Stations di backoffice. Permintaan penghapusan data perangkat yang tersimpan di server Qash dapat diajukan melalui WhatsApp Qash di <a href={waSalesUrl}>{waDisplay}</a>.</p>
+
         <h2 id="keamanan">Penyimpanan, Keamanan, dan Transfer Data</h2>
         <p>Qash menerapkan enkripsi data sensitif, kontrol akses berbasis peran pada dasbor, POS, dan backoffice, serta pencatatan log akses untuk mencegah akses tidak sah. Pengguna bertanggung jawab menjaga kerahasiaan kredensial akunnya dan wajib segera melaporkan kepada Qash apabila terjadi penggunaan akun secara tidak sah.</p>
         <p>Data disimpan selama Pengguna menggunakan Layanan dan untuk jangka waktu tertentu setelahnya, sepanjang diperlukan untuk memenuhi tujuan pemrosesan atau kewajiban penyimpanan dokumen keuangan sesuai peraturan yang berlaku.</p>
@@ -88,7 +109,7 @@ const sections = [
           <li>Mengajukan keberatan atas keputusan yang semata didasarkan pada pemrosesan otomatis.</li>
           <li>Menggugat dan menerima ganti rugi atas pelanggaran pemrosesan datanya.</li>
         </ol>
-        <p>Permintaan diajukan melalui kontak resmi Qash, atau kepada Merchant terkait untuk data yang dikumpulkan melalui Merchant.</p>
+        <p>Permintaan diajukan melalui WhatsApp Qash di <a href={waSalesUrl}>{waDisplay}</a>, atau kepada Merchant terkait untuk data yang dikumpulkan melalui Merchant.</p>
 
         <h2 id="umum">Ketentuan Umum</h2>
         <p>Qash dapat mengubah Kebijakan Privasi ini sewaktu-waktu. Perubahan akan diberitahukan melalui Layanan sebelum berlaku efektif. Penggunaan Layanan setelah perubahan berlaku dianggap sebagai persetujuan atas perubahan tersebut.</p>
