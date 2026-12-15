@@ -70,6 +70,13 @@ img { max-width: 100%; height: auto; }
 
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
 
+/* First-visit logo splash (Layout.astro): the head script adds html.splash, the body script fades it out. */
+#splash { display: none; }
+.splash #splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--navy); transition: opacity 600ms var(--ease), visibility 600ms; }
+.splash-out #splash { opacity: 0; visibility: hidden; }
+#splash img { width: clamp(5.5rem, 10vw, 8rem); }
+html.splash { overflow: hidden; }
+
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: 0.6rem 1rem; background: var(--navy); color: var(--white); border-radius: 999px; text-decoration: none; }
 .skip:focus { top: 1rem; }
 

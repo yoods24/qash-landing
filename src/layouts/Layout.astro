@@ -60,12 +60,42 @@ const organization = {
     <Font cssVariable="--font-jost" preload />
     <Font cssVariable="--font-hanken" preload />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Only the first page of a visit (per tab) gets the logo splash; client-side page changes never show it.
+      try {
+        if (!sessionStorage.getItem('qash-splash')) {
+          sessionStorage.setItem('qash-splash', '1');
+          document.documentElement.classList.add('splash');
+        }
+      } catch {}
+    </script>
     <ClientRouter />
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b1689060e9f546bda05c1c4aa8079bdb"}'></script>
 
   </head>
   <body>
+    <div id="splash" aria-hidden="true"><img alt="" width="1000" height="1000" /></div>
+    <script is:inline>
+      // Holds the splash until the logo animation (1.98s) has played and the page has loaded, then fades it out.
+      // The src is set here so later pages never download the logo; window.splashDone starts the page's own motion.
+      window.splashDone = new Promise((done) => {
+        const root = document.documentElement;
+        if (!root.classList.contains('splash')) return done();
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const img = document.querySelector('#splash img');
+        const played = new Promise((r) => (img.onload = img.onerror = r))
+          .then(() => wait(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2300));
+        img.src = '/qash-logo-intro.svg';
+        const loaded = document.readyState === 'complete' || new Promise((r) => addEventListener('load', r, { once: true }));
+        // ponytail: 8s cap so a hung request never traps visitors behind the splash.
+        Promise.race([Promise.all([played, loaded]), wait(8000)]).then(() => {
+          root.classList.add('splash-out');
+          done();
+          setTimeout(() => root.classList.remove('splash', 'splash-out'), 700);
+        });
+      });
+    </script>
     <a href="#main" class="skip">Langsung ke konten</a>
 
     <header class="site-header" transition:persist="site-header">
@@ -268,12 +298,14 @@ const organization = {
         });
       }
 
-      document.addEventListener('astro:page-load', init);
+      // On the first visit the entrance motion waits until the logo splash starts fading, so it plays in view.
+      const start = () => ((window as Window & { splashDone?: Promise<void> }).splashDone ?? Promise.resolve()).then(init);
+      document.addEventListener('astro:page-load', start);
       document.addEventListener('astro:before-swap', resetMotion);
       // The router copies <html> attributes from the fetched page, which never has the class the inline head script adds.
       document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
       // The dev server can finish loading the page before this module has run, so the event above is already gone.
-      if (document.readyState === 'complete') init();
+      if (document.readyState === 'complete') start();
     </script>
   </body>
 </html>

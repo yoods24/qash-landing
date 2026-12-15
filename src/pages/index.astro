@@ -275,6 +275,8 @@ const faqLd = {
     :global(html.js) .vh-media { clip-path: inset(0 0 0 100%); animation: vh-safety 0s linear 2.5s forwards; }
     :global(html.js) .swoosh, :global(html.js) .vh-tag span { opacity: 0; animation: vh-safety 0s linear 2.5s forwards; }
     @keyframes vh-safety { to { clip-path: none; opacity: 1; } }
+    /* The first-visit logo splash holds the intro back, so the safety clock waits for it too. */
+    :global(html.splash) .vh-media, :global(html.splash) .swoosh, :global(html.splash) .vh-tag span { animation-play-state: paused; }
   }
 
   /* ── Collage: brand photography, colour blocks, big type (guideline F3 Visual Amplification) ── */
