@@ -8,6 +8,7 @@ import FeatureMenu from '../components/FeatureMenu.astro';
 import MegaMenu from '../components/MegaMenu.astro';
 import NavItem from '../components/NavItem.astro';
 import { businessFoot, businessGroups, featureFoot, featureGroups, guides } from '../nav';
+import { perMonth, rp } from '../pricing';
 import { appUrl, wa, waUrl, waSalesUrl, waDisplay, waNumber } from '../site';
 
 interface Props {
@@ -110,7 +111,7 @@ const organization = {
         <nav class="links" aria-label="Utama">
           <div class="has-menu has-mega">
             <button type="button" aria-expanded="false" aria-controls="mega-fitur" data-section="/fitur">Fitur <span class="chev" set:html={chevron} /></button>
-            <MegaMenu id="mega-fitur" label="Fitur" groups={featureGroups} foot={featureFoot} dense />
+            <MegaMenu id="mega-fitur" label="Fitur" groups={featureGroups} foot={featureFoot} />
           </div>
           <div class="has-menu has-mega">
             <button type="button" aria-expanded="false" aria-controls="mega-usaha" data-section="/jenis-usaha">Jenis usaha <span class="chev" set:html={chevron} /></button>
@@ -121,6 +122,7 @@ const organization = {
             <ul class="pop" id="pop-panduan">{guides.map((g) => <li><NavItem {...g} /></li>)}</ul>
           </div>
           <a href="/harga">Harga</a>
+          <a href={waUrl} class="demo">Jadwalkan demo</a>
         </nav>
 
         <div class="actions">
@@ -177,7 +179,7 @@ const organization = {
       <div class="container foot">
         <div class="foot-brand">
           <img src={logotypeOrange.src} width={logotypeOrange.width} height={logotypeOrange.height} alt="Qash" loading="lazy" />
-          <p>Sistem operasional F&amp;B lengkap untuk kedai, kafe, dan restoran di Indonesia. Gratis untuk pemilik usaha, Rp1.000 per transaksi.</p>
+          <p>Sistem operasional F&amp;B lengkap untuk kedai, kafe, dan restoran di Indonesia. Mulai {rp(perMonth(1))} per bulan, atau Rp1.000 per transaksi yang dibayar pelanggan.</p>
           <a href={waSalesUrl} class="btn btn-ghost-light btn-sm"><span class="btn-icon" set:html={icons.whatsapp} />{waDisplay}</a>
         </div>
         <nav aria-label="Produk">
@@ -217,6 +219,15 @@ const organization = {
       import '../scripts/zoom';
       import '../scripts/cursor';
 
+      // A page whose hero runs under the header marks the section after it with data-nav-solid: the header is see-through
+      // until that section reaches it.
+      function headerOnScroll() {
+        const header = document.querySelector<HTMLElement>('.site-header')!;
+        const next = document.querySelector('[data-nav-solid]');
+        header.classList.toggle('scrolled', scrollY > 8);
+        header.classList.toggle('past', !!next && next.getBoundingClientRect().top <= header.offsetHeight);
+      }
+
       function init() {
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -243,9 +254,7 @@ const organization = {
         const header = document.querySelector<HTMLElement>('.site-header');
         if (header && !header.dataset.bound) {
           header.dataset.bound = '1';
-          const onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
-          addEventListener('scroll', onScroll, { passive: true });
-          onScroll();
+          addEventListener('scroll', headerOnScroll, { passive: true });
 
           // Desktop menus, one open at a time. A mouse opens them by resting on the item and closes them by leaving;
           // the short waits let a pointer cross the bar or cut a corner without flipping menus. Touch and keyboard
@@ -281,7 +290,18 @@ const organization = {
               if (to && !wrap.contains(to) && wrap.classList.contains('open')) openMenu(null);
             });
           });
-          document.addEventListener('click', (e) => { if (!wraps.some((w) => w.contains(e.target as Node))) openMenu(null); });
+          document.addEventListener('click', (e) => {
+            // A button on the page can open a menu too: data-menu="usaha". On phones it is the drawer's panel.
+            const name = (e.target as Element).closest<HTMLElement>('[data-menu]')?.dataset.menu;
+            const wrap = name && header.querySelector(`#mega-${name}`)!.closest<HTMLElement>('.has-menu')!;
+            if (wrap && wrap.offsetParent) {
+              openMenu(wrap);
+              wrap.querySelector('button')!.focus({ preventScroll: true }); // so Escape and Tab work from there
+            } else if (name) {
+              header.querySelector<HTMLElement>('.burger')!.click();
+              header.querySelector<HTMLElement>(`[data-go="${name}"]`)!.click();
+            } else if (!wraps.some((w) => w.contains(e.target as Node))) openMenu(null);
+          });
           document.addEventListener('keydown', (e) => {
             const open = wraps.find((w) => w.classList.contains('open'));
             if (e.key !== 'Escape' || !open) return;
@@ -349,6 +369,8 @@ const organization = {
           });
         }
 
+        headerOnScroll();
+
         // Mark the current page in the nav.
         const path = location.pathname.replace(/\/$/, '') || '/';
         document.querySelectorAll<HTMLAnchorElement>('.site-header .links > a, .site-header .menu a').forEach((a) => {
@@ -370,7 +392,7 @@ const organization = {
             for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
             document.body.classList.toggle('cta-visible', visible.size > 0);
           });
-          document.querySelectorAll('main .btn-primary').forEach((b) => io.observe(b));
+          document.querySelectorAll('main .btn-primary, .plan .btn').forEach((b) => io.observe(b));
           w.__ctaIO = io;
         }
 
@@ -403,21 +425,34 @@ const organization = {
     z-index: 30;
     container-type: inline-size;
     background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(14px); /* first: after the plain one, the build drops the plain one */
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid transparent;
-    transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease);
+    transition: border-color 300ms var(--ease), background-color 300ms var(--ease);
   }
   .site-header:has(.has-menu.open) { background: var(--white); border-bottom-color: var(--line); }
   /* The page steps back while a mega menu is open. */
   .site-header::before { content: ''; position: absolute; inset: 100% 0 auto; z-index: -1; height: calc(100vh - 4.75rem); background: rgba(13, 25, 72, 0.4); opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease); }
   .site-header:has(.has-mega.open)::before { opacity: 1; }
-  .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 12px 32px -24px rgba(13, 25, 72, 0.4); }
+  .site-header.scrolled { border-bottom-color: var(--line); }
+  /* See-through over a dark hero, white from the [data-nav-solid] section on or while a menu is open. Only the bar's own
+     items turn white: the menus and the drawer inside the header keep their ink. */
+  .site-header.past { background: var(--white); }
+  .links > a, .has-menu > button, .burger span { transition: color 300ms var(--ease), background-color 300ms var(--ease); }
+  :global(html.js:has([data-nav-solid])) .site-header:not(.past, :has(.has-menu.open)) {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+    .links > a, .has-menu > button { color: var(--white); }
+    .burger span { background: var(--white); }
+    .actions .btn { border-color: var(--white); background: var(--white); } /* orange would vanish on the orange video */
+  }
   .bar { position: relative; display: flex; align-items: center; gap: 2rem; min-height: 4.75rem; }
   .brand { display: inline-flex; }
   .brand img { display: block; height: 2rem; width: auto; }
 
-  .links { display: flex; align-items: center; align-self: stretch; gap: clamp(1rem, 2.5vw, 2rem); margin-right: auto; font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
+  .links { display: flex; align-items: center; align-self: stretch; gap: clamp(1rem, 3.3vw, 2rem); margin-right: auto; font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
   .links > a, .links button {
     position: relative;
     display: inline-flex;
@@ -477,6 +512,9 @@ const organization = {
   .has-menu.open .pop { display: grid; opacity: 1; transform: none; }
   @starting-style { .has-menu.open .pop { opacity: 0; transform: translateY(-6px) scale(0.97); } }
   .swap .pop { transition: none; }
+
+  /* On a tablet the demo button gives its room to the menu items and joins them as a link. */
+  .links .demo { display: none; color: var(--orange-text); }
 
   .actions { display: flex; align-items: center; gap: 1rem; }
   .signin { font-family: var(--font-display); font-weight: 600; text-decoration: none; }
@@ -545,14 +583,16 @@ const organization = {
   .back .go { transform: rotate(90deg); color: var(--ink); }
 
   @media (max-width: 1080px) {
-    .links, .signin { display: none; }
-    .actions { margin-left: auto; }
-    .bar { position: static; }
-    .menu { display: block; }
-    :global(html:has(.site-header .menu.open)) { overflow: hidden; }
+    .actions { display: none; }
+    .links .demo { display: inline-flex; }
+    /* From here down the bar's items reach over the hero's video: dark glass, which the dark panel itself hides. */
+    :global(html.js:has([data-nav-solid])) .site-header:not(.past, :has(.has-menu.open)) { background: rgba(19, 19, 19, 0.66); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   }
-  @media (max-width: 480px) {
-    .actions .btn { display: none; }
+  @media (max-width: 700px) {
+    .links { display: none; }
+    .bar { position: static; }
+    .menu { display: block; margin-left: auto; }
+    :global(html:has(.site-header .menu.open)) { overflow: hidden; }
   }
 
   /* Sticky WhatsApp button for phones; hidden while a primary button is on screen (body.cta-visible). */

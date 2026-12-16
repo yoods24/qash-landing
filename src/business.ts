@@ -54,7 +54,7 @@ export const businesses = {
     name: 'Coffee Shop', icon: icons.coffee,
     seo: {
       title: 'Sistem operasional untuk Coffee Shop — Qash',
-      description: 'Kasir, stok dan resep, add-on, promo, bundling, dan laporan dalam satu sistem untuk coffee shop. Gratis untuk pemilik usaha: Rp1.000 per transaksi.',
+      description: 'Kasir, stok dan resep, add-on, promo, bundling, dan laporan dalam satu sistem untuk coffee shop. Semua modul termasuk di setiap paket.',
     },
     photo: photos.coffeeShop, side: 'right',
     h1: 'Antrean panjang, kopi tetap jalan.',
@@ -67,7 +67,7 @@ export const businesses = {
     },
     more: {
       title: 'Tambahkan saat Anda butuh.',
-      text: 'Semuanya sudah ada di akun Anda dan siap dipakai. Nyalakan yang perlu sekarang, sisanya kapan saja. Biayanya tetap Rp1.000 per transaksi.',
+      text: 'Semuanya sudah ada di akun Anda dan siap dipakai. Nyalakan yang perlu sekarang, sisanya kapan saja, tanpa biaya tambahan.',
       show: ['website', 'hrm', 'pesan-online', 'absensi', 'layar-dapur', 'meja', 'pelanggan', 'produksi', 'pembelian', 'pelayan'],
     },
   },
@@ -75,7 +75,7 @@ export const businesses = {
     name: 'Bakery & pastry', icon: icons.bread,
     seo: {
       title: 'Sistem operasional untuk Bakery & pastry — Qash',
-      description: 'Daftar produksi harian, stok tepung sampai roti jadi, paket, dan kasir dalam satu sistem untuk bakery dan pastry. Rp1.000 per transaksi, semua modul termasuk.',
+      description: 'Daftar produksi harian, stok tepung sampai roti jadi, paket, dan kasir dalam satu sistem untuk bakery dan pastry. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: bakeryHero,
@@ -94,7 +94,7 @@ export const businesses = {
     },
     more: {
       title: 'Kalau bakery Anda juga punya meja.',
-      text: 'Tambahkan layar untuk bar kopi, denah meja, atau belanja bahan per pemasok. Semuanya sudah ada di akun Anda, dengan biaya yang sama: Rp1.000 per transaksi.',
+      text: 'Tambahkan layar untuk bar kopi, denah meja, atau belanja bahan per pemasok. Semuanya sudah ada di akun Anda, tanpa biaya tambahan.',
       show: ['website', 'hrm', 'pembelian', 'add-on', 'pelanggan', 'promo', 'absensi', 'layar-dapur', 'meja', 'pelayan'],
     },
   },
@@ -102,7 +102,7 @@ export const businesses = {
     name: 'Quick service', icon: icons.burger,
     seo: {
       title: 'Sistem operasional untuk Quick service — Qash',
-      description: 'Kasir cepat, layar dapur, add-on, dan paket untuk restoran quick service: bayar di depan, dapur langsung mulai. Rp1.000 per transaksi tanpa biaya bulanan.',
+      description: 'Kasir cepat, layar dapur, add-on, dan paket untuk restoran quick service: bayar di depan, dapur langsung mulai. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: quickServiceHero,
@@ -121,7 +121,7 @@ export const businesses = {
     },
     more: {
       title: 'Sisanya menyusul setelah dapur lancar.',
-      text: 'Stok per resep, jadwal shift, atau website sendiri: nyalakan kapan saja dari akun yang sama. Tidak ada paket lain yang harus dibeli, tetap Rp1.000 per transaksi.',
+      text: 'Stok per resep, jadwal shift, atau website sendiri: nyalakan kapan saja dari akun yang sama. Setiap paket sudah memuat semuanya.',
       show: ['website', 'hrm', 'stok', 'promo', 'absensi', 'pembelian'],
     },
   },
@@ -129,7 +129,7 @@ export const businesses = {
     name: 'Restoran & rumah makan', icon: icons.restaurant,
     seo: {
       title: 'Sistem operasional untuk Restoran & rumah makan — Qash',
-      description: 'Denah meja, aplikasi pelayan, layar dapur, kasir, dan stok bahan dalam satu sistem untuk restoran dan rumah makan. Rp1.000 per transaksi, tanpa biaya bulanan.',
+      description: 'Denah meja, aplikasi pelayan, layar dapur, kasir, dan stok bahan dalam satu sistem untuk restoran dan rumah makan. Semua modul termasuk di setiap paket.',
     },
     photo: restaurant, side: 'left',
     h1: 'Meja tujuh tambah nasi.',
@@ -142,7 +142,7 @@ export const businesses = {
     },
     more: {
       title: 'Saat restorannya makin ramai.',
-      text: 'Belanja per pemasok, bumbu dasar yang dimasak sekali banyak, sampai slip gaji. Modulnya sudah menunggu di akun Anda dan tidak menambah biaya per transaksi.',
+      text: 'Belanja per pemasok, bumbu dasar yang dimasak sekali banyak, sampai slip gaji. Modulnya sudah menunggu di akun Anda dan tidak menambah biaya.',
       show: ['website', 'hrm', 'pembelian', 'produksi', 'pesan-online', 'bundling', 'promo', 'absensi', 'pelanggan', 'add-on'],
     },
   },
@@ -150,7 +150,7 @@ export const businesses = {
     name: 'Fine dining', icon: icons.waiter,
     seo: {
       title: 'Sistem operasional untuk Fine dining — Qash',
-      description: 'Reservasi, catatan tamu, pesanan di samping meja, dan tagihan yang bisa dibagi per item, dalam satu sistem untuk fine dining. Rp1.000 per transaksi.',
+      description: 'Reservasi, catatan tamu, pesanan di samping meja, dan tagihan yang bisa dibagi per item, dalam satu sistem untuk fine dining. Semua modul termasuk di setiap paket.',
     },
     photo: restaurant, side: 'right',
     h1: 'Tamu tidak perlu mengulang soal alerginya.',
@@ -164,7 +164,7 @@ export const businesses = {
     },
     more: {
       title: 'Di balik dapurnya.',
-      text: 'Kaldu dan saus buatan sendiri, bahan dari banyak pemasok, dan set menu dengan pilihan tamu. Nyalakan saat siap, biayanya tetap Rp1.000 per transaksi.',
+      text: 'Kaldu dan saus buatan sendiri, bahan dari banyak pemasok, dan set menu dengan pilihan tamu. Nyalakan saat siap, biayanya tidak berubah.',
       show: ['website', 'hrm', 'stok', 'produksi', 'pembelian', 'bundling'],
     },
   },
@@ -172,7 +172,7 @@ export const businesses = {
     name: 'Food court', icon: icons.tray,
     seo: {
       title: 'Sistem operasional untuk Food court — Qash',
-      description: 'Pesan dan bayar lewat QR, layar dapur, add-on, dan kasir untuk kios di food court. Tamu memantau pesanannya dari ponsel. Rp1.000 per transaksi.',
+      description: 'Pesan dan bayar lewat QR, layar dapur, add-on, dan kasir untuk kios di food court. Tamu memantau pesanannya dari ponsel. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: foodCourtHero,
@@ -191,7 +191,7 @@ export const businesses = {
     },
     more: {
       title: 'Untuk kios yang ingin lebih rapi.',
-      text: 'Kendalikan bahan, jual paket hemat, atau buat jadwal jaga. Semua modul ini termasuk dalam Rp1.000 per transaksi yang sama.',
+      text: 'Kendalikan bahan, jual paket hemat, atau buat jadwal jaga. Semua modul ini termasuk di setiap paket.',
       show: ['website', 'hrm', 'stok', 'bundling', 'absensi', 'pembelian'],
     },
   },
@@ -199,7 +199,7 @@ export const businesses = {
     name: 'Kios & booth', icon: icons.foodcourt,
     seo: {
       title: 'Sistem operasional untuk Kios & booth — Qash',
-      description: 'Kasir ringkas di ponsel atau tablet, stok, absensi dengan lokasi, dan selisih kas per sesi untuk kios dan booth. Rp1.000 per transaksi.',
+      description: 'Kasir ringkas di ponsel atau tablet, stok, absensi dengan lokasi, dan selisih kas per sesi untuk kios dan booth. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: kiosHero,
@@ -218,7 +218,7 @@ export const businesses = {
     },
     more: {
       title: 'Buka booth kedua? Tinggal nyalakan.',
-      text: 'Akunnya tidak perlu diganti saat usaha Anda bertambah. Modul lainnya sudah tersedia, dan biayanya tetap dihitung per transaksi: Rp1.000.',
+      text: 'Akunnya tidak perlu diganti saat usaha Anda bertambah. Modul lainnya sudah tersedia dan tidak menambah biaya.',
       show: ['website', 'hrm', 'bundling', 'pesan-online', 'pembelian', 'pelanggan'],
     },
   },
@@ -226,7 +226,7 @@ export const businesses = {
     name: 'Bar & lounge', icon: icons.bar,
     seo: {
       title: 'Sistem operasional untuk Bar & lounge — Qash',
-      description: 'Tagihan meja yang tetap terbuka, tiket per stasiun bar, promo berjadwal, dan hari bisnis yang melewati tengah malam untuk bar dan lounge. Rp1.000 per transaksi.',
+      description: 'Tagihan meja yang tetap terbuka, tiket per stasiun bar, promo berjadwal, dan hari bisnis yang melewati tengah malam untuk bar dan lounge. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: barLoungeHero,
@@ -245,7 +245,7 @@ export const businesses = {
     },
     more: {
       title: 'Tambahan untuk malam yang lebih sibuk.',
-      text: 'Pelayan yang mencatat dari ponsel, sirup racikan sendiri, atau roster shift malam. Semuanya ada di akun Anda tanpa mengubah tarif Rp1.000 per transaksi.',
+      text: 'Pelayan yang mencatat dari ponsel, sirup racikan sendiri, atau roster shift malam. Semuanya ada di akun Anda tanpa mengubah biayanya.',
       show: ['website', 'hrm', 'pelayan', 'pesan-online', 'pembelian', 'produksi', 'bundling', 'pelanggan', 'add-on', 'absensi'],
     },
   },
@@ -253,7 +253,7 @@ export const businesses = {
     name: 'Toko oleh-oleh', icon: icons.gift,
     seo: {
       title: 'Sistem operasional untuk Toko oleh-oleh — Qash',
-      description: 'Scan barcode di kasir, stok per kemasan, peringatan stok menipis, dan pembelian ke pemasok untuk toko oleh-oleh. Rp1.000 per transaksi.',
+      description: 'Scan barcode di kasir, stok per kemasan, peringatan stok menipis, dan pembelian ke pemasok untuk toko oleh-oleh. Semua modul termasuk di setiap paket.',
     },
     photo: shop, side: 'left',
     h1: 'Satu bus turun dan semuanya mau bakpia.',
@@ -271,7 +271,7 @@ export const businesses = {
     },
     more: {
       title: 'Kalau sebagian barangnya buatan sendiri.',
-      text: 'Catat produksinya, kenali pembeli yang kembali, atau terima pesanan dari tautan. Ini sudah termasuk di akun Anda, tanpa biaya di luar Rp1.000 per transaksi.',
+      text: 'Catat produksinya, kenali pembeli yang kembali, atau terima pesanan dari tautan. Ini sudah termasuk di akun Anda, tanpa biaya tambahan.',
       show: ['website', 'hrm', 'produksi', 'pelanggan', 'absensi', 'pesan-online'],
     },
   },
@@ -279,7 +279,7 @@ export const businesses = {
     name: 'Roastery & biji kopi', icon: icons.bean,
     seo: {
       title: 'Sistem operasional untuk Roastery & biji kopi — Qash',
-      description: 'Stok green bean, hasil dan susut sangrai, biaya per kilo, dan kasir untuk biji kopi kemasan, dalam satu sistem untuk roastery. Rp1.000 per transaksi.',
+      description: 'Stok green bean, hasil dan susut sangrai, biaya per kilo, dan kasir untuk biji kopi kemasan, dalam satu sistem untuk roastery. Semua modul termasuk di setiap paket.',
     },
     photo: shop, side: 'right',
     h1: 'Biji hijau masuk, biji sangrai keluar, susutnya tercatat.',
@@ -293,7 +293,7 @@ export const businesses = {
     },
     more: {
       title: 'Untuk menjual lebih banyak biji.',
-      text: 'Paket cicip, promo untuk pelanggan tertentu, dan website dengan nama brand Anda. Nyalakan mana saja, hitungannya tetap Rp1.000 per transaksi.',
+      text: 'Paket cicip, promo untuk pelanggan tertentu, dan website dengan nama brand Anda. Nyalakan mana saja, semuanya termasuk di setiap paket.',
       show: ['website', 'hrm', 'bundling', 'promo', 'pesan-online', 'absensi'],
     },
   },
@@ -301,7 +301,7 @@ export const businesses = {
     name: 'Merchandise', icon: icons.retail,
     seo: {
       title: 'Sistem operasional untuk Merchandise — Qash',
-      description: 'Stok per ukuran, barcode per varian, bundling, promo, dan website brand untuk toko merchandise. Semua modul termasuk, Rp1.000 per transaksi.',
+      description: 'Stok per ukuran, barcode per varian, bundling, promo, dan website brand untuk toko merchandise. Semua modul termasuk di setiap paket.',
     },
     photo: shop, side: 'left',
     h1: 'Selalu ukuran L yang habis duluan.',
@@ -319,7 +319,7 @@ export const businesses = {
     },
     more: {
       title: 'Begitu koleksinya bertambah.',
-      text: 'Pesan ulang ke pemasok, tawarkan bungkus kado, atau atur jadwal jaga toko. Modulnya tidak dijual terpisah: tarifnya satu, Rp1.000 per transaksi.',
+      text: 'Pesan ulang ke pemasok, tawarkan bungkus kado, atau atur jadwal jaga toko. Modulnya tidak dijual terpisah, semuanya sudah termasuk.',
       show: ['hrm', 'absensi', 'pembelian', 'pelanggan', 'add-on', 'pesan-online'],
     },
   },
@@ -327,7 +327,7 @@ export const businesses = {
     name: 'Jaringan cabang', icon: icons.outlets,
     seo: {
       title: 'Sistem operasional untuk Jaringan cabang — Qash',
-      description: 'Penjualan semua cabang di satu dashboard, transfer stok antar outlet, akses staf per cabang, dan promo per outlet untuk jaringan F&B. Rp1.000 per transaksi.',
+      description: 'Penjualan semua cabang di satu dashboard, transfer stok antar outlet, akses staf per cabang, dan promo per outlet untuk jaringan F&B. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: jaringanCabangHero,
@@ -345,7 +345,7 @@ export const businesses = {
     },
     more: {
       title: 'Tiap cabang menyalakan yang ia perlukan.',
-      text: 'Cabang mal tanpa pelayan, cabang ruko dengan denah meja: modulnya diatur per outlet. Yang dihitung hanya transaksinya, Rp1.000 di cabang mana pun.',
+      text: 'Cabang mal tanpa pelayan, cabang ruko dengan denah meja: modulnya diatur per outlet, dan semuanya sudah termasuk di cabang mana pun.',
       show: ['website', 'layar-dapur', 'pembelian', 'produksi', 'pesan-online', 'pelanggan', 'bundling', 'add-on', 'meja', 'pelayan'],
     },
   },
@@ -353,7 +353,7 @@ export const businesses = {
     name: 'Gudang pusat', icon: icons.warehouse,
     seo: {
       title: 'Sistem operasional untuk Gudang pusat — Qash',
-      description: 'Permintaan cabang, kirim dan terima stok dengan selisih yang tercatat, pembelian, dan produksi pusat untuk gudang F&B. Rp1.000 per transaksi di outlet penjualan.',
+      description: 'Permintaan cabang, kirim dan terima stok dengan selisih yang tercatat, pembelian, dan produksi pusat untuk gudang F&B. Semua modul termasuk di setiap paket.',
     },
     photo: {
       src: gudangPusatHero,
@@ -376,7 +376,7 @@ export const businesses = {
     },
     more: {
       title: 'Untuk cabang yang Anda kirimi.',
-      text: 'Gudangnya tidak berjualan, cabangnya iya. Modul berikut menyala di outlet penjualan, dan hanya transaksi di sana yang dihitung: Rp1.000 per transaksi.',
+      text: 'Gudangnya tidak berjualan, cabangnya iya. Modul berikut menyala di outlet penjualan, dan semuanya sudah termasuk di akun Anda.',
       show: ['pos', 'website', 'layar-dapur', 'add-on', 'promo', 'pesan-online'],
     },
   },

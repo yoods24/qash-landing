@@ -1,28 +1,22 @@
 ---
-// A desktop mega menu, edge to edge under the header: a navy rail of tabs on the left, the chosen tab's entries and
-// photo on the right, and one orange strip along the bottom that holds the rail's link and the panel's. The chosen
+// A mega menu for desktop and tablet, edge to edge under the header: a navy rail of tabs on the left, the chosen tab's
+// entries on the right, and one orange strip along the bottom that holds the rail's link and the panel's. The chosen
 // tab is a white tongue that runs into the panel and slides from tab to tab. Opening, closing, and choosing a tab are
-// handled by the header script in Layout.astro; the sheet is display:none until then, and a photo
-// loads the first time its tab is chosen.
+// handled by the header script in Layout.astro; the sheet is display:none until then.
 import type { NavFoot, NavGroup } from '../nav';
 import NavItem from './NavItem.astro';
-import Photo from './Photo.astro';
 
 interface Props {
   id: string;
   label: string;
   groups: NavGroup[];
   foot: NavFoot;
-  /** Tighter tabs, for a long rail. */
-  dense?: boolean;
 }
 
-const { id, label, groups, foot, dense = false } = Astro.props;
-// The photo fills a narrow, tall tile, so a landscape file is drawn far wider than the tile itself.
-const drawn = ({ width, height }: { width: number; height: number }) => `${Math.max(16, Math.round((30 * width) / height))}rem`;
+const { id, label, groups, foot } = Astro.props;
 ---
 
-<div class:list={['mega', { dense }]} id={id}>
+<div class="mega" id={id} style={`--tabs: ${groups.length}`}>
   <div class="rail">
     <div class="tabs" role="tablist" aria-orientation="vertical" aria-label={label}>
       <i class="tongue" aria-hidden="true"></i>
@@ -43,13 +37,12 @@ const drawn = ({ width, height }: { width: number; height: number }) => `${Math.
 
   <div class="stage">
     {groups.map((g, i) => (
-      <div class:list={['panel', { on: i === 0, full: g.entries.length > 8 }]} role="tabpanel" id={`${id}-${g.slug}`} aria-labelledby={`${id}-tab-${g.slug}`}>
+      <div class:list={['panel', { on: i === 0, full: g.entries.length > 6 }]} role="tabpanel" id={`${id}-${g.slug}`} aria-labelledby={`${id}-tab-${g.slug}`}>
         <div class="list">
           <p class="title">{g.name}</p>
           <p class="lead-in">{g.short}</p>
           <ul>{g.entries.map((e) => <li><NavItem {...e} /></li>)}</ul>
         </div>
-        <Photo src={g.photo.src} alt="" position={g.photo.position} sizes={drawn(g.photo.src)} widths={[360, 540, 720, 960]} class="nav-photo" />
         <p class="foot"><span>{g.foot.note}</span><a href={g.foot.href} class="text-link arrow">{g.foot.label}</a></p>
       </div>
     ))}
@@ -61,8 +54,10 @@ const drawn = ({ width, height }: { width: number; height: number }) => `${Math.
     /* The margin beside the page column. The sheet reaches across it on both sides and its contents step back in by as
        much, so they line up with the logo and the button. cqw measures the header (Layout.astro), without the scrollbar. */
     --out: calc((100cqw - min(100cqw - 2.5rem, var(--container))) / 2);
-    --rail: 15.375rem;
-    --row: 3.25rem;
+    --rail: clamp(13.25rem, 22vw, 15.375rem);
+    /* Roomy tabs where the screen is tall enough to show the whole rail (14rem: header, rail margins, strip), tighter
+       ones on a short laptop. */
+    --row: clamp(2.3125rem, (100dvh - 14rem) / var(--tabs), 3rem);
     --bend: 14px;
     position: absolute;
     top: 100%;
@@ -82,7 +77,6 @@ const drawn = ({ width, height }: { width: number; height: number }) => `${Math.
     clip-path: inset(0 0 100%);
     transition: clip-path 420ms var(--ease), display 420ms allow-discrete;
   }
-  .mega.dense { --row: 2.3125rem; }
   :global(.has-menu.open) .mega { display: grid; clip-path: inset(0 0 -6rem); }
   @starting-style { :global(.has-menu.open) .mega { clip-path: inset(0 0 100%); } }
   /* From one open menu straight to the next: no unrolling, just the other sheet. */
@@ -107,7 +101,6 @@ const drawn = ({ width, height }: { width: number; height: number }) => `${Math.
     cursor: pointer;
     transition: color 200ms var(--ease);
   }
-  .dense .tabs button { font-size: 1.0625rem; }
   .tabs button span { transition: transform 350ms var(--ease); }
   .tabs button:hover { color: var(--white); }
   .tabs button[aria-selected='true'] { color: var(--navy); font-weight: 600; }
@@ -134,33 +127,24 @@ const drawn = ({ width, height }: { width: number; height: number }) => `${Math.
   .foot a { justify-self: start; color: inherit; font-size: 1.0625rem; }
   .foot a:focus-visible { outline-color: var(--navy); }
   .rail .foot { padding-left: var(--out); }
-  .panel .foot { grid-column: 1 / -1; padding-inline: 2.6rem var(--out); }
+  .panel .foot { padding-inline: 2.6rem var(--out); }
 
   /* Every panel sits in the same cell, so the sheet keeps the height of the fullest one. */
-  .panel { grid-column: 1; grid-template-columns: minmax(0, 1fr) auto; visibility: hidden; }
+  .panel { grid-column: 1; visibility: hidden; }
   .panel.on { visibility: visible; }
-  .list { padding: 1.5rem 1.75rem 1.25rem; }
+  .list { padding: 1.5rem var(--out) 1.5rem 1.75rem; }
   .title { padding-left: 0.85rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
   .lead-in { padding-left: 0.85rem; color: var(--muted); }
-  .list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.15rem 0.75rem; margin-top: 1rem; }
-  .panel :global(.nav-photo) { position: relative; width: 16rem; margin: 1.5rem var(--out) 1.5rem 0; border-radius: 12px; }
-  .panel :global(.nav-photo img) { position: absolute; inset: 0; }
-  .panel:not(.on) :global(.nav-photo) { display: none; }
-  /* More entries than fit beside the photo: they take its place as a third column. */
-  .panel.full :global(.nav-photo) { display: none; }
-  .panel.full .list { grid-column: 1 / -1; padding-right: var(--out); }
-  .panel.full .list ul { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .list ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3.5dvh, 2rem) clamp(1rem, 3vw, 2.5rem); margin-top: clamp(1rem, 2.5dvh, 1.75rem); }
 
-  /* A chosen tab: its entries follow the tongue out of the rail, its photo settles. */
+  /* A chosen tab: its entries follow the tongue out of the rail. */
   .panel.on .list, .panel.on .foot > * { animation: nav-in 350ms var(--ease); }
-  .panel.on :global(.nav-photo img) { animation: nav-settle 700ms var(--ease); }
   @keyframes nav-in { from { opacity: 0; transform: translateX(-14px); } }
-  @keyframes nav-settle { from { transform: scale(1.07); } }
 
   @media (max-width: 1180px) {
-    .mega { --rail: 14.75rem; }
-    .panel :global(.nav-photo) { display: none; }
-    .panel .list { grid-column: 1 / -1; padding-right: var(--out); }
+    .list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(0.5rem, 2.5dvh, 1.5rem); }
+    /* A long list in two columns: the entries' own padding is enough, so the sheet still fits a landscape tablet. */
+    .panel.full .list ul { row-gap: 0.25rem; }
   }
-  @media (max-width: 1080px) { .mega { display: none !important; } }
+  @media (max-width: 700px) { .mega { display: none !important; } }
 </style>

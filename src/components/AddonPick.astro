@@ -1,6 +1,6 @@
 ---
-// What is switched on in the section around it ([data-addons], its checkboxes [data-addon]), what that costs, and the
-// request: the names go into the WhatsApp message. Everything is included in every account, so the price never moves.
+// What is switched on in the section around it ([data-addons], its checkboxes [data-addon]) and the request: the
+// names go into the WhatsApp message. Everything is included in every plan, so adding never costs more.
 import { businesses, type BusinessSlug } from '../business';
 import { icons } from '../features';
 import type { Module } from '../modules';
@@ -21,7 +21,7 @@ const ask = `Halo Qash, ${intro} dan ingin lihat demo`;
     <li class="base"><span class="icon" set:html={icon} />{name}</li>
     {addons.map(({ m, on }) => <li data-picked={m.name} hidden={!on}>{m.name}</li>)}
   </ul>
-  <p><b>Rp1.000</b> per transaksi</p>
+  <p><b>Termasuk</b> <span>di <a href="/harga">semua paket</a></span></p>
   <a href={wa(`${ask}.`)} class="btn btn-primary" data-pick-link data-ask={ask}><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
 </div>
 
@@ -54,7 +54,7 @@ const ask = `Halo Qash, ${intro} dan ingin lihat demo`;
 </script>
 
 <style>
-  /* What is on, what it costs, and the request. It stays in view while the switches above are being flipped. */
+  /* What is on and the request. It stays in view while the switches above are being flipped. */
   .pick { position: sticky; bottom: 1rem; z-index: 5; display: flex; align-items: center; gap: 1rem 1.75rem; margin-top: 1.25rem; padding: 0.9rem 1rem 0.9rem 1.25rem; border-radius: var(--radius); background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 24px 44px -24px rgba(13, 25, 72, 0.45); }
   .pick ul { display: flex; flex: 1; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
   .pick li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border-radius: 99px; background: var(--navy); color: var(--white); font-family: var(--font-display); font-size: 0.92rem; font-weight: 600; white-space: nowrap; animation: popped 350ms var(--ease); }

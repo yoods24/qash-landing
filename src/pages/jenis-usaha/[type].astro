@@ -1,11 +1,12 @@
 ---
-// One page per business type, all from src/business.ts: the photo header, the modules we recommend, and the ones to add
-// later.
+// One page per business type, all from src/business.ts: the photo header, the modules we recommend, the ones to add
+// later, and the way to the prices.
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import Photo from '../../components/Photo.astro';
 import AddonRow from '../../components/AddonRow.astro';
 import ModuleTiles from '../../components/ModuleTiles.astro';
+import PriceBoard from '../../components/PriceBoard.astro';
 import Cta from '../../components/Cta.astro';
 import { businesses, type Business, type BusinessSlug } from '../../business';
 import { icons } from '../../features';
@@ -40,6 +41,7 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
 
   <ModuleTiles type={type} />
   <AddonRow type={type} />
+  <PriceBoard title="Semua modul di atas, satu harga." />
 
   <Cta message={waMessage} />
 </Layout>

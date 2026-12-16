@@ -27,7 +27,6 @@ interface Props {
 
 const { feature: f, label, side = 'left', hero } = Astro.props;
 const scene = f.scene!;
-const shot = f.shots[0];
 const ar = plain(scene.src);
 const s = scene.screen;
 const e = scene.extra?.screen;
@@ -44,7 +43,7 @@ const box = (r: typeof s) => `left: ${r.left}%; top: ${r.top}%; width: ${r.width
         <Photo src={scene.src} alt={scene.alt} sizes="(max-width: 1000px) 130vw, 60vw" widths={[720, 1080, 1536]} priority={!!hero} class="ps-img" />
         <div class="ps-dim"></div>
         <div class="ps-screen" style={box(s)}>
-          <Frame shot={shot} ghost sizes="40vw" eager={!!hero} />
+          <Frame shot={scene.shot} ghost sizes="40vw" eager={!!hero} />
           <span class="ps-mark"><i></i><em>{label}</em></span>
         </div>
         {scene.extra && e && (
@@ -65,9 +64,9 @@ const box = (r: typeof s) => `left: ${r.left}%; top: ${r.top}%; width: ${r.width
       ) : (
         <Fragment>
           <span class="eyebrow" data-reveal>{f.name}</span>
-          <h2 data-split>{f.tagline}</h2>
-          <p data-reveal style="--d: 120ms">{f.body}</p>
-          <ul class="check-list" data-reveal style="--d: 200ms">{f.highlights.map((h) => <li>{h}</li>)}</ul>
+          <h2 data-split>{scene.tagline}</h2>
+          <p data-reveal style="--d: 120ms">{scene.body}</p>
+          <ul class="check-list" data-reveal style="--d: 200ms">{scene.highlights.map((h) => <li>{h}</li>)}</ul>
         </Fragment>
       )}
       <slot name="actions" />

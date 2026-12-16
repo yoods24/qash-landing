@@ -25,7 +25,7 @@ interface Props {
 
 const { shot, as: kind = shot.kind, views, eager = false, priority = false, video, sizes, class: cls, zoom = true, ghost = false } = Astro.props;
 // The largest widths feed the full-screen view; files narrower than a width are never upscaled.
-const widths = kind === 'phone' ? [240, 420, 600, 900] : kind === 'card' ? [400, 700, 1000] : [640, 960, 1400, 1920];
+const widths = kind === 'phone' ? [240, 420, 600, 900] : kind === 'card' ? [400, 700, 1000] : [640, 960, 1400, 1920, 2880];
 const expand =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 const defaultSizes =

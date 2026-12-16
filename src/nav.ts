@@ -1,8 +1,7 @@
-// What the header's menus list. Rendered by MegaMenu.astro (desktop sheets), NavItem.astro (every entry) and the
+// What the header's menus list. Rendered by MegaMenu.astro (desktop and tablet sheets), NavItem.astro (every entry) and the
 // phone drawer in Layout.astro.
-import type { ImageMetadata } from 'astro';
 import { businesses, businessHref, type BusinessSlug } from './business';
-import { icons, photos, suiteHeroes, suitePhotos, suites } from './features';
+import { icons, suites } from './features';
 import { wa } from './site';
 
 /** One entry: icon, name, one line. Without `href` it shows as "Segera" and cannot be clicked. */
@@ -27,16 +26,7 @@ export interface NavGroup {
   short: string;
   entries: NavEntry[];
   foot: NavFoot;
-  photo: { src: ImageMetadata; position: string };
 }
-
-const suitePhoto = (slug: string): NavGroup['photo'] => {
-  const scene = suites.find((s) => s.slug === slug)?.features.find((f) => f.slug === suiteHeroes[slug])?.scene;
-  // Crop on the device in the photo, not on the middle of the room.
-  return scene
-    ? { src: scene.src, position: `${scene.screen.left + scene.screen.width / 2}% 50%` }
-    : suitePhotos[slug];
-};
 
 export const featureGroups: NavGroup[] = suites.map((s) => ({
   slug: s.slug,
@@ -44,7 +34,6 @@ export const featureGroups: NavGroup[] = suites.map((s) => ({
   short: s.short,
   entries: s.features.map((f) => ({ name: f.name, icon: f.icon, short: f.short, href: `/fitur/${s.slug}#${f.slug}` })),
   foot: { note: s.tagline, label: `Lihat ${s.name}`, href: `/fitur/${s.slug}` },
-  photo: suitePhoto(s.slug),
 }));
 
 export const featureFoot: NavFoot = {
@@ -78,7 +67,6 @@ export const businessGroups: NavGroup[] = [
       type('bar-lounge', 'Buka sampai lewat tengah malam.'),
     ],
     foot: askType,
-    photo: photos.coffeeHandover,
   },
   {
     slug: 'ritel',
@@ -90,7 +78,6 @@ export const businessGroups: NavGroup[] = [
       type('merchandise', 'Kategori sendiri di layar kasir.'),
     ],
     foot: askType,
-    photo: photos.book,
   },
   {
     slug: 'multi-outlet',
@@ -101,7 +88,6 @@ export const businessGroups: NavGroup[] = [
       type('gudang-pusat', 'Kirim stok ke cabang lewat transfer.'),
     ],
     foot: askType,
-    photo: photos.driveThru,
   },
 ];
 

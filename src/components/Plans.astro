@@ -1,0 +1,238 @@
+---
+// The price cards with the choices above them (way to pay, length of a monthly subscription), on /harga, the home
+// page and the feature pages. The choices are plain radio buttons; CSS shows the prices that go with them. Amounts come from src/pricing.ts.
+import { icons } from '../features';
+import { billings, EXTRA, firstYear, nextYears, perMonth, rp, terms } from '../pricing';
+
+interface Props {
+  /** The buttons lead to /harga instead of opening its order form, and the cards sit under a section's own heading. */
+  detail?: boolean;
+}
+const { detail } = Astro.props;
+const H = detail ? 'h3' : 'h2';
+
+// Every feature is in every plan; the points name what matters most at that size.
+const plans = [
+  {
+    outlets: 1, name: '1 outlet', text: 'Untuk satu kedai, kafe, atau restoran',
+    points: ['Kasir, dapur, stok, sampai payroll', 'Pesanan QR dan website sendiri', 'Tanpa biaya per transaksi', 'Tanpa biaya per pengguna'],
+  },
+  {
+    outlets: 2, name: '2 outlet', text: 'Untuk usaha yang membuka cabang', featured: true,
+    points: ['Satu dashboard untuk kedua outlet', 'Transfer stok antar outlet', 'Hak akses staf per outlet', 'Tanpa biaya per transaksi'],
+  },
+  {
+    outlets: 3, name: '3 outlet atau lebih', text: 'Harga 2 outlet, ditambah tiap outlet berikutnya',
+    points: ['Satu dashboard untuk semua outlet', 'Denah, stok, dan promo per outlet', 'Kirim stok dari gudang pusat', 'Tanpa biaya per transaksi'],
+  },
+];
+---
+
+<div class="plans">
+  <fieldset class="tabs">
+    <legend class="sr">Cara bayar</legend>
+    <div class="seg" style={`--n:${billings.length}`}>
+      {billings.map((b, i) => (
+        <label><input type="radio" name="bayar" value={b.value} checked={i === 0} /><span>{b.name}</span>{b.tag && <small>{b.tag}</small>}</label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="context">
+    <fieldset class="inline" data-for="bulanan">
+      <legend>Lama langganan</legend>
+      <div class="seg soft" style={`--n:${terms.length}`}>{terms.map((m, i) => <label><input type="radio" name="lama" value={m} checked={i === 0} />{m} bulan</label>)}</div>
+    </fieldset>
+    <p data-for="tahunan">Bayar sekali untuk setahun. 2 bulan gratis di tahun pertama, untuk 1 dan 2 outlet.</p>
+    <p data-for="transaksi">Satu tarif, berapa pun jumlah outlet Anda.</p>
+  </div>
+
+  <div class="cards" data-for="bulanan tahunan">
+    {plans.map(({ outlets, name, text, points, featured }) => {
+      const more = outlets > 2;
+      const month = more ? EXTRA : perMonth(outlets);
+      const year = more ? EXTRA : firstYear(outlets);
+      return (
+        <article class:list={['plan', { featured }]}>
+          <span class="shops" aria-hidden="true">{Array.from({ length: outlets }, () => <i set:html={icons.foodcourt} />)}</span>
+          <H class="name">{name}</H>
+          <p class="for">{text}</p>
+          <div class="cost" data-for="bulanan">
+            <p class="price">{more && '+'}{rp(month)} <small>{more ? '/outlet/bulan' : '/bulan'}</small></p>
+            <dl class="sums">
+              {more && <div><dt>{outlets} outlet per bulan</dt><dd>{rp(perMonth(outlets))}</dd></div>}
+              <div><dt data-months>Total {terms[0]} bulan</dt><dd data-total={outlets}>{rp(perMonth(outlets) * terms[0])}</dd></div>
+            </dl>
+          </div>
+          <div class="cost" data-for="tahunan">
+            <p class="price">{more && '+'}{rp(year)} <small>{more ? '/outlet/bulan' : '/tahun'}</small></p>
+            <dl class="sums">
+              {more && <div><dt>{outlets} outlet, tahun pertama</dt><dd>{rp(firstYear(outlets))}</dd></div>}
+              <div class="later"><dt>Mulai tahun kedua</dt><dd>{rp(nextYears(outlets))}</dd></div>
+            </dl>
+          </div>
+          {detail
+            ? <a href="/harga" class:list={['btn', featured ? 'btn-primary' : 'btn-navy']} data-detail>Lihat detail</a>
+            : <button type="button" class:list={['btn', featured ? 'btn-primary' : 'btn-navy']} data-order={outlets}>Langganan {more ? '3+ outlet' : name}</button>}
+          <div class="points">
+            <p class="has">Semua fitur, termasuk:</p>
+            <ul>{points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <article class="plan featured wide" data-for="transaksi">
+    <div class="wide-in">
+      <div class="wide-copy">
+        <span class="shops" aria-hidden="true"><i set:html={icons.bill} /></span>
+        <H class="name">Per transaksi</H>
+        <p class="for">Untuk 1 outlet maupun banyak outlet</p>
+        <div class="cost">
+          <p class="price">Rp1.000 <small>/transaksi</small></p>
+          <p class="note">Dibayar pelanggan lewat struk. Usaha Anda memakai Qash gratis.</p>
+        </div>
+        {detail
+          ? <a href="/harga" class="btn btn-primary" data-detail>Lihat detail</a>
+          : <button type="button" class="btn btn-primary" data-order="1">Pakai per transaksi</button>}
+        <div class="points">
+          <p class="has">Semua fitur, termasuk:</p>
+          <ul>
+            <li>Kasir, dapur, stok, sampai payroll</li>
+            <li>Outlet sebanyak yang Anda punya</li>
+            <li>Tanpa biaya langganan</li>
+            <li>Tanpa biaya per pengguna</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="slip">
+        <dl>
+          <div><dt>Kopi susu × 2</dt><dd>44.000</dd></div>
+          <div><dt>Roti bakar</dt><dd>18.000</dd></div>
+          <div class="sub"><dt>Subtotal</dt><dd>62.000</dd></div>
+          <div><dt>PB1 10%</dt><dd>6.200</dd></div>
+          <div class="fee"><dt>Biaya Platform (Qash)</dt><dd>1.000</dd></div>
+          <div class="total"><dt>Total</dt><dd>Rp69.200</dd></div>
+        </dl>
+        <figcaption>Contoh struk pelanggan</figcaption>
+      </figure>
+    </div>
+  </article>
+</div>
+
+<script>
+  import { perMonth } from '../pricing';
+  import { roll } from '../scripts/roll';
+
+  const order = ['bulanan', 'tahunan', 'transaksi'];
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('.plans');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+
+    const picked = (name: string) => root.querySelector<HTMLInputElement>(`[name="${name}"]:checked`)!.value;
+    let was = '';
+    /** What the cards owe to the choices. CSS does the rest. */
+    const paint = (move = false) => {
+      const term = Number(picked('lama'));
+      root.querySelectorAll('[data-months]').forEach((el) => (el.textContent = `Total ${term} bulan`));
+      root.querySelectorAll<HTMLElement>('[data-total]').forEach((el) => {
+        const to = perMonth(Number(el.dataset.total)) * term;
+        roll(el, to, move ? undefined : to);
+      });
+      was = picked('bayar');
+      root.querySelectorAll('[data-detail]').forEach((a) => a.setAttribute('href', `/harga#${was}`)); // /harga opens on the same tab
+    };
+    root.addEventListener('change', (e) => {
+      const side = Math.sign(order.indexOf(picked('bayar')) - order.indexOf(was)) * 28;
+      paint(e.isTrusted);
+      // The cards come in from the side of the tab that was pressed. A choice copied here from the order form is not a
+      // press: the cards are behind the form, so they just change.
+      if (!side || !e.isTrusted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      root.querySelectorAll(`.cards[data-for~="${was}"] .plan, .plan[data-for~="${was}"]`).forEach((card, i) =>
+        card.animate([{ opacity: 0, transform: `translateX(${side}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 55, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }),
+      );
+    });
+    // /harga#tahunan, from the price board and the home page, opens on that tab. No element carries that id, so the
+    // page itself stays at the top.
+    const asked = root.querySelector<HTMLInputElement>(`[name="bayar"][value="${CSS.escape(location.hash.slice(1))}"]`);
+    if (asked) asked.checked = true;
+    paint(); // the browser may have kept an earlier choice
+  }
+  document.addEventListener('astro:page-load', init);
+  if (document.readyState === 'complete') init();
+</script>
+
+<style>
+  /* What goes with the chosen way to pay. */
+  .plans [data-for] { display: none; }
+  .plans:has([value='bulanan']:checked) [data-for~='bulanan'],
+  .plans:has([value='tahunan']:checked) [data-for~='tahunan'],
+  .plans:has([value='transaksi']:checked) [data-for~='transaksi'] { display: block; }
+
+  .tabs { width: min(100%, 41rem); margin: 1.75rem auto 0; }
+  .tabs label { font-family: var(--font-display); }
+  .context { display: grid; place-items: center; min-height: 3rem; margin-block: 1rem 1.75rem; text-align: center; color: var(--muted); }
+  .inline legend { float: left; margin-right: 0.9rem; padding: 0; font-size: 0.95rem; } /* a float is the one way to lay a legend out in line */
+  .plans:has([value='bulanan']:checked) .inline { display: flex; align-items: center; }
+  .context .seg { width: 18rem; }
+
+  .plans:has([value='bulanan']:checked) .cards, .plans:has([value='tahunan']:checked) .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); column-gap: 1.25rem; }
+  .plan { padding: 2rem; border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+  .cards .plan { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+  .plan.featured { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); } /* a 2px line, not a shadow */
+  .shops { display: flex; gap: 0.3rem; color: var(--navy); }
+  .shops i { width: 2.4rem; height: 2.4rem; }
+  .shops :global(svg) { display: block; width: 100%; height: 100%; stroke-width: 1.4; fill: #d3e2f4; }
+  .name { margin-top: 1.25rem; font-size: 1.85rem; }
+  .for { margin-top: 0.35rem; color: var(--muted); }
+  .cost { margin-top: 1.4rem; }
+  .price { font-family: var(--font-display); font-size: 2.1rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .price small { font-family: var(--font-body); font-size: 0.95rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .note { margin-top: 0.4rem; font-size: 0.92rem; color: var(--muted); text-wrap: pretty; }
+  .sums { display: grid; gap: 0.35rem; margin: 0.9rem 0 0; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .sums div { display: flex; justify-content: space-between; gap: 1rem; }
+  .sums dt { color: var(--muted); }
+  .sums dd { margin: 0; font-weight: 700; }
+  .sums .later, .sums .later dt { color: #7b746d; }
+  .sums .later dd { font-weight: 400; }
+  .plan .btn { width: 100%; margin-top: 1.5rem; }
+  .points { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .has { font-weight: 700; }
+  .points ul { display: grid; gap: 0.6rem; margin-top: 0.9rem; }
+  .points li { padding-left: 1.7rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23142566' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") 0 0.25em / 1.1rem no-repeat; line-height: 1.5; }
+
+  .wide { max-width: 58rem; margin-inline: auto; }
+  .wide-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); }
+  .slip { padding: 1.5rem; border-radius: 12px; background: var(--cream); }
+  .slip dl { display: grid; gap: 0.5rem; margin: 0; padding: 1.4rem; border-radius: 6px; background: var(--white); font-variant-numeric: tabular-nums; }
+  .slip div { display: flex; justify-content: space-between; gap: 1rem; }
+  .slip dd { margin: 0; }
+  .slip .sub { margin-top: 0.3rem; padding-top: 0.7rem; border-top: 1px dashed var(--line); }
+  .slip .fee { margin-inline: -0.6rem; padding: 0.4rem 0.6rem; border-radius: 6px; background: var(--orange-tint); color: var(--orange-text); font-weight: 700; }
+  .slip .total { margin-top: 0.3rem; padding-top: 0.7rem; border-top: 2px solid var(--ink); font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+  .slip figcaption { margin-top: 0.9rem; text-align: center; font-size: 0.9rem; color: var(--muted); }
+
+  /* Three cards on a tablet: the price and its unit still share a line. */
+  @media (min-width: 1001px) and (max-width: 1180px) {
+    .cards .plan { padding: 1.5rem; }
+    .cards .price { font-size: 1.7rem; }
+    .cards .price small { font-size: 0.88rem; }
+  }
+  @media (max-width: 1000px) {
+    .plans:has([value='bulanan']:checked) .cards, .plans:has([value='tahunan']:checked) .cards { grid-template: none; gap: 1rem; max-width: 34rem; margin-inline: auto; }
+    .cards .plan { display: block; }
+  }
+  @media (max-width: 760px) {
+    .wide-in { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .plan { padding: 1.5rem; }
+    .price { font-size: 1.85rem; }
+    .plans:has([value='bulanan']:checked) .inline { display: block; width: 100%; }
+    .context .seg { width: min(100%, 20rem); margin-inline: auto; }
+    .slip { padding: 1rem; }
+  }
+</style>

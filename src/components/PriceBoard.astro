@@ -1,0 +1,76 @@
+---
+// The way to the pricing page from every business page: Qash's own price list as the menu board of a cafe,
+// hung on an orange wall. Each line opens its own tab on /harga (the hash is the tab, see the script there).
+import { firstYear, perMonth, rp } from '../pricing';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const menu = [
+  { name: 'Bulanan', text: 'Untuk 1 outlet', price: rp(perMonth(1)), per: '/bulan', hash: 'bulanan' },
+  { name: 'Tahunan', text: '1 outlet, 2 bulan gratis', price: rp(firstYear(1)), per: '/tahun', hash: 'tahunan' },
+  { name: 'Per transaksi', text: 'Dibayar pelanggan Anda', price: 'Rp1.000', per: '/transaksi', hash: 'transaksi' },
+];
+---
+
+<section class="wall">
+  <div class="container">
+    <div class="copy">
+      <h2 data-split>{title}</h2>
+      <p>Tidak ada fitur yang dikunci di paket tertentu. Anda hanya memilih cara bayarnya.</p>
+      <a href="/harga" class="btn btn-navy">Lihat harga</a>
+    </div>
+    <div class="board" data-reveal>
+      <h3>Menu harga</h3>
+      <ul>
+        {menu.map((m) => (
+          <li>
+            <a href={`/harga#${m.hash}`}>
+              <strong>{m.name}</strong><i aria-hidden="true" /><b>{m.price}</b>
+              <small>{m.text}</small><small>{m.per}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wall { --drop: clamp(2.75rem, 5vw, 4.5rem); overflow: clip; background: var(--orange); color: var(--ink); }
+  .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(2rem, 6vw, 5.5rem); }
+  .copy { padding-block: clamp(3rem, 7vw, 6rem); }
+  .copy h2 { max-width: 13ch; }
+  .copy p { max-width: 38ch; margin-top: 1.1rem; font-size: 1.1rem; text-wrap: pretty; }
+  .copy .btn { margin-top: 1.9rem; }
+  .copy .btn::before { background: var(--white); } /* the usual orange would vanish on this wall */
+
+  /* The board, on two cords from the top edge of the wall. */
+  .board { position: relative; margin-block: var(--drop) clamp(3rem, 6vw, 5rem); padding: clamp(1.4rem, 2.6vw, 2.25rem); border-radius: 18px; background: var(--navy); color: var(--white); }
+  .board::before { content: ''; position: absolute; inset: calc(var(--drop) * -2) 18% 100%; border: solid var(--navy); border-width: 0 3px; }
+  .board h3 { text-align: center; font-size: 1.5rem; color: var(--orange); }
+  .board ul { margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  .board a { display: grid; grid-template-columns: auto minmax(0.75rem, 1fr) auto; column-gap: 0.8rem; align-items: baseline; padding: 1rem 0.9rem; border-radius: 10px; text-decoration: none; transition: background-color 220ms var(--ease); }
+  .board strong, .board b { font-family: var(--font-display); font-size: clamp(1.25rem, 2.1vw, 1.7rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+  .board b { font-variant-numeric: tabular-nums; transition: color 220ms var(--ease); }
+  /* The dots of a menu, drawn in from the name to the price when the board comes into view. */
+  .board i { border-bottom: 3px dotted var(--blue); transition: clip-path 900ms var(--ease) 300ms; }
+  :global(html.js) .board:not(.in) i { clip-path: inset(0 100% 0 0); }
+  .board small { margin-top: 0.2rem; font-size: 0.95rem; color: rgba(255, 255, 255, 0.72); }
+  .board small:first-of-type { grid-column: 1 / 3; }
+  .board small:last-of-type { text-align: right; }
+  .board a:hover, .board a:focus-visible { background: var(--navy-deep); }
+  .board a:hover b, .board a:focus-visible b { color: var(--orange); }
+
+  @media (max-width: 860px) {
+    .container { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .copy { order: 1; padding-block: 0 3.25rem; }
+    .copy h2 { max-width: 18ch; }
+    .board { margin-bottom: 2.5rem; }
+  }
+  @media (max-width: 430px) {
+    .board a { padding-inline: 0.25rem; column-gap: 0.5rem; }
+  }
+</style>

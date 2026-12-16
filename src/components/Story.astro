@@ -23,7 +23,7 @@ const { title, steps, flip } = Astro.props;
     <div id={s.id} class="step" style={`--points: ${s.points?.length ?? 0}`} data-step>
       <div class="panel" data-panel>
         <div class="screen" data-screen={s.as ?? s.shot.kind}>
-          <Device shot={s.shot} as={s.as} views={s.points} sizes="(max-width: 900px) 100vw, 1920px" />
+          <Device shot={s.shot} as={s.as} views={s.points} sizes={`(max-width: 900px) 100vw, ${(s.as ?? s.shot.kind) === 'phone' ? '28rem' : '2300px'}`} />
         </div>
         <div class="words">
           <h3>{s.title}</h3>

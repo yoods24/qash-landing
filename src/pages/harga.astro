@@ -1,22 +1,53 @@
 ---
+// Three ways to pay for the same Qash (Plans.astro), and every feature in a table. "Langganan" opens the form, which has
+// the same choices as the cards and ends in WhatsApp. Every amount comes from src/pricing.ts.
 import Layout from '../layouts/Layout.astro';
 import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
-import Photo from '../components/Photo.astro';
-import { icons, photos } from '../features';
-import { wa } from '../site';
+import Plans from '../components/Plans.astro';
+import { icons, suites } from '../features';
+import { businessGroups } from '../nav';
+import { billings, EXTRA, firstYear, nextYears, perMonth, rp, terms } from '../pricing';
 
-const waMessage = 'Halo Qash, saya ingin tanya soal biaya per transaksi.';
-const waHref = wa(waMessage);
+const waMessage = 'Halo Qash, saya ingin tanya soal harga.';
+
+const volumes = ['Di bawah 50', '50-149', '150-300', 'Di atas 300'];
+
+// The features that are always on. Every other one has a switch in the Qash app (TenantFeature there, or the outlet's
+// POS, payment and security settings): look there before adding a feature to either side.
+const core = new Set([
+  'daftar-pesanan', 'struk-digital', 'hak-akses', 'log-pin', 'kasir', 'kas', 'sesi-kasir', 'dasbor', 'dasbor-pemilik',
+  'multi-outlet', 'manajemen-karyawan', 'open-bill', 'split-bill', 'split-payment',
+]);
+const groups: { name: string; rows: { name: string; text: string; only?: string; off: string }[] }[] = [
+  ...suites.map((s) => ({
+    name: s.name,
+    rows: [
+      // Selling without counting stock is not a feature page of its own, and it is what stays when Inventaris is off.
+      ...(s.slug === 'inventaris' ? [{ name: 'Produk tanpa pelacakan stok', text: 'Jual menu tanpa menghitung stoknya.', off: 'Selalu aktif' }] : []),
+      ...s.features.map((f) => ({ name: f.slug === 'layar-dapur' ? `${f.name} (KDS)` : f.name, text: f.short, off: core.has(f.slug) ? 'Selalu aktif' : 'Ya' })),
+    ],
+  })),
+  {
+    name: 'Layanan purnajual',
+    rows: [
+      { name: 'Grup WhatsApp', text: 'Satu grup berisi Anda dan tim Qash, untuk bertanya kapan pun perlu.', off: 'Opsional' },
+      { name: 'Pelatihan di tempat', text: 'Tim kami datang ke outlet dan melatih staf Anda. Hanya untuk wilayah Jabodetabek.', only: 'Khusus Jabodetabek', off: 'Opsional' },
+      { name: 'Backup data harian', text: 'Data usaha Anda dicadangkan otomatis setiap hari.', off: 'Selalu aktif' },
+    ],
+  },
+];
+/** What the form offers: the modules a business can also do without. */
+const addons = suites.filter((s) => s.features.every((f) => !core.has(f.slug)));
 
 const faqs: { q: string; a: string }[] = [
-  { q: 'Ada biaya bulanan atau biaya perangkat?', a: 'Tidak. Qash berjalan di browser tablet, laptop, PC, atau ponsel yang sudah Anda punya. Printer thermal terhubung lewat aplikasi Qash Printer, dan layar pelanggan jalan di layar mana pun.' },
-  { q: 'Bagaimana Biaya Platform tampil ke pelanggan?', a: 'Sebagai satu baris di struk dan di layar pembayaran: Biaya Platform (Qash) Rp1.000, di bawah subtotal dan pajak. Uangnya terkumpul bersama pembayaran pesanan, dan tagihan Qash ke Anda hanya meneruskan yang sudah terkumpul.' },
-  { q: 'Kalau saya lebih suka struk tanpa baris tambahan?', a: 'Pilih ditanggung usaha. Harga di struk tetap bersih, dan Rp1.000 per transaksi dipotong dari saldo prabayar yang Anda isi sendiri, atau ditagih bulanan untuk akun pascabayar.' },
-  { q: 'Apa itu saldo prabayar?', a: 'Saldo tertutup yang hanya bisa dipakai untuk biaya Qash, diisi mulai Rp100.000. Ada cadangan kecil supaya kasir tidak berhenti di tengah layanan saat saldo tepat habis.' },
+  { q: 'Apa bedanya ketiga cara bayar ini?', a: 'Fiturnya sama persis. Bulanan dan tahunan dihitung per outlet, berapa pun jumlah transaksinya. Per transaksi dihitung Rp1.000 untuk setiap pesanan yang selesai dibayar, berapa pun jumlah outletnya, dan dibayar pelanggan lewat struk.' },
+  { q: 'Berapa lama minimal langganan bulanan?', a: 'Tiga bulan. Anda bisa memilih 3, 6, atau 9 bulan.' },
+  { q: 'Berapa biaya paket tahunan setelah tahun pertama?', a: `${rp(nextYears(1))} per tahun untuk 1 outlet dan ${rp(nextYears(2))} per tahun untuk 2 outlet. Bonus 2 bulan gratis berlaku di tahun pertama.` },
+  { q: 'Punya lebih dari dua outlet?', a: `Setiap outlet tambahan ${rp(EXTRA)} per bulan, di atas harga 2 outlet. Jadi 3 outlet ${rp(perMonth(3))} per bulan. Di paket tahunan tarif outlet tambahan sama, dihitung 12 bulan. Kalau memilih per transaksi, jumlah outlet tidak mengubah biayanya.` },
+  { q: 'Perlu membeli perangkat?', a: 'Tidak. Qash berjalan di browser tablet, laptop, PC, atau ponsel yang sudah Anda punya. Printer thermal terhubung lewat aplikasi Qash Printer, dan layar pelanggan jalan di layar mana pun.' },
+  { q: 'Di paket per transaksi, bagaimana Rp1.000 tampil ke pelanggan?', a: 'Sebagai satu baris di struk dan di layar pembayaran: Biaya Platform (Qash) Rp1.000, di bawah subtotal dan pajak. Uangnya terkumpul bersama pembayaran pesanan, jadi tidak ada yang keluar dari kas usaha Anda.' },
   { q: 'Kalau pesanan direfund?', a: 'Biaya platform untuk pesanan yang sudah selesai tidak dikembalikan.' },
-  { q: 'Bisa ganti dari dibayar pelanggan ke ditanggung usaha?', a: 'Bisa, kapan saja, bersama tim Qash. Pengaturannya berlaku untuk seluruh akun.' },
-  { q: 'Punya lebih dari dua outlet?', a: 'Biayanya tetap Rp1.000 per transaksi, berapa pun jumlah outletnya. Ceritakan jumlah cabang Anda lewat WhatsApp dan kami bantu menyiapkan semuanya.' },
 ];
 
 const faqLd = {
@@ -24,79 +55,65 @@ const faqLd = {
   '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
+const search = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
+const up = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5.5M6 11l6-6 6 6"/></svg>';
+const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 ---
 
 <Layout
   title="Harga — Qash"
-  description="Rp1.000 per transaksi, secara bawaan tercantum di struk pelanggan sebagai Biaya Platform. Tanpa biaya bulanan, lisensi, atau perangkat."
+  description={`Mulai ${rp(perMonth(1))} per bulan, ${rp(firstYear(1))} per tahun, atau Rp1.000 per transaksi yang dibayar pelanggan. Semua fitur termasuk di setiap paket.`}
   wa={waMessage}
 >
-  <section class="page-hero price price-plain">
-    <div class="container hero-inner">
-      <span class="eyebrow" data-reveal>Harga</span>
-      {/* Rp0 counts up to 1.000 and the thousands fold into a k (src/scripts/motion.ts, pricing; plain, no market
-          prices first). The markup is the finished line for readers without motion. */}
-      <h1 class="price-line" aria-label="Rp1.000 per transaksi.">
-        <span class="price-tag"><small>Rp</small><span class="price-n">1</span><span class="price-thou" hidden>.000</span><span class="price-k">k</span></span>
-        <span class="price-per">/transaksi</span>
-      </h1>
-      <p class="lead" data-reveal style="--d: 160ms">
-        Tidak ada biaya bulanan, lisensi per perangkat, biaya per pengguna, atau perangkat yang harus dibeli. Qash mengambil
-        Rp1.000 untuk setiap pesanan yang selesai dibayar, bukan persentase dari omzet, dan secara bawaan biaya itu tercantum di
-        struk pelanggan sebagai Biaya Platform. Usaha Anda menjalankan Qash di Rp0.
-      </p>
-      <div class="actions" data-reveal style="--d: 240ms">
-        <a href={waHref} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Tanya lewat WhatsApp</a>
-        <a href="#dua-cara" class="btn btn-ghost">Siapa yang membayar?</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="dua-cara" class="section section-cream ways">
+  <section class="pricing" id="harga">
     <div class="container">
-      <header class="section-head">
-        <span class="eyebrow" data-reveal>Siapa yang membayar</span>
-        <h2 data-split>Dua cara, satu angka yang sama.</h2>
-        <p data-reveal style="--d: 120ms">Rp1.000 per transaksi tidak berubah. Yang Anda pilih adalah apakah baris itu tampil di struk pelanggan atau ditanggung usaha.</p>
+      <header class="head">
+        <h1>Harga</h1>
+        <p class="lead">Semua fitur ada di setiap paket. Anda hanya memilih cara bayarnya.</p>
       </header>
-      <div class="ways-grid">
-        <article class="way card">
-          <span class="tag">Bawaan</span>
-          <h3>Dibayar pelanggan</h3>
-          <p>Struk menampilkan baris <strong>Biaya Platform (Qash) Rp1.000</strong>. Uangnya terkumpul bersama pembayaran pesanan, dan tagihan Qash ke Anda hanya meneruskan yang sudah terkumpul. Tidak ada biaya yang keluar dari kas usaha.</p>
-          <dl class="bill">
-            <div><dt>Kopi susu × 2</dt><dd>44.000</dd></div>
-            <div><dt>Roti bakar</dt><dd>18.000</dd></div>
-            <div class="sub"><dt>Subtotal</dt><dd>62.000</dd></div>
-            <div><dt>PB1 10%</dt><dd>6.200</dd></div>
-            <div class="fee"><dt>Biaya Platform (Qash)</dt><dd>1.000</dd></div>
-            <div class="total"><dt>Total</dt><dd>Rp 69.200</dd></div>
-          </dl>
-          <p class="fit"><strong>Cocok untuk</strong> kedai dan kafe yang ingin biaya sistem benar-benar nol.</p>
-        </article>
-        <article class="way card">
-          <span class="tag tag-navy">Pilihan</span>
-          <h3>Ditanggung usaha</h3>
-          <p>Harga di struk tetap bersih, tanpa baris tambahan. Rp1.000 per transaksi dipotong dari <strong>saldo prabayar</strong> yang Anda isi sendiri, mulai Rp100.000, atau ditagih di akhir bulan untuk akun pascabayar.</p>
-          <dl class="bill">
-            <div><dt>Kopi susu × 2</dt><dd>44.000</dd></div>
-            <div><dt>Roti bakar</dt><dd>18.000</dd></div>
-            <div class="sub"><dt>Subtotal</dt><dd>62.000</dd></div>
-            <div><dt>PB1 10%</dt><dd>6.200</dd></div>
-            <div class="total"><dt>Total</dt><dd>Rp 68.200</dd></div>
-          </dl>
-          <p class="fit"><strong>Cocok untuk</strong> restoran yang tidak ingin ada baris biaya di struk tamu.</p>
-        </article>
+
+      <Plans />
+    </div>
+
+    <div class="all">
+      <h2>Fitur di setiap paket</h2>
+      <div class="sheet">
+        <div class="bar">
+          <label class="find"><span class="sr">Cari fitur</span><i set:html={search} /><input type="search" placeholder="Cari fitur" autocomplete="off" data-find /></label>
+          <b aria-hidden="true">Siap dipakai</b>
+          <b aria-hidden="true">Dapat dinonaktifkan?</b>
+        </div>
+        {groups.map((g, i) => (
+          <details class="group" open={i === 0}>
+            <summary><h3>{g.name}</h3></summary>
+            <table>
+              <colgroup><col /><col class="two" /><col class="three" /></colgroup>
+              <thead class="sr"><tr><th>Fitur</th><th>Siap dipakai</th><th>Dapat dinonaktifkan?</th></tr></thead>
+              <tbody>
+                {g.rows.map((r, k) => (
+                  <tr>
+                    <th scope="row"><span class="tip"><button type="button" aria-describedby={`tip-${i}-${k}`}>{r.name}</button><span class="bubble" role="tooltip" id={`tip-${i}-${k}`}>{r.text}</span></span>{r.only && <em>{r.only}</em>}</th>
+                    <td><span class="yes"><span class="sr">Ya</span></span></td>
+                    <td><span class:list={['tag', { on: r.off === 'Selalu aktif' }]}>{r.off}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        ))}
+        <p class="none" data-none hidden>Tidak ada fitur dengan kata itu. Coba kata lain, misalnya stok atau shift.</p>
+        <div class="foot">
+          <p>Sebutkan fitur yang tidak Anda perlukan saat mendaftar, dan tim kami menonaktifkannya di akun Anda.</p>
+          <a href="#harga" class="btn btn-ghost btn-sm"><span class="btn-icon" set:html={up} />Kembali ke harga</a>
+        </div>
       </div>
-      <p class="ways-note" data-reveal>Pengaturan ini berlaku per akun dan bisa diubah kapan saja bersama tim Qash.</p>
     </div>
   </section>
 
-  <section class="section section-paper">
+  <section class="section">
     <div class="container faq-inner">
       <header class="section-head">
-        <span class="eyebrow" data-reveal>FAQ harga</span>
-        <h2 data-split>Yang biasanya ditanyakan sebelum mulai.</h2>
+        <h2 data-split>Yang biasanya ditanyakan soal harga.</h2>
       </header>
       <div data-reveal><Faq items={faqs} /></div>
     </div>
@@ -104,32 +121,406 @@ const faqLd = {
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />
 
   <Cta message={waMessage} />
+
+  <dialog class="order" id="order" closedby="any" aria-labelledby="order-title">
+    <form>
+      <button type="button" class="close" aria-label="Tutup" data-close set:html={cross} />
+      <div class="fields">
+        <header>
+          <h2 id="order-title">Konfirmasi paket</h2>
+          <p>Isi data usaha Anda. Kami siapkan pesannya, lalu WhatsApp terbuka ke tim Qash.</p>
+        </header>
+
+        <fieldset class="full">
+          <legend class="sr">Cara bayar</legend>
+          <div class="seg" style={`--n:${billings.length}`}>
+            {billings.map((b, i) => <label><input type="radio" name="bayar" value={b.value} checked={i === 0} /><span>{b.name}</span>{b.tag && <small>{b.tag}</small>}</label>)}
+          </div>
+        </fieldset>
+        <div class="slot full">
+          <fieldset class="inline" data-for="bulanan">
+            <legend>Lama langganan</legend>
+            <div class="seg soft" style={`--n:${terms.length}`}>{terms.map((m, i) => <label><input type="radio" name="lama" value={m} checked={i === 0} />{m} bulan</label>)}</div>
+          </fieldset>
+          <p data-for="tahunan">Bayar sekali untuk setahun, dengan 2 bulan gratis di tahun pertama.</p>
+          <fieldset class="inline" data-for="transaksi" data-volume disabled>
+            <legend>Perkiraan transaksi per hari</legend>
+            <div class="seg soft" style={`--n:${volumes.length}`}>{volumes.map((v) => <label><input type="radio" name="volume" value={`${v} per hari`} required />{v}</label>)}</div>
+          </fieldset>
+        </div>
+
+        <label class="field"><span>Nama Anda</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Nama lengkap" /></label>
+        <label class="field"><span>Nama usaha</span><input name="business" required maxlength="80" autocomplete="organization" placeholder="Nama kedai, kafe, atau restoran" /></label>
+        <label class="field">
+          <span>Jenis usaha</span>
+          <select name="type" required>
+            <option value="">Pilih jenis usaha</option>
+            {businessGroups.map((g) => <optgroup label={g.name}>{g.entries.map((e) => <option>{e.name}</option>)}</optgroup>)}
+            <option>Lainnya</option>
+          </select>
+        </label>
+        <div class="field">
+          <label for="outlets">Jumlah outlet</label>
+          <div class="stepper">
+            <button type="button" aria-label="Kurangi outlet" data-step="-1">−</button>
+            <input id="outlets" name="outlets" type="number" inputmode="numeric" min="1" max="500" value="1" required />
+            <button type="button" aria-label="Tambah outlet" data-step="1">+</button>
+          </div>
+        </div>
+
+        <fieldset class="field full">
+          <legend>Fitur tambahan yang Anda inginkan</legend>
+          <p class="hint">Boleh dikosongkan. Kasir, bill, dan back office selalu aktif; yang Anda pilih kami siapkan lebih dulu.</p>
+          <div class="picks">
+            {addons.map((s) => <label><span class="icon" set:html={s.icon} /><span>{s.name}</span><input type="checkbox" name="features" value={s.name} /></label>)}
+          </div>
+        </fieldset>
+      </div>
+      <aside>
+        <h3>Ringkasan paket</h3>
+        <div data-summary></div>
+        <p class="sr" aria-live="polite" data-say></p>
+        <button class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Kirim lewat WhatsApp</button>
+        <p class="hint">Belum ada pembayaran di langkah ini. Tim kami mengonfirmasi pesanan Anda di WhatsApp.</p>
+      </aside>
+    </form>
+  </dialog>
 </Layout>
 
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { message, quote, type Billing } from '../pricing';
+  import { digits, roll } from '../scripts/roll';
+  import { wa } from '../site';
+
+  function init() {
+    const dialog = document.querySelector<HTMLDialogElement>('#order');
+    if (!dialog || dialog.dataset.bound) return;
+    dialog.dataset.bound = '1';
+    const root = document.documentElement;
+    const page = document.querySelector<HTMLElement>('.pricing')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const form = dialog.querySelector('form')!;
+
+    // The way to pay and the length can be chosen on the page and in the form; each is copied over to the other, and
+    // the change event tells the cards (Plans.astro).
+    const picked = (scope: Element, name: string) => scope.querySelector<HTMLInputElement>(`[name="${name}"]:checked`)!.value;
+    const copy = (from: Element, to: Element) =>
+      ['bayar', 'lama'].forEach((name) => {
+        const input = to.querySelector<HTMLInputElement>(`[name="${name}"][value="${picked(from, name)}"]`)!;
+        input.checked = true;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+    // ---- The feature table: typing opens the groups with a match and hides the rest; clearing puts them back.
+    const groups = [...page.querySelectorAll<HTMLDetailsElement>('.group')];
+    page.querySelector<HTMLInputElement>('[data-find]')!.addEventListener('input', (e) => {
+      const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      const has = (el: Element) => el.textContent!.toLowerCase().includes(q);
+      for (const g of groups) {
+        if (q) g.dataset.was ??= String(g.open);
+        const whole = has(g.querySelector('summary')!);
+        let hits = 0;
+        g.querySelectorAll<HTMLElement>('tbody tr').forEach((row) => {
+          row.hidden = !whole && !has(row.cells[0]);
+          if (!row.hidden) hits++;
+        });
+        g.hidden = !hits;
+        g.open = q ? true : g.dataset.was ? g.dataset.was === 'true' : g.open;
+        if (!q) delete g.dataset.was;
+      }
+      page.querySelector<HTMLElement>('[data-none]')!.hidden = groups.some((g) => !g.hidden);
+    });
+
+    // Scrolling down opens each group as its name comes up, one after the other, and leaves the earlier ones open. A
+    // group the visitor has folded or unfolded by hand is left to them.
+    let last = scrollY;
+    let busy = false;
+    const unfold = () => {
+      const down = scrollY >= last;
+      last = scrollY;
+      if (!down || busy) return;
+      const next = groups.find((g) => {
+        const { top } = g.getBoundingClientRect();
+        return !g.open && !g.dataset.seen && top > 160 && top < innerHeight * 0.7; // 160: under the header and the bar
+      });
+      if (!next) return;
+      next.dataset.seen = '1';
+      next.open = busy = true;
+      setTimeout(() => {
+        busy = false;
+        unfold();
+      }, 420); // as long as the unfolding takes
+    };
+    // The table fills the window while the visitor is on it: it widens on its way up to the header, and narrows again
+    // once its end has passed the middle. Live positions, because the table grows as its groups open.
+    const sheet = page.querySelector<HTMLElement>('.sheet')!;
+    const widen = () => {
+      const { top, bottom } = sheet.getBoundingClientRect();
+      const header = 76;
+      const arrived = (innerHeight * 0.85 - top) / (innerHeight * 0.85 - header);
+      const left = (bottom - header) / (innerHeight * 0.5 - header);
+      sheet.style.setProperty('--wide', String(gsap.utils.clamp(0, 1, Math.min(arrived, left))));
+    };
+    const onScroll = () => {
+      if (!page.isConnected) return removeEventListener('scroll', onScroll); // another page has taken over
+      if (!still.matches) widen();
+      unfold();
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    groups.forEach((g) => g.querySelector('summary')!.addEventListener('click', () => (g.dataset.seen = '1')));
+
+    // The page has a new height: the scroll effects below the table measure it again.
+    let settle = 0;
+    page.addEventListener('toggle', () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => still.matches || ScrollTrigger.refresh(true), 450);
+    }, true);
+
+    // ---- The form
+    const outlets = form.querySelector<HTMLInputElement>('[name="outlets"]')!;
+    const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+    const volume = form.querySelector<HTMLFieldSetElement>('[data-volume]')!;
+    const plan = () => ({ billing: picked(form, 'bayar') as Billing, term: Number(picked(form, 'lama')), outlets: Math.max(1, Math.trunc(outlets.valueAsNumber) || 1) });
+
+    const line = (tag: string, text: string, className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
+    const sum = (move = true) => {
+      const { rows, total, note } = quote(plan());
+      const extra = new FormData(form).getAll('features');
+      if (extra.length) rows.push(['Fitur tambahan', extra.join(', ')]);
+      const before = digits(summary.querySelector('.total dd')?.textContent ?? '');
+      const dl = document.createElement('dl');
+      for (const [i, [label, value]] of [...rows, total].entries()) {
+        const row = line('div', '', i === rows.length ? 'total' : '');
+        row.append(line('dt', label), line('dd', value));
+        dl.append(row);
+      }
+      summary.replaceChildren(dl, ...(note ? [line('p', note, 'later')] : []));
+      const to = digits(total[1]);
+      roll(summary.querySelector('.total dd')!, to, move ? before : to);
+      form.querySelector('[data-say]')!.textContent = move ? total.join(': ') : '';
+      volume.disabled = plan().billing !== 'transaksi'; // only that plan asks for it, and only then is it sent
+    };
+
+    let unlock = 0;
+    document.querySelectorAll<HTMLElement>('[data-order]').forEach((button) =>
+      button.addEventListener('click', () => {
+        outlets.value = button.dataset.order!;
+        copy(page, form);
+        sum(false);
+        clearTimeout(unlock);
+        // The page is locked the way zoom.ts does it: the scrollbar's width moves into padding, so nothing shifts.
+        if (!root.classList.contains('lb-open')) root.style.setProperty('--sbw', `${innerWidth - root.clientWidth}px`);
+        root.classList.add('lb-open');
+        dialog.showModal();
+      }),
+    );
+    dialog.addEventListener('close', () => {
+      // Once the closing animation is over: the scrollbar coming back would move the dialog.
+      unlock = window.setTimeout(() => {
+        root.classList.remove('lb-open');
+        root.style.removeProperty('--sbw');
+      }, still.matches ? 0 : 220);
+    });
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+
+    form.querySelectorAll<HTMLElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        outlets.stepUp(Number(b.dataset.step));
+        sum();
+      }),
+    );
+    form.addEventListener('input', (e) => {
+      if (!['bayar', 'lama', 'outlets', 'features'].includes((e.target as HTMLInputElement).name)) return;
+      sum();
+      copy(form, page);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const text = (name: string) => String(data.get(name) ?? '').trim();
+      location.href = wa(message({ ...plan(), name: text('name'), business: text('business'), type: text('type'), volume: text('volume'), features: data.getAll('features').map(String) }));
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+  if (document.readyState === 'complete') init();
+</script>
+
 <style>
-  .page-hero { padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 6vw, 4rem); background: linear-gradient(180deg, var(--cream) 0%, var(--white) 100%); }
-  .hero-inner { max-width: 50rem; margin-inline: auto; text-align: center; }
-  .hero-inner .lead { margin: 1.5rem auto 0; max-width: 58ch; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
+  /* The floating chat button would lie over the cards' own buttons. */
+  :global(body:has(.pricing) .wa-bar) { display: none; }
 
-  .ways-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-  .way { position: relative; padding: 2rem; }
-  .tag { position: absolute; top: 1.25rem; right: 1.25rem; padding: 0.25rem 0.7rem; border-radius: 999px; background: var(--orange); font-family: var(--font-display); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-  .tag-navy { background: var(--blue-tint); color: var(--navy); }
-  .way > p { margin-top: 0.75rem; color: var(--muted); text-wrap: pretty; }
-  .bill { display: grid; gap: 0.5rem; margin-top: 1.5rem; padding: 1.25rem; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--paper); font-variant-numeric: tabular-nums; }
-  .bill div { display: flex; justify-content: space-between; gap: 1rem; }
-  .bill dd { margin: 0; }
-  .bill .sub { margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px dashed var(--line); }
-  .bill .fee { margin: 0.1rem -0.5rem; padding: 0.4rem 0.5rem; border-radius: 8px; background: var(--orange-tint); color: var(--orange-text); font-weight: 700; }
-  .bill .total { margin-top: 0.3rem; padding-top: 0.6rem; border-top: 2px solid var(--ink); font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
-  .fit { margin-top: 1.25rem; font-size: 0.95rem; }
-  .ways-note { margin-top: 1.5rem; font-size: 0.95rem; color: var(--muted); }
+  .pricing { overflow-x: clip; padding-block: clamp(2.25rem, 4.5vw, 3.5rem) clamp(4rem, 8vw, 6.5rem); background: var(--cream); }
+  .head { text-align: center; }
+  .head .lead { margin-top: 0.9rem; }
 
+  /* Every feature, in groups that fold. --two and --three are the answer columns, shared by the bar and the tables. */
+  .all { --two: max(11rem, 17vw); --three: max(15rem, 21vw); --pad: max(1.75rem, 2.5vw); --rest: 12.5%; margin-top: clamp(3.5rem, 7vw, 5.5rem); interpolate-size: allow-keywords; }
+  .all h2 { text-align: center; }
+  /* --rest is the margin on each side; --wide goes from 0 to 1 while the visitor is on the table (script above). */
+  @property --wide { syntax: '<number>'; inherits: false; initial-value: 0; }
+  .sheet { margin: 1.75rem calc(var(--rest) * (1 - var(--wide))) 0; overflow: clip; border: 1px solid #dccfbd; border-radius: calc(16px * (1 - var(--wide))); background: var(--white); }
+  .bar { position: sticky; z-index: 2; top: 4.75rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--two) var(--three); align-items: center; padding-block: 0.9rem; border-bottom: 1px solid #d8c6ae; background: #ebdcc8; text-align: center; }
+  .bar b { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+  .find { position: relative; max-width: 24rem; margin-left: var(--pad); }
+  .find i { position: absolute; left: 0.9rem; top: 50%; width: 1.2rem; height: 1.2rem; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+  .find i :global(svg) { display: block; }
+
+  .group { border-bottom: 1px solid var(--line); }
+  /* Clipped only while it folds: at rest the pop-up texts may hang over the edge of their group. */
+  .group::details-content { block-size: 0; overflow: clip; transition: block-size 380ms var(--ease), content-visibility 380ms allow-discrete, overflow 0s; }
+  .group[open]::details-content { block-size: auto; overflow: visible; transition: block-size 380ms var(--ease), content-visibility 380ms allow-discrete, overflow 0s 380ms allow-discrete; }
+  .group summary { position: relative; padding: 1.2rem 4rem 1.2rem var(--pad); background: #fbf7f1; list-style: none; cursor: pointer; transition: color 200ms var(--ease); }
+  .group summary::-webkit-details-marker { display: none; }
+  .group summary:hover { color: var(--orange-text); }
+  .group summary:focus-visible { outline-offset: -3px; }
+  .group h3 { font-size: 1.45rem; }
+  .group summary::before, .group summary::after { content: ''; position: absolute; right: var(--pad); top: 50%; width: 1rem; height: 1.5px; background: currentColor; transition: rotate 300ms var(--ease); }
+  .group summary::after { rotate: 90deg; }
+  .group[open] summary::after { rotate: 0deg; }
+  .group table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .group tbody tr { border-top: 1px solid var(--line); transition: background-color 160ms var(--ease); }
+  .group tbody tr:hover { background: var(--blue-tint); } /* the answers are far from the name on a wide screen */
+  .group tbody th { padding: 1.1rem 0.5rem 1.1rem var(--pad); text-align: left; font-weight: 400; line-height: 1.4; }
+  .group .two { width: var(--two); }
+  .group .three { width: var(--three); }
+  .group td { padding: 0.95rem 0.5rem; text-align: center; }
+
+  /* A dashed line under a name says: point at it, tap it, or tab to it, and it explains itself. */
+  .tip { position: relative; display: inline-block; }
+  .tip button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline dashed 1px #8b847c; text-underline-offset: 0.35em; cursor: help; transition: text-decoration-color 160ms var(--ease); }
+  .tip:hover button, .tip button:focus { text-decoration-color: var(--orange-text); }
+  .bubble { position: absolute; z-index: 3; top: calc(100% + 0.5rem); left: 0; width: max-content; max-width: min(18rem, 72vw); padding: 0.65rem 0.85rem; border-radius: 8px; background: var(--navy); color: var(--white); font-size: 0.95rem; line-height: 1.45; text-wrap: pretty; visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity 160ms var(--ease), transform 160ms var(--ease), visibility 160ms; }
+  .bubble::before { content: ''; position: absolute; inset: -0.5rem 0 100%; } /* the pointer can move onto it */
+  .tip:hover .bubble, .tip button:focus + .bubble { visibility: visible; opacity: 1; transform: none; }
+  .tip:hover { z-index: 1; } /* over the pop-up of a name that was clicked before */
+
+  .group em { display: inline-block; margin: 0.15rem 0 0.15rem 0.75rem; font-size: 0.9rem; font-style: normal; color: var(--orange-text); }
+  .yes { display: inline-block; vertical-align: middle; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 12.5 3.5 3.5L17 9'/%3E%3C/svg%3E") center / 1.2rem no-repeat; }
+  .tag { display: inline-block; padding: 0.2rem 0.7rem; border: 1px solid #bfb3a3; border-radius: 6px; font-size: 0.9rem; white-space: nowrap; }
+  .tag.on { border-color: transparent; background: var(--cream-deep); color: var(--muted); }
+  .none { padding: 2rem var(--pad); color: var(--muted); }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; padding: 1.5rem var(--pad); font-size: 0.95rem; color: var(--muted); }
+  .foot p { max-width: 52ch; }
+  .foot .btn { flex: none; color: var(--ink); }
 
   .faq-inner { max-width: 48rem; }
 
-  @media (max-width: 900px) {
-    .ways-grid { grid-template-columns: 1fr; }
+  /* Text fields, on the page and in the form. */
+  .field input:not([type='checkbox']), .field select, .find input { width: 100%; height: 2.9rem; padding: 0 0.9rem; border: 1px solid #cfc6ba; border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+  .find input { padding-left: 2.7rem; }
+  ::placeholder { color: #8b847c; opacity: 1; }
+  .field input:hover, .field select:hover, .find input:hover { border-color: #a79d90; }
+  .field input:user-invalid, .field select:user-invalid { border-color: #c0362c; }
+  .field input:not([type='checkbox']):focus, .field select:focus, .find input:focus { border-color: var(--navy); outline: 0; border-radius: 8px; box-shadow: 0 0 0 3px #d5dff0; }
+
+  /* The form. */
+  .order { width: min(100% - 2rem, 62rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 0; border-radius: 16px; overflow: auto; overscroll-behavior: contain; background: var(--white); color: var(--ink); --away: translateY(20px) scale(0.975); opacity: 0; transform: var(--away); transition: opacity 180ms ease-in, transform 200ms ease-in, display 200ms allow-discrete, overlay 200ms allow-discrete; }
+  .order[open] { opacity: 1; transform: none; transition: opacity 220ms ease-out, transform 380ms var(--ease), display 380ms allow-discrete, overlay 380ms allow-discrete; }
+  .order::backdrop { background: rgba(13, 20, 48, 0.6); opacity: 0; transition: opacity 200ms ease-in, display 200ms allow-discrete, overlay 200ms allow-discrete; }
+  .order[open]::backdrop { opacity: 1; transition: opacity 280ms ease-out; }
+  @starting-style {
+    .order[open] { opacity: 0; transform: var(--away); }
+    .order[open]::backdrop { opacity: 0; }
+  }
+  .order form { position: relative; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .close { position: absolute; z-index: 1; top: 1rem; right: 1rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; transition: background-color 200ms var(--ease); }
+  .close:hover { background: rgba(19, 19, 19, 0.07); }
+  .close :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 1.15rem 1rem; padding: 2rem; }
+  .fields header, .full { grid-column: 1 / -1; }
+  .fields header h2 { font-size: 1.7rem; }
+  .fields header p { margin-top: 0.4rem; font-size: 0.98rem; text-wrap: pretty; color: var(--muted); }
+
+  /* What the chosen way to pay still has to know. The three share one place, so the form keeps its height. */
+  .slot { display: grid; align-items: center; padding-bottom: 1.15rem; border-bottom: 1px solid var(--line); }
+  .slot > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 220ms var(--ease), visibility 220ms; }
+  .order:has([value='bulanan']:checked) .slot [data-for='bulanan'],
+  .order:has([value='tahunan']:checked) .slot [data-for='tahunan'],
+  .order:has([value='transaksi']:checked) .slot [data-for='transaksi'] { visibility: visible; opacity: 1; }
+  .slot .inline { display: flex; align-items: center; justify-content: space-between; }
+  .slot legend { font-weight: 600; }
+  .slot .seg { flex: 1; max-width: 18rem; }
+  .slot [data-volume] legend { max-width: 10rem; line-height: 1.3; }
+  .slot [data-volume] .seg { max-width: none; }
+  .slot [data-volume] label { padding-inline: 0.25rem; }
+  .slot p { color: var(--muted); }
+
+  .field > span, .field > label, .field legend { display: block; margin-bottom: 0.4rem; padding: 0; font-size: 0.95rem; font-weight: 600; }
+  .field select { appearance: none; padding-right: 2.4rem; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23131313' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") right 0.9rem center / 0.85rem no-repeat; }
+  .field select:has([value='']:checked) { color: #8b847c; }
+  .field :is(option, optgroup) { color: var(--ink); }
+  .stepper { position: relative; }
+  .field .stepper input { padding-inline: 3rem; text-align: center; font-weight: 600; appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button { display: none; }
+  .stepper button { position: absolute; top: 1px; bottom: 1px; width: 2.8rem; padding: 0; border: 0; background: none; color: var(--navy); font-size: 1.35rem; line-height: 1; cursor: pointer; transition: background-color 160ms var(--ease); }
+  .stepper button:first-child { left: 1px; border-right: 1px solid var(--line); border-radius: 7px 0 0 7px; }
+  .stepper button:last-child { right: 1px; border-left: 1px solid var(--line); border-radius: 0 7px 7px 0; }
+  .stepper button:hover { background: var(--blue-tint); }
+  .hint { font-size: 0.9rem; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  .field .hint { margin: -0.2rem 0 0.75rem; }
+  .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .picks label { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.4rem 0.8rem; border: 1px solid #cfc6ba; border-radius: 8px; font-size: 0.95rem; line-height: 1.25; cursor: pointer; transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+  .picks label:hover { border-color: #a79d90; }
+  .picks label:has(:checked) { border-color: var(--navy); background: var(--blue-tint); }
+  .picks label:has(:focus-visible) { border-color: var(--navy); box-shadow: 0 0 0 3px #d5dff0; }
+  .picks .icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--navy); }
+  .picks input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0 0 0 auto; outline: 0; accent-color: var(--navy); cursor: pointer; }
+
+  .order aside { display: flex; flex-direction: column; padding: 2rem; background: var(--cream); }
+  .order aside h3 { min-height: 44px; margin: -0.85rem 3.5rem 0 0; display: flex; align-items: center; font-size: 1.25rem; }
+  .order aside :global(dl) { display: grid; gap: 0.7rem; margin: 1rem 0 0; }
+  .order aside :global(dl div) { display: flex; justify-content: space-between; gap: 1rem; }
+  .order aside :global(dt) { color: var(--muted); }
+  .order aside :global(dd) { margin: 0; text-align: right; font-weight: 600; }
+  .order aside :global(.total) { flex-direction: column; gap: 0.1rem; margin-top: 0.4rem; padding-top: 1.1rem; border-top: 1px solid #dccfbd; }
+  .order aside :global(.total dd) { text-align: left; font-family: var(--font-display); font-size: 2rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .order aside :global(.later) { margin-top: 0.3rem; font-size: 0.95rem; color: var(--muted); }
+  .order aside .btn { width: 100%; margin-top: auto; }
+  .order aside [data-summary] { padding-bottom: 1.75rem; }
+  .order aside .hint { margin-top: 0.9rem; }
+
+  @media (max-width: 1000px) {
+    .all { --two: 8.5rem; --three: 13.5rem; --rest: 5%; }
+    .order .seg small { display: none; }
+    .slot [data-volume] { display: block; }
+    .slot [data-volume] legend { float: none; max-width: none; margin: 0 0 0.5rem; }
+    .fields, .order aside { padding: 1.5rem; }
+    .order aside .btn { padding-inline: 0.5rem; }
+    .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .all { --two: 4.5rem; --three: 7rem; --pad: 1.25rem; --rest: 0%; }
+    .sheet { border-inline: 0; border-radius: 0; }
+    .bar b { font-size: 0.9rem; }
+    .find input { padding-inline: 2.1rem 0.4rem; }
+    .find i { left: 0.6rem; }
+    .group summary { padding-right: 2.75rem; }
+    .group h3 { font-size: 1.25rem; }
+    .group tbody th { padding-right: 0.25rem; }
+    .group td { padding-inline: 0.25rem; }
+    .group em { display: block; margin: 0.35rem 0 0; }
+    .foot { flex-direction: column; align-items: start; }
+    /* A sheet that comes up from the bottom edge. */
+    .order { --away: translateY(100%); width: 100%; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
+    .order, .order[open] { opacity: 1; }
+    .order form { grid-template-columns: 1fr; }
+    .fields, .order aside { padding: 1.5rem 1.25rem; }
+    .fields header { padding-right: 3.25rem; }
+    .order aside h3 { margin: 0; min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .slot [data-volume] label { font-size: 0.85rem; }
+    .slot .inline { display: block; }
+    .slot .seg { max-width: none; }
+    .fields { grid-template-columns: 1fr; }
+    .picks label { gap: 0.5rem; padding-inline: 0.65rem; font-size: 0.9rem; }
+  }
+  @media (max-width: 345px) {
+    .all { --two: 3.9rem; --three: 6.6rem; --pad: 0.75rem; }
+    .find i { display: none; }
+    .find input { padding-left: 0.5rem; }
   }
 </style>
