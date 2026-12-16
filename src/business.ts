@@ -4,19 +4,14 @@ import { icons, photos, type VibePhoto } from './features';
 import type { ModuleSlug } from './modules';
 
 import bakeryHero from './assets/business/bakery-hero.jpg';
-// Placeholders: put the photo (1920 x 1080) over the file, under the same name. The copy covers the left third, so the
-// people belong right of it. Then give the entry its `alt`, and a `position` that keeps them in view on phones.
-import quickServiceHero from './assets/business/quick-service-hero.png';
-import restoranHero from './assets/business/restoran-hero.png';
-import fineDiningHero from './assets/business/fine-dining-hero.png';
-import foodCourtHero from './assets/business/food-court-hero.png';
-import kiosHero from './assets/business/kios-hero.png';
-import barLoungeHero from './assets/business/bar-lounge-hero.png';
-import olehOlehHero from './assets/business/oleh-oleh-hero.png';
-import roasteryHero from './assets/business/roastery-hero.png';
-import merchandiseHero from './assets/business/merchandise-hero.png';
-import jaringanCabangHero from './assets/business/jaringan-cabang-hero.png';
-import gudangPusatHero from './assets/business/gudang-pusat-hero.png';
+import quickServiceHero from './assets/business/quick-service-hero.jpg';
+import restoranHero from './assets/business/restoran-hero.jpg';
+import foodCourtHero from './assets/business/food-court-hero.jpg';
+import kiosHero from './assets/business/kios-hero.jpg';
+import barLoungeHero from './assets/business/bar-lounge-hero.jpg';
+import merchandiseHero from './assets/business/merchandise-hero.jpg';
+import jaringanCabangHero from './assets/business/jaringan-cabang-hero.jpg';
+import gudangPusatHero from './assets/business/gudang-pusat-hero.jpg';
 
 interface Section {
   title: string;
@@ -40,7 +35,17 @@ export interface Business {
   more: Section & { big: ModuleSlug[]; small: ModuleSlug[] };
 }
 
-const placeholder = (src: VibePhoto['src']): VibePhoto => ({ src, alt: '', position: '100% 50%' });
+// Photos that more than one type shares. `position`: the first number frames the phone crop, the second the wide header.
+const restaurant: VibePhoto = {
+  src: restoranHero,
+  alt: 'Kasir Qash dan hidangan ikan di counter restoran, dengan meja makan yang sudah ditata di belakangnya',
+  position: '60% 70%',
+};
+const shop: VibePhoto = {
+  src: merchandiseHero,
+  alt: 'Pengunjung memilih biji kopi kemasan di rak dan pembeli di kasir Qash, di toko yang juga menjual kaos dan topi',
+  position: '80% 45%',
+};
 
 export const businesses = {
   'coffee-shop': {
@@ -98,7 +103,12 @@ export const businesses = {
       title: 'Sistem operasional untuk Quick service — Qash',
       description: 'Kasir cepat, layar dapur, add-on, dan paket untuk restoran quick service: bayar di depan, dapur langsung mulai. Rp1.000 per transaksi tanpa biaya bulanan.',
     },
-    photo: placeholder(quickServiceHero), side: 'left',
+    photo: {
+      src: quickServiceHero,
+      alt: 'Barista menyerahkan es kopi kepada pelanggan di atas counter, di samping kasir Qash',
+      position: '80% 50%',
+    },
+    side: 'left',
     h1: 'Dapur mulai menggoreng begitu struknya keluar.',
     lead: 'Pesanan yang dibayar langsung jadi tiket di layar dapur, lengkap dengan ukuran, topping, dan catatannya. Kasir sudah melayani tamu berikutnya.',
     intro: 'saya punya restoran quick service',
@@ -120,7 +130,7 @@ export const businesses = {
       title: 'Sistem operasional untuk Restoran & rumah makan — Qash',
       description: 'Denah meja, aplikasi pelayan, layar dapur, kasir, dan stok bahan dalam satu sistem untuk restoran dan rumah makan. Rp1.000 per transaksi, tanpa biaya bulanan.',
     },
-    photo: placeholder(restoranHero), side: 'left',
+    photo: restaurant, side: 'left',
     h1: 'Meja tujuh tambah nasi.',
     lead: 'Pelayan mencatatnya di ponsel, di samping meja. Tiketnya masuk ke stasiun yang memasak, dan tagihan mejanya ikut bertambah.',
     intro: 'saya punya restoran',
@@ -142,7 +152,7 @@ export const businesses = {
       title: 'Sistem operasional untuk Fine dining — Qash',
       description: 'Reservasi, catatan tamu, pesanan di samping meja, dan tagihan yang bisa dibagi per item, dalam satu sistem untuk fine dining. Rp1.000 per transaksi.',
     },
-    photo: placeholder(fineDiningHero), side: 'left',
+    photo: restaurant, side: 'right',
     h1: 'Tamu tidak perlu mengulang soal alerginya.',
     lead: 'Catatannya tersimpan di profil, di samping riwayat pesanannya. Saat ia memesan tempat lagi, mejanya sudah ditahan atas namanya.',
     intro: 'saya punya restoran fine dining',
@@ -164,7 +174,12 @@ export const businesses = {
       title: 'Sistem operasional untuk Food court — Qash',
       description: 'Pesan dan bayar lewat QR, layar dapur, add-on, dan kasir untuk kios di food court. Tamu memantau pesanannya dari ponsel. Rp1.000 per transaksi.',
     },
-    photo: placeholder(foodCourtHero), side: 'left',
+    photo: {
+      src: foodCourtHero,
+      alt: 'Tamu menunjukkan kode QR di ponselnya ke pemindai kasir Qash, dengan deretan kios dan meja food court di belakangnya',
+      position: '60% 60%',
+    },
+    side: 'left',
     h1: 'Tamu duduk dulu sampai pesanannya siap.',
     lead: 'Mereka memindai QR kios Anda, membayar dari ponsel, lalu memantau statusnya dari kursi. Pesanan di kasir masuk ke dapur yang sama.',
     intro: 'saya punya kios di food court',
@@ -186,7 +201,12 @@ export const businesses = {
       title: 'Sistem operasional untuk Kios & booth — Qash',
       description: 'Kasir ringkas di ponsel atau tablet, stok, absensi dengan lokasi, dan selisih kas per sesi untuk kios dan booth. Rp1.000 per transaksi.',
     },
-    photo: placeholder(kiosHero), side: 'left',
+    photo: {
+      src: kiosHero,
+      alt: 'Penjaga booth menyerahkan es kopi kepada pelanggan, di samping kasir Qash',
+      position: '80% 60%',
+    },
+    side: 'left',
     h1: 'Hitung laci, tutup kios, pulang.',
     lead: 'Penjaga memasukkan isi lacinya, Qash membandingkannya dengan kas yang seharusnya. Anda melihat selisihnya tanpa harus ke sana.',
     intro: 'saya punya kios',
@@ -208,7 +228,12 @@ export const businesses = {
       title: 'Sistem operasional untuk Bar & lounge — Qash',
       description: 'Tagihan meja yang tetap terbuka, tiket per stasiun bar, promo berjadwal, dan hari bisnis yang melewati tengah malam untuk bar dan lounge. Rp1.000 per transaksi.',
     },
-    photo: placeholder(barLoungeHero), side: 'left',
+    photo: {
+      src: barLoungeHero,
+      alt: 'Bartender menyerahkan koktail kepada tamu di bar, di samping kasir dan kode QR Qash',
+      position: '75% 10%',
+    },
+    side: 'left',
     h1: 'Jam satu malam masih dihitung hari yang sama.',
     lead: 'Penjualan lewat tengah malam masuk ke hari bisnis yang belum ditutup. Tagihan meja tetap terbuka sampai tamu minta bayar.',
     intro: 'saya punya bar',
@@ -230,7 +255,7 @@ export const businesses = {
       title: 'Sistem operasional untuk Toko oleh-oleh — Qash',
       description: 'Scan barcode di kasir, stok per kemasan, peringatan stok menipis, dan pembelian ke pemasok untuk toko oleh-oleh. Rp1.000 per transaksi.',
     },
-    photo: placeholder(olehOlehHero), side: 'left',
+    photo: shop, side: 'left',
     h1: 'Satu bus turun dan semuanya mau bakpia.',
     lead: 'Scan kemasannya, terima bayarannya, lanjut ke tamu berikutnya. Stok berkurang per kotak, dan yang menipis masuk daftar peringatan.',
     intro: 'saya punya toko oleh-oleh',
@@ -252,7 +277,7 @@ export const businesses = {
       title: 'Sistem operasional untuk Roastery & biji kopi — Qash',
       description: 'Stok green bean, hasil dan susut sangrai, biaya per kilo, dan kasir untuk biji kopi kemasan, dalam satu sistem untuk roastery. Rp1.000 per transaksi.',
     },
-    photo: placeholder(roasteryHero), side: 'left',
+    photo: shop, side: 'right',
     h1: 'Biji hijau masuk, biji sangrai keluar, susutnya tercatat.',
     lead: 'Setiap sangrai memotong stok green bean dan menambah stok biji matang, dengan biaya dari hasil yang sebenarnya.',
     intro: 'saya punya roastery',
@@ -274,7 +299,7 @@ export const businesses = {
       title: 'Sistem operasional untuk Merchandise — Qash',
       description: 'Stok per ukuran, barcode per varian, bundling, promo, dan website brand untuk toko merchandise. Semua modul termasuk, Rp1.000 per transaksi.',
     },
-    photo: placeholder(merchandiseHero), side: 'left',
+    photo: shop, side: 'left',
     h1: 'Selalu ukuran L yang habis duluan.',
     lead: 'Setiap ukuran punya stok, barcode, dan batas minimumnya sendiri. Anda diperingatkan selagi masih sempat memesan lagi.',
     intro: 'saya punya toko merchandise',
@@ -296,7 +321,12 @@ export const businesses = {
       title: 'Sistem operasional untuk Jaringan cabang — Qash',
       description: 'Penjualan semua cabang di satu dashboard, transfer stok antar outlet, akses staf per cabang, dan promo per outlet untuk jaringan F&B. Rp1.000 per transaksi.',
     },
-    photo: placeholder(jaringanCabangHero), side: 'left',
+    photo: {
+      src: jaringanCabangHero,
+      alt: 'Tangan menyentuh layar kasir Qash di counter, dengan area makan outlet di belakangnya',
+      position: '35% 65%',
+    },
+    side: 'right',
     h1: 'Semua cabang melapor sebelum Anda bertanya.',
     lead: 'Lihat penjualan hari ini per outlet, mana yang sudah buka, dan mana yang lupa tutup hari kemarin, dari satu dashboard.',
     intro: 'saya punya jaringan cabang',
@@ -318,7 +348,12 @@ export const businesses = {
       title: 'Sistem operasional untuk Gudang pusat — Qash',
       description: 'Permintaan cabang, kirim dan terima stok dengan selisih yang tercatat, pembelian, dan produksi pusat untuk gudang F&B. Rp1.000 per transaksi di outlet penjualan.',
     },
-    photo: placeholder(gudangPusatHero), side: 'left',
+    photo: {
+      src: gudangPusatHero,
+      alt: 'Staf mencatat stok di tablet Qash sementara dua rekannya memuat krat ke truk di gudang',
+      position: '100% 38%',
+    },
+    side: 'left',
     h1: 'Yang berangkat dari gudang dihitung lagi di cabang.',
     lead: 'Stoknya berstatus dalam perjalanan sampai diterima. Barang yang rusak atau kurang dicatat bersama alasannya.',
     intro: 'saya punya gudang pusat untuk beberapa cabang',

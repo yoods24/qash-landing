@@ -19,7 +19,7 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
 ---
 
 <Layout title={seo.title} description={seo.description} wa={waMessage}>
-  <section class:list={['hero', { left: side === 'left' }]}>
+  <section class:list={['hero', { left: side === 'left', long: type !== 'coffee-shop' }]}>
     <Photo src={photo.src} alt={photo.alt} position={photo.position} sizes="(max-width: 900px) 190vw, 100vw" widths={[640, 960, 1280]} priority class="hero-photo" />
     <div class="hero-copy">
       <h1 data-split>{h1}</h1>
@@ -79,13 +79,13 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
     .hero :global(.hero-photo) { position: relative; aspect-ratio: 4 / 3; max-height: 48svh; width: 100%; }
     .hero::after { inset: 0 0 auto; width: 100%; aspect-ratio: 4 / 3; max-height: 48svh; background: linear-gradient(0deg, var(--ink) 2%, rgba(19, 19, 19, 0) 38%); }
     .hero-copy { margin-top: -3.5rem; padding: 0 1.25rem 2rem; }
-    .left::after { background: linear-gradient(0deg, var(--ink) 12%, rgba(19, 19, 19, 0) 48%); }
+    .long::after { background: linear-gradient(0deg, var(--ink) 12%, rgba(19, 19, 19, 0) 48%); }
   }
   @media (max-width: 620px) {
     .actions { gap: 0.6rem; }
     .actions .btn { padding-inline: 1.05rem; }
     /* Longer copy than Coffee Shop's: a lower photo and both buttons on one line keep the next section in view at 360px. */
-    .left :global(.hero-photo), .left::after { aspect-ratio: 3 / 2; }
-    .left .actions .btn { padding-inline: 0.9rem; }
+    .long :global(.hero-photo), .long::after { aspect-ratio: 3 / 2; }
+    .long .actions .btn { padding-inline: 0.9rem; }
   }
 </style>
