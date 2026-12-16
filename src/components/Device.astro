@@ -1,0 +1,35 @@
+---
+// A framed screen as a device on a white page: Frame.astro, and under a laptop the deck it stands on.
+import Frame from './Frame.astro';
+import type { Shot, ShotKind, View } from '../features';
+
+interface Props {
+  shot: Shot;
+  as?: ShotKind;
+  views?: View[];
+  sizes: string;
+  class?: string;
+}
+
+const { class: cls, ...frame } = Astro.props;
+const kind = frame.as ?? frame.shot.kind;
+---
+
+<div class:list={['device', `device-${kind}`, cls]}>
+  <Frame {...frame} />
+  {kind === 'laptop' && <i class="deck"></i>}
+</div>
+
+<style>
+  .device { position: relative; }
+  .device-laptop { padding-inline: 4.5%; }
+  .device-laptop :global(.frame) { border-bottom-width: 11px; border-radius: 16px 16px 0 0; box-shadow: none; }
+  .deck { position: relative; display: block; height: 13px; margin-inline: -4.8%; border-radius: 3px 3px 14px 14px; background: #34343c; box-shadow: var(--shadow-device); }
+  .deck::before { content: ''; position: absolute; left: 50%; top: 0; width: 15%; height: 5px; translate: -50%; border-radius: 0 0 6px 6px; background: #1b1b20; }
+  .device-phone { max-width: 18rem; }
+  @media (max-width: 900px) {
+    .device-laptop :global(.frame) { border-width: 6px 6px 8px; border-radius: 10px 10px 0 0; }
+    .device-tablet :global(.frame) { border-width: 10px; border-radius: 18px; }
+    .deck { height: 9px; }
+  }
+</style>

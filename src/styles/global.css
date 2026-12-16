@@ -70,6 +70,13 @@ img { max-width: 100%; height: auto; }
 
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
 
+/* First-visit logo splash (Layout.astro): the head script adds html.splash, the body script fades it out. */
+#splash { display: none; }
+.splash #splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--navy); transition: opacity 600ms var(--ease), visibility 600ms; }
+.splash-out #splash { opacity: 0; visibility: hidden; }
+#splash img { width: clamp(5.5rem, 10vw, 8rem); }
+html.splash { overflow: hidden; }
+
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: 0.6rem 1rem; background: var(--navy); color: var(--white); border-radius: 999px; text-decoration: none; }
 .skip:focus { top: 1rem; }
 
@@ -81,6 +88,14 @@ img { max-width: 100%; height: auto; }
 .section-head { max-width: 44rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
 .section-head p { margin-top: 1rem; font-size: 1.15rem; color: var(--muted); text-wrap: pretty; }
 .section-head.center { margin-inline: auto; text-align: center; }
+/* Heading on the left, its paragraph on the right. */
+.split-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 1rem clamp(2rem, 6vw, 6rem); margin-bottom: clamp(2rem, 4.5vw, 3.25rem); }
+.split-head h2 { max-width: 14ch; font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
+.split-head p { max-width: 46ch; font-size: 1.1rem; color: var(--muted); text-wrap: pretty; }
+@media (max-width: 900px) {
+  .split-head { grid-template-columns: 1fr; }
+  .split-head h2 { max-width: 18ch; }
+}
 
 .eyebrow {
   display: inline-flex;
@@ -267,17 +282,28 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
   html.js [data-split] { visibility: visible; }
 }
 
-/* The price line: "Hanya dengan" Rp 1k /transaksi, on the home page and the pricing page hero; src/scripts/motion.ts
-   (pricing) counts it up and folds the thousands into the k. */
-.price-head { text-align: center; }
-.price-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: clamp(0.6rem, 1.5vw, 1.25rem); row-gap: 0.5rem; margin-top: 1rem; font-weight: 600; line-height: 1; }
-.price-lead { font-size: clamp(1.5rem, 2.8vw, 2.4rem); font-weight: 500; }
-.price-tag { position: relative; display: inline-flex; align-items: baseline; font-size: clamp(5rem, 13vw, 10.5rem); letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; transition: color 400ms var(--ease); }
-/* While the market's prices show, the line is grey and each one gets struck out. */
-.price-line.is-fake .price-tag, .price-line.is-fake .price-tag small { color: var(--muted); }
-.price-strike { position: absolute; left: -0.04em; right: -0.04em; top: 0.44em; height: 0.07em; border-radius: 2px; background: var(--orange-text); transform: scaleX(0); pointer-events: none; }
-.price-tag small { margin-right: 0.08em; font-size: 0.32em; font-weight: 600; color: var(--orange-text); letter-spacing: 0; }
-.price-thou { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: baseline; }
-.price-thou[hidden] { display: none; }
-.price-k { display: inline-block; color: var(--orange-text); transform-origin: left bottom; }
-.price-per { font-size: clamp(1.6rem, 3.2vw, 2.8rem); color: var(--muted); }
+/* ── Choices: the tabs and lengths on the price cards (Plans.astro) and in the order form (/harga) ── */
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* One choice out of a few (--n of them, all equally wide): the filled part slides to the chosen one. */
+.seg { --fill: var(--navy); --on: var(--white); position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.seg.soft { --fill: var(--blue-tint); --on: var(--navy); }
+.seg::before { content: ''; position: absolute; z-index: -1; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--n)); border-radius: 7px; background: var(--fill); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 340ms var(--ease), opacity 200ms var(--ease); }
+.seg:not(:has(:checked))::before { opacity: 0; }
+.seg:has(label:nth-child(2) :checked) { --i: 1; }
+.seg:has(label:nth-child(3) :checked) { --i: 2; }
+.seg:has(label:nth-child(4) :checked) { --i: 3; }
+.seg label { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.3rem 0.8rem; border-radius: 7px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--muted); cursor: pointer; transition: color 200ms var(--ease); }
+.seg.soft label { min-height: 2.25rem; font-size: 0.95rem; }
+.seg label:hover { color: var(--ink); }
+.seg label:has(:checked) { color: var(--on); }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg label:has(:focus-visible) { outline: 2px solid var(--orange); outline-offset: 1px; }
+.seg small { font-size: 0.82rem; font-weight: 600; white-space: nowrap; color: var(--orange-text); transition: color 200ms var(--ease); }
+.seg :checked ~ small { color: #ffb48d; }
+.inline legend { float: left; margin-right: 0.9rem; padding: 0; font-size: 0.95rem; } /* a float is the one way to lay a legend out in line */
+@media (max-width: 560px) {
+  .seg label { padding-inline: 0.2rem; font-size: 0.95rem; }
+  .seg small { display: none; }
+  .inline legend { float: none; width: 100%; margin: 0 0 0.5rem; }
+}

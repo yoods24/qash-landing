@@ -1,0 +1,150 @@
+---
+// A mega menu for desktop and tablet, edge to edge under the header: a navy rail of tabs on the left, the chosen tab's
+// entries on the right, and one orange strip along the bottom that holds the rail's link and the panel's. The chosen
+// tab is a white tongue that runs into the panel and slides from tab to tab. Opening, closing, and choosing a tab are
+// handled by the header script in Layout.astro; the sheet is display:none until then.
+import type { NavFoot, NavGroup } from '../nav';
+import NavItem from './NavItem.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  groups: NavGroup[];
+  foot: NavFoot;
+}
+
+const { id, label, groups, foot } = Astro.props;
+---
+
+<div class="mega" id={id} style={`--tabs: ${groups.length}`}>
+  <div class="rail">
+    <div class="tabs" role="tablist" aria-orientation="vertical" aria-label={label}>
+      <i class="tongue" aria-hidden="true"></i>
+      {groups.map((g, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${g.slug}`}
+          aria-controls={`${id}-${g.slug}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-page={g.foot.href}
+        ><span>{g.name}</span></button>
+      ))}
+    </div>
+    <p class="foot"><span>{foot.note}</span><a href={foot.href} class="text-link arrow">{foot.label}</a></p>
+  </div>
+
+  <div class="stage">
+    {groups.map((g, i) => (
+      <div class:list={['panel', { on: i === 0, full: g.entries.length > 6 }]} role="tabpanel" id={`${id}-${g.slug}`} aria-labelledby={`${id}-tab-${g.slug}`}>
+        <div class="list">
+          <p class="title">{g.name}</p>
+          <p class="lead-in">{g.short}</p>
+          <ul>{g.entries.map((e) => <li><NavItem {...e} /></li>)}</ul>
+        </div>
+        <p class="foot"><span>{g.foot.note}</span><a href={g.foot.href} class="text-link arrow">{g.foot.label}</a></p>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .mega {
+    /* The margin beside the page column. The sheet reaches across it on both sides and its contents step back in by as
+       much, so they line up with the logo and the button. cqw measures the header (Layout.astro), without the scrollbar. */
+    --out: calc((100cqw - min(100cqw - 2.5rem, var(--container))) / 2);
+    --rail: clamp(13.25rem, 22vw, 15.375rem);
+    /* Roomy tabs where the screen is tall enough to show the whole rail (14rem: header, rail margins, strip), tighter
+       ones on a short laptop. */
+    --row: clamp(2.3125rem, (100dvh - 14rem) / var(--tabs), 3rem);
+    --bend: 14px;
+    position: absolute;
+    top: 100%;
+    left: calc(var(--out) * -1);
+    right: calc(var(--out) * -1);
+    display: none;
+    grid-template: 1fr auto / calc(var(--out) + var(--rail)) minmax(0, 1fr);
+    max-height: calc(100dvh - 4.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: var(--white);
+    box-shadow: 0 20px 40px rgba(13, 25, 72, 0.35);
+    font-family: var(--font-body);
+    font-weight: 400;
+    /* Unrolls from under the header and rolls back up. The negative bottom keeps the shadow. */
+    clip-path: inset(0 0 100%);
+    transition: clip-path 420ms var(--ease), display 420ms allow-discrete;
+  }
+  :global(.has-menu.open) .mega { display: grid; clip-path: inset(0 0 -6rem); }
+  @starting-style { :global(.has-menu.open) .mega { clip-path: inset(0 0 100%); } }
+  /* From one open menu straight to the next: no unrolling, just the other sheet. */
+  :global(.swap) .mega { transition: none; }
+
+  /* Rail and panels share the sheet's two rows (contents, strip), so the strip is one height from edge to edge. */
+  .rail, .stage, .panel { display: grid; grid-row: 1 / 3; grid-template-rows: subgrid; }
+  .rail { background: var(--navy); color: var(--white); }
+  .tabs { position: relative; display: grid; grid-auto-rows: var(--row); align-content: start; isolation: isolate; margin: 1.5rem 0 1.25rem var(--out); }
+  .tabs button {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.82);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 200ms var(--ease);
+  }
+  .tabs button span { transition: transform 350ms var(--ease); }
+  .tabs button:hover { color: var(--white); }
+  .tabs button[aria-selected='true'] { color: var(--navy); font-weight: 600; }
+  .tabs button[aria-selected='true'] span { transform: translateX(1rem); }
+  .tabs button:focus-visible { outline-offset: -4px; border-radius: 10px; }
+
+  .tongue {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -1px auto 0;
+    height: var(--row);
+    border-radius: 10px 0 0 10px;
+    background: var(--white);
+    transform: translateY(calc(var(--at, 0) * var(--row)));
+    transition: transform 350ms var(--ease);
+  }
+  /* The two bends where the tongue opens into the panel; each overlaps it by a pixel so no seam shows while it moves. */
+  .tongue::before, .tongue::after { content: ''; position: absolute; right: 0; width: var(--bend); height: calc(var(--bend) + 1px); }
+  .tongue::before { bottom: calc(100% - 1px); background: radial-gradient(circle at 0 0, transparent calc(var(--bend) - 0.5px), var(--white) var(--bend)); }
+  .tongue::after { top: calc(100% - 1px); background: radial-gradient(circle at 0 100%, transparent calc(var(--bend) - 0.5px), var(--white) var(--bend)); }
+
+  /* The strip. Ink on orange, as on the buttons. */
+  .foot { display: grid; gap: 0.1rem; align-content: center; padding-block: 0.9rem 1rem; background: var(--orange); color: var(--ink); font-size: 0.9rem; }
+  .foot a { justify-self: start; color: inherit; font-size: 1.0625rem; }
+  .foot a:focus-visible { outline-color: var(--navy); }
+  .rail .foot { padding-left: var(--out); }
+  .panel .foot { padding-inline: 2.6rem var(--out); }
+
+  /* Every panel sits in the same cell, so the sheet keeps the height of the fullest one. */
+  .panel { grid-column: 1; visibility: hidden; }
+  .panel.on { visibility: visible; }
+  .list { padding: 1.5rem var(--out) 1.5rem 1.75rem; }
+  .title { padding-left: 0.85rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+  .lead-in { padding-left: 0.85rem; color: var(--muted); }
+  .list ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3.5dvh, 2rem) clamp(1rem, 3vw, 2.5rem); margin-top: clamp(1rem, 2.5dvh, 1.75rem); }
+
+  /* A chosen tab: its entries follow the tongue out of the rail. */
+  .panel.on .list, .panel.on .foot > * { animation: nav-in 350ms var(--ease); }
+  @keyframes nav-in { from { opacity: 0; transform: translateX(-14px); } }
+
+  @media (max-width: 1180px) {
+    .list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(0.5rem, 2.5dvh, 1.5rem); }
+    /* A long list in two columns: the entries' own padding is enough, so the sheet still fits a landscape tablet. */
+    .panel.full .list ul { row-gap: 0.25rem; }
+  }
+  @media (max-width: 700px) { .mega { display: none !important; } }
+</style>

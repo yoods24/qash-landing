@@ -1,4 +1,4 @@
-// GSAP motion: headline reveals (SplitText), the home page price line, receipts that print line by line, and the photo scenes (a kitchen ticket, an order pad, a floor plan, theme presets). Everything lives in one
+// GSAP motion: headline reveals (SplitText), and the photo scenes (a kitchen ticket, an order pad, a floor plan, theme presets). Everything lives in one
 // gsap.matchMedia() context so a page change can revert it all.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -32,10 +32,9 @@ const conditions = { ok: '(prefers-reduced-motion: no-preference)', reduce: '(pr
 export async function initMotion() {
   resetMotion();
   const token = generation;
-  feeToggle();
   showcase();
 
-  // Everything that does not depend on text layout starts at once, so the hero photo never waits for fonts.
+  // Everything that does not depend on text layout starts at once, so the hero video never waits for fonts.
   mm = gsap.matchMedia();
   mm.add(conditions, (ctx) => {
     const ok = Boolean(ctx.conditions?.ok);
@@ -47,10 +46,10 @@ export async function initMotion() {
     collage();
     photoReveals();
     parallax();
-    pricing();
-    receipts();
     photoScenes();
   });
+  mm.add(`(min-width: 901px) and ${conditions.ok}`, openings);
+  mm.add(`(min-width: 901px) and (min-height: 621px) and ${conditions.ok}`, stories); // the same windows as Story.astro
 
   // Line splitting and the swoosh position must see the final fonts, otherwise lines break in the wrong places.
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
@@ -60,7 +59,121 @@ export async function initMotion() {
     else showSplits();
   });
   placeSwoosh();
+  // After measuring, refresh() can put the page back where the visitor was on the previous one; keep it where it is.
+  const y = scrollY;
   ScrollTrigger.refresh();
+  if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
+}
+
+/** A feature page's opening (Opening.astro): the laptop turns straight while it scrolls into view, and the phone in
+ *  front of it drifts a little slower than the page. Both follow the scroll. */
+function openings() {
+  gsap.utils.toArray<HTMLElement>('[data-opening]').forEach((el) => {
+    const laptop = el.querySelector('[data-moves]');
+    const phone = el.querySelector('[data-drift]');
+    gsap.fromTo(laptop, { rotationY: -15 }, { rotationY: 0, ease: 'none', scrollTrigger: { trigger: laptop, start: 'top bottom', end: 'center center', scrub: true } });
+    if (phone) gsap.fromTo(phone, { y: -20 }, { y: 20, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
+/** A scroll story (Story.astro). Its stops are every step with the whole screen showing, and then each of that step's
+ *  points. The page never rests between two stops: it goes on to the next one in the direction of the scroll. Passing a
+ *  third of the way there already opens that point, marks its spot, and sends the screen to it (CSS transitions). */
+function stories() {
+  const stop = new AbortController();
+  gsap.utils.toArray<HTMLElement>('[data-story]').forEach((story) => {
+    const steps = [...story.querySelectorAll<HTMLElement>('[data-step]')].map((el) => {
+      const cam = el.querySelector<HTMLElement>('.frame-cam');
+      const rings = [...el.querySelectorAll<HTMLElement>('.frame-spot')];
+      const layers = [...el.querySelectorAll<HTMLElement>('.frame-layer')];
+      const points = [...el.querySelectorAll<HTMLElement>('[data-point]')];
+      // Near enough to read a spot, with some screen around it, and never past the screen's edges.
+      const views = rings.map((r) => {
+        const [l, t, w, h] = [r.style.left, r.style.top, r.style.width, r.style.height].map(parseFloat);
+        const z = Math.max(1, Math.min(86 / w, 72 / h, 2.5));
+        const edge = (at: number) => gsap.utils.clamp(100 - 100 * z, 0, 50 - at * z);
+        return { z, transform: `translate(${edge(l + w / 2)}%, ${edge(t + h / 2)}%) scale(${z})` };
+      });
+      const picks = points.map((p) => p.querySelector<HTMLButtonElement>('.pick')!);
+      picks.forEach((b) => (b.hidden = false));
+      return { el, cam, rings, layers, points, picks, views };
+    });
+    const stops = steps.flatMap((step) => [-1, ...step.points.keys()].map((point) => ({ step, point, y: 0 })));
+    let now = -1;
+    let zone = 0; // how near the first and last stop already pull the page in
+
+    const measure = () => {
+      const panel = steps[0].el.querySelector<HTMLElement>('[data-panel]')!;
+      const view = panel.offsetHeight;
+      const bar = parseFloat(getComputedStyle(panel).top);
+      zone = view * 0.18;
+      stops.forEach((s) => {
+        const gap = view * parseFloat(getComputedStyle(s.step.el).getPropertyValue('--gap'));
+        s.y = s.step.el.getBoundingClientRect().top + scrollY - bar + (s.point + 1) * gap;
+      });
+    };
+    const show = (to: number) => {
+      if (to === now) return;
+      now = to;
+      steps.forEach((step) => {
+        const first = stops.findIndex((s) => s.step === step);
+        const open = Math.min(to - first, step.points.length) - 1; // steps already covered keep their last point
+        if (step.cam) {
+          step.cam.style.transform = step.views[open]?.transform ?? '';
+          if (step.views[open]) step.cam.style.setProperty('--z', String(step.views[open].z));
+        }
+        step.layers.forEach((l, i) => l.classList.toggle('on', String(i) === step.rings[open]?.dataset.layer));
+        step.points.forEach((p, i) => {
+          p.classList.toggle('on', i === open);
+          step.rings[i]?.classList.toggle('on', i === open);
+          step.picks[i].setAttribute('aria-expanded', String(i === open));
+        });
+      });
+    };
+    const follow = () => {
+      const y = scrollY;
+      let k = Math.max(now, 0);
+      while (stops[k + 1] && y > stops[k].y + (stops[k + 1].y - stops[k].y) * 0.35) k++;
+      while (k && y < stops[k].y - (stops[k].y - stops[k - 1].y) * 0.35) k--;
+      show(k);
+    };
+    const go = (to: number) => gsap.to(window, { scrollTo: { y: stops[to].y, autoKill: true }, duration: 0.5, ease: 'power3.out', overwrite: true });
+
+    ScrollTrigger.create({
+      start: () => (measure(), stops[0].y - zone),
+      end: () => stops[stops.length - 1].y + zone,
+      onUpdate: follow,
+      onRefresh: follow,
+      snap: {
+        snapTo: (at, self) => {
+          const { start, end, direction } = self!;
+          const y = start + at * (end - start);
+          const next = direction > 0 ? stops.find((s) => s.y > y - 24) : stops.findLast((s) => s.y < y + 24);
+          return next ? (next.y - start) / (end - start) : at; // past the first or the last stop the page is free
+        },
+        inertia: false,
+        delay: 0.04,
+        duration: { min: 0.2, max: 0.5 },
+        ease: 'power3.out',
+      },
+    });
+
+    steps.forEach((step, n) => step.picks.forEach((b, i) => b.addEventListener('click', () => go(stops.findIndex((s) => s.step === steps[n] && s.point === i)), stop)));
+    // By keyboard the focus can land on a point that is closed, or in a step that another one covers: go there.
+    story.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement;
+      const step = steps.find((s) => s.el.contains(t));
+      if (!step || !t.matches(':focus-visible')) return;
+      const point = step.picks.indexOf(t as HTMLButtonElement);
+      if (point >= 0 || stops[now].step !== step) go(stops.findIndex((s) => s.step === step && s.point === point));
+    }, stop);
+  });
+  return () => {
+    stop.abort();
+    document.querySelectorAll('[data-story] .on').forEach((el) => el.classList.remove('on'));
+    document.querySelectorAll('[data-story] .frame-cam').forEach((el) => el.removeAttribute('style'));
+    document.querySelectorAll<HTMLButtonElement>('[data-story] .pick').forEach((b) => (b.hidden = true));
+  };
 }
 
 /** How much larger than its frame a photo is drawn: a parallax photo is scaled just enough for its drift (data-parallax,
@@ -70,39 +183,61 @@ const baseScale = (img: Element) => {
   return amount ? 1 + amount / 50 : 1;
 };
 
-/** Home hero: the photo wipes open from the right edge and settles, the drawn wing curve underlines the promise, the
- *  POS screen rises in, and the panel eases back as the page scrolls away from it. */
+/** The hero video as a blob, kept for later visits to the home page. Safari only plays a plain URL from a host that
+ *  answers range requests, and Cloudflare's static assets do not. */
+let heroLoop: Promise<string> | undefined;
+const loadHeroLoop = (url: string) =>
+  (heroLoop ??= fetch(url)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status} ${url}`))))
+    .then((b) => URL.createObjectURL(b))
+    .catch((err) => { heroLoop = undefined; throw err; }));
+
+/** Plays the hero video while the hero is on screen, from the frame its poster shows. If it cannot load or play (a phone
+ *  saving power), the poster stays. */
+function heroVideo(hero: HTMLElement, video: HTMLVideoElement) {
+  video.muted = true; // the attribute alone does not count on a page the router swapped in, and sound blocks autoplay
+  let seen = false;
+  new IntersectionObserver(async ([e]) => {
+    seen = e.isIntersecting;
+    if (!seen) return video.pause();
+    try {
+      if (!video.src) {
+        const src = await loadHeroLoop(video.dataset.src!);
+        if (!video.src) { video.src = src; video.currentTime = 1.5; }
+      }
+      if (seen) await video.play();
+    } catch {}
+  }).observe(hero);
+}
+
+/** Home hero: the video wipes open from the right edge and settles, and the drawn wing curve underlines the promise. */
 function heroIntro(ok: boolean) {
   const hero = document.querySelector<HTMLElement>('.vh');
   if (!hero) return;
   const media = hero.querySelector<HTMLElement>('.vh-media');
-  const img = hero.querySelector<HTMLElement>('.vh-photo img');
+  const video = hero.querySelector<HTMLVideoElement>('.vh-video');
   const path = hero.querySelector<SVGPathElement>('.swoosh path');
   const swoosh = hero.querySelector<SVGElement>('.swoosh');
   const tags = hero.querySelectorAll<HTMLElement>('.vh-tag span');
-  // Inline values beat the stylesheet's pre-intro state (the photo waiting behind its wipe).
+  // Inline values beat the stylesheet's pre-intro state (the video waiting behind its wipe).
   gsap.set(media, { clipPath: 'inset(0% 0% 0% 100%)' });
   if (!ok) {
     gsap.set(media, { clipPath: 'inset(0% 0% 0% 0%)' });
     gsap.set(swoosh, { opacity: 1 });
     return;
   }
+  if (video) heroVideo(hero, video);
   const tl = gsap.timeline({ delay: 0.05 });
   tl.to(media, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut' }, 0);
-  if (img) tl.fromTo(img, { scale: baseScale(img) * 1.25 }, { scale: baseScale(img), duration: 1.9, ease: 'expo.out' }, 0);
+  if (video) tl.fromTo(video, { scale: 1.25 }, { scale: 1, duration: 1.9, ease: 'expo.out' }, 0);
   // The undrawn stroke would still show its two round caps as dots, so the curve only appears as it starts drawing.
   if (path) tl.set(swoosh, { opacity: 1 }, 0.9).fromTo(path, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.95, ease: 'power2.inOut' }, 0.9);
   if (tags.length) tl.fromTo(tags, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.08 }, 1.05);
-
-  const panel = hero.querySelector<HTMLElement>('.vh-panel');
-  if (panel && matchMedia('(min-width: 901px)').matches) {
-    gsap.to(panel, { scale: 0.96, borderRadius: 40, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  }
 }
 
 /** Sits the swoosh under the marked word wherever the headline wraps. The word's horizontal extent comes from its text
  *  (SplitText rewraps it, so the <em> itself has no box); the baseline comes from the line block around it, which the
- *  words' rise animation never moves. Everything is scaled back by the panel's own scroll scale. */
+ *  words' rise animation never moves. */
 function placeSwoosh() {
   const title = document.querySelector<HTMLElement>('.vh-title');
   const swoosh = title?.querySelector<SVGElement>('.swoosh');
@@ -120,15 +255,14 @@ function placeSwoosh() {
     while (line && line !== h1 && getComputedStyle(line).display !== 'block') line = line.parentElement;
     if (!rects.length || !line) return;
     const box = title.getBoundingClientRect();
-    const k = title.offsetWidth / box.width || 1;
     const left = Math.min(...rects.map((r) => r.left));
     const right = Math.max(...rects.map((r) => r.right));
     const size = parseFloat(getComputedStyle(h1).fontSize);
-    const w = (right - left) * k;
+    const w = right - left;
     Object.assign(swoosh.style, {
       fontSize: `${size}px`,
-      left: `${(left - box.left) * k - w * 0.02}px`,
-      top: `${(line.getBoundingClientRect().bottom - box.top) * k - size * 0.1}px`,
+      left: `${left - box.left - w * 0.02}px`,
+      top: `${line.getBoundingClientRect().bottom - box.top - size * 0.1}px`,
       width: `${w * 1.06}px`,
       height: `${size * 0.36}px`,
     });
@@ -183,8 +317,10 @@ function headlines() {
       autoSplit: true,
       onSplit(self) {
         el.style.visibility = 'visible';
+        // Headings are set tighter than the typeface's descenders, so a mask the height of its line cuts the g and j.
+        self.masks.forEach((m) => Object.assign((m as HTMLElement).style, { paddingBottom: '0.18em', marginBottom: '-0.18em' }));
         return gsap.from(self.words, {
-          yPercent: 110,
+          yPercent: 125,
           opacity: 0,
           duration: 0.8,
           ease: 'power3.out',
@@ -194,165 +330,6 @@ function headlines() {
       },
     });
     splits.push(split);
-  });
-}
-
-/** Home page flow: the sticky screen swaps with a short tween when the active step changes, and the rule above
- *  each step fills in step with the scroll. A scrubbed crossfade would leave a half-blended screen whenever
- *  the reader stops mid-way, so only the rule is tied to scroll position. */
-/** The price line (home page `.price`, pricing page `.price-plain`). On the home page the prices the market is used
- *  to come first, each struck out as it lands: 759.000 per outlet, 459.000 per fitur, 599.000 per enterprise. Then,
- *  on both pages, the number counts to 1.000, turns from grey to ink, the thousands fold into a k, and "/transaksi"
- *  slides in. The home page then opens its row of slips (held at zero height until now, so the line never sits over
- *  a blank) and prints them with what is on them. Once, when the section scrolls in. */
-function pricing() {
-  const sec = document.querySelector<HTMLElement>('.price');
-  if (!sec) return;
-  const q = (sel: string) => sec.querySelector<HTMLElement>(sel);
-  const line = q('.price-line'), tag = q('.price-tag'), n = q('.price-n'), thou = q('.price-thou'), k = q('.price-k'), per = q('.price-per');
-  const lead = q('.price-lead'), strike = q('.price-strike'), wrap = q('.price-cards'), zero = q('.price-zero-total');
-  const cards = gsap.utils.toArray<HTMLElement>('.price-card', sec);
-  const rows = gsap.utils.toArray<HTMLElement>('.price-receipt > div', sec);
-  const chips = gsap.utils.toArray<HTMLElement>('.price-chips li', sec);
-  if (!line || !tag || !n || !thou || !k || !per) return;
-  const fakes: readonly (readonly [number, string])[] = strike && !sec.classList.contains('price-plain') ? [[759000, '/outlet'], [459000, '/fitur'], [599000, '/enterprise']] : [];
-  const money = { v: 0 };
-  const write = () => (n.textContent = Math.round(money.v).toLocaleString('id-ID'));
-  // Before it starts: nol on the tag, the k and the unit waiting (the k out of the flow too, so the grey prices sit
-  // tight), the slips' row closed, the market's grey.
-  n.textContent = '0';
-  gsap.set(k, { scale: 0, opacity: 0, display: 'none' });
-  gsap.set(per, { opacity: 0 });
-  const rowGap = wrap ? getComputedStyle(wrap).marginTop : '0px';
-  if (wrap) gsap.set(wrap, { height: 0, marginTop: 0, overflow: 'hidden' });
-  if (fakes.length) line.classList.add('is-fake');
-  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 70%', once: true } });
-  const unit = (text: string, at: number) => {
-    tl.call(() => (per.textContent = text), [], at);
-    tl.fromTo(per, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }, at);
-  };
-  if (lead) tl.from(lead, { y: 16, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0);
-  tl.from(tag, { y: 24, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.15);
-  // The confusing ones: each lands, gets struck out, and makes way for the next.
-  let t = 0.35;
-  for (const [v, u] of fakes) {
-    tl.to(money, { v, duration: 0.5, ease: 'power2.out', onUpdate: write }, t);
-    unit(u, t + 0.1);
-    tl.fromTo(strike, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.28, ease: 'power3.inOut' }, t + 0.6);
-    tl.to(strike, { scaleX: 0, transformOrigin: 'right center', duration: 0.22, ease: 'power3.in' }, t + 0.95);
-    t += 0.95;
-  }
-  // The real one: the number lands (drops hard after the fakes, climbs calmly on its own), the line turns ink, and
-  // 1.000 folds into 1k.
-  tl.call(() => line.classList.remove('is-fake'), [], t);
-  if (fakes.length) tl.to(per, { y: -8, opacity: 0, duration: 0.25, ease: 'power2.in' }, t);
-  tl.to(money, { v: 1000, duration: fakes.length ? 0.7 : 1.1, ease: fakes.length ? 'power3.inOut' : 'power2.inOut', onUpdate: write }, t);
-  const land = t + (fakes.length ? 0.8 : 1.2);
-  tl.call(() => { n.textContent = '1'; thou.hidden = false; gsap.set(thou, { width: thou.offsetWidth }); gsap.set(k, { display: 'inline-block' }); }, [], land);
-  tl.to(thou, { width: 0, opacity: 0, duration: 0.45, ease: 'power3.inOut' }, land + 0.1);
-  tl.to(k, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(2.5)' }, land + 0.25);
-  tl.call(() => (per.textContent = '/transaksi'), [], land + 0.4);
-  tl.fromTo(per, { x: -14, y: 0, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, land + 0.4);
-  // The slips: their row opens, they print out top to bottom one after another, then what is on them arrives: the
-  // module chips, the receipt lines, and the Rp 0 that closes the last one.
-  const p = land + 0.8;
-  // If the reader has already scrolled past, the page grows above them: the scroll position follows, so nothing jumps.
-  let seen = 0;
-  if (wrap) tl.to(wrap, {
-    height: 'auto',
-    marginTop: rowGap,
-    duration: 0.7,
-    ease: 'power3.inOut',
-    clearProps: 'height,marginTop,overflow',
-    onStart: () => (seen = wrap.offsetHeight),
-    onUpdate: () => { const h = wrap.offsetHeight; if (sec.getBoundingClientRect().bottom < 0) scrollBy(0, h - seen); seen = h; },
-    onComplete: () => ScrollTrigger.refresh(),
-  }, p);
-  if (cards.length) tl.fromTo(cards, { clipPath: 'inset(0 0 100% 0)', y: 16 }, { clipPath: 'inset(0 0 -10px 0)', y: 0, duration: 0.75, ease: 'power3.out', stagger: 0.18, clearProps: 'clipPath,transform' }, p + 0.15);
-  if (chips.length) tl.from(chips, { scale: 0.6, opacity: 0, duration: 0.35, ease: 'back.out(2)', stagger: 0.03 }, p + 0.6);
-  if (rows.length) tl.from(rows, { y: 8, opacity: 0, duration: 0.35, ease: 'power2.out', stagger: 0.08 }, p + 0.75);
-  if (zero) tl.fromTo(zero, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' }, p + 1.8);
-}
-
-/** "Bisa dibebankan ke pelanggan": who carries the Rp1.000. Anda turns the fee line into an orange ball that bounces
- *  off to a random spot on the section's floor and fades, while the line closes up; Pelanggan bounces a ball back in
- *  from somewhere in the section and the line opens up again where it lands. The total follows either way. Bound
- *  once per page, outside the motion context, so it also works with reduced motion (the line simply shows or hides). */
-function feeToggle() {
-  const seg = document.querySelector<HTMLElement>('.price .seg');
-  if (!seg || seg.dataset.bound) return;
-  seg.dataset.bound = '1';
-  const sec = seg.closest<HTMLElement>('.price')!;
-  const card = seg.closest<HTMLElement>('.price-card')!;
-  const row = card.querySelector<HTMLElement>('.price-receipt .fee');
-  const total = card.querySelector<HTMLElement>('.price-total');
-  const note = card.querySelector<HTMLElement>('.price-who-note');
-  const buttons = Array.from(seg.querySelectorAll<HTMLButtonElement>('button[data-who]'));
-  if (!row || !total || !note) return;
-  type Who = 'pelanggan' | 'anda';
-  const notes: Record<Who, string> = {
-    pelanggan: 'Pelanggan membayar Rp1.000 di struknya. Usaha Anda di Rp0.',
-    anda: 'Anda menanggungnya dari saldo prabayar. Struk pelanggan tanpa baris tambahan.',
-  };
-  const amounts: Record<Who, number> = { pelanggan: Number(total.dataset.with), anda: Number(total.dataset.without) };
-  const ball = document.createElement('i');
-  ball.className = 'fee-ball';
-  ball.setAttribute('aria-hidden', 'true');
-  card.append(ball);
-  const money = { v: amounts.pelanggan };
-  const writeTotal = () => (total.textContent = `Rp ${Math.round(money.v).toLocaleString('id-ID')}`);
-  const collapse = { height: 0, paddingTop: 0, paddingBottom: 0, marginTop: -8, overflow: 'hidden' };
-  /** Parks the ball on the middle of the fee line (card coordinates) and returns the section's box around it. */
-  const park = () => {
-    const r = row.getBoundingClientRect();
-    const c = card.getBoundingClientRect();
-    gsap.set(ball, { left: r.left - c.left + r.width / 2 - ball.offsetWidth / 2, top: r.top - c.top + r.height / 2 - ball.offsetHeight / 2, x: 0, y: 0 });
-    const s = sec.getBoundingClientRect();
-    const b = ball.getBoundingClientRect();
-    return { left: s.left + 24 - b.left, right: s.right - 24 - b.right, top: s.top + 24 - b.top, bottom: s.bottom - 24 - b.bottom };
-  };
-  seg.addEventListener('click', (e) => {
-    const who = (e.target as Element).closest<HTMLButtonElement>('button[data-who]')?.dataset.who as Who | undefined;
-    if (!who || seg.dataset.who === who) return;
-    seg.dataset.who = who;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.who === who)));
-    note.textContent = notes[who];
-    gsap.killTweensOf([row, money, ball]);
-    gsap.set(row, { clearProps: 'transform,opacity' }); // in case the intro had not printed the line yet
-    if (matchMedia(conditions.reduce).matches) {
-      row.hidden = who === 'anda';
-      gsap.set([row, ball], { clearProps: 'all' });
-      money.v = amounts[who];
-      writeTotal();
-      return;
-    }
-    const tl = gsap.timeline();
-    if (who === 'anda') {
-      // The line shrinks into the ball, which drops and bounces on the section's floor somewhere else, then fades.
-      const box = park();
-      gsap.set(ball, { scale: 0, opacity: 1 });
-      tl.to(row, { scale: 0.7, opacity: 0, transformOrigin: 'center', duration: 0.3, ease: 'power2.in' }, 0);
-      tl.to(ball, { scale: 1, duration: 0.35, ease: 'back.out(3)' }, 0.15);
-      tl.to(ball, { x: gsap.utils.random(box.left, box.right), duration: 1.3, ease: 'power1.out' }, 0.45);
-      tl.to(ball, { y: box.bottom, duration: 1.3, ease: 'bounce.out' }, 0.45);
-      tl.to(ball, { scale: 0.5, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.7);
-      tl.to(row, { ...collapse, duration: 0.4, ease: 'power3.inOut', onComplete: () => { row.hidden = true; gsap.set(row, { clearProps: 'all' }); } }, 0.35);
-      tl.to(money, { v: amounts.anda, duration: 0.6, ease: 'power2.out', onUpdate: writeTotal }, 0.5);
-    } else {
-      // A ball comes in from somewhere in the section, bounces onto the line's spot, and the line opens up from it.
-      row.hidden = false;
-      const box = park();
-      gsap.set(ball, { x: gsap.utils.random(box.left, box.right), y: gsap.utils.random(box.top, box.bottom), scale: 0.5, opacity: 0 });
-      gsap.set(row, { scale: 0.7, opacity: 0, transformOrigin: 'center' });
-      tl.from(row, { ...collapse, duration: 0.4, ease: 'power3.out', clearProps: 'height,paddingTop,paddingBottom,marginTop,overflow' }, 0);
-      tl.to(ball, { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out' }, 0);
-      tl.to(ball, { x: 0, duration: 1.1, ease: 'power1.inOut' }, 0.2);
-      tl.to(ball, { y: 0, duration: 1.1, ease: 'bounce.out' }, 0.2);
-      tl.to(ball, { scale: 0, opacity: 0, duration: 0.3, ease: 'power2.in' }, 1.3);
-      tl.to(row, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2)', clearProps: 'transform,opacity' }, 1.25);
-      tl.fromTo(row, { backgroundColor: 'rgba(255, 131, 67, 0.45)' }, { backgroundColor: '#fff0e6', duration: 0.9, ease: 'power2.out', clearProps: 'backgroundColor' }, 1.5);
-      tl.to(money, { v: amounts.pelanggan, duration: 0.6, ease: 'power2.out', onUpdate: writeTotal }, 1.3);
-    }
   });
 }
 
@@ -453,18 +430,6 @@ function ticket(scene: HTMLElement, animate: boolean) {
   tl.call(() => stage(1), [], 2.3);
   tl.call(() => stage(2), [], 4.9);
   tl.to({}, { duration: 6.5 }, 0);
-}
-
-/** Reduced motion: same step logic, but the screen swaps instantly. */
-/** Sample receipts print line by line as they come into view. */
-function receipts() {
-  document.querySelectorAll<HTMLElement>('.bill').forEach((bill) => {
-    const card = bill.closest<HTMLElement>('.card') ?? bill;
-    const rows = bill.querySelectorAll<HTMLElement>('dl > div, div');
-    const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 85%', once: true } });
-    tl.from(card, { y: 24, opacity: 0, duration: 0.6, ease: 'power2.out' });
-    tl.from(rows, { y: 10, opacity: 0, duration: 0.4, ease: 'power2.out', stagger: 0.09 }, '-=0.3');
-  });
 }
 
 /** The order pad: an order for table T4 taken on the phone in the photo. Each tap on the phone flies an item chip
