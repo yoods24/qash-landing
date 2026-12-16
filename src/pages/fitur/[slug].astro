@@ -1,15 +1,20 @@
 ---
 // One page per group, generated from src/features.ts: /fitur/pesanan, /fitur/inventaris, ...
 // A group named in suiteHeroes opens on one of its features' photo scenes, carrying the page's own copy and that
-// feature's replaying vignette; the rest open on the cream hero with their screens. Below, one section per feature:
-// a photo scene of its own, a visualization (Viz) when it has no screenshot yet, or the screens.
+// feature's replaying vignette; the rest open on the cream hero with their screens. Below, a group in src/stories.ts
+// tells its features as a scrolling story. The others still get one section per feature: a photo scene of its own, a
+// visualization (Viz) when it has no screenshot yet, or the screens.
 import Layout from '../../layouts/Layout.astro';
 import Shots from '../../components/Shots.astro';
 import { scenes } from '../../components/scenes';
 import Viz from '../../components/Viz.astro';
 import Cta from '../../components/Cta.astro';
 import Photo from '../../components/Photo.astro';
+import Opening from '../../components/Opening.astro';
+import Story from '../../components/Story.astro';
+import Crop from '../../components/Crop.astro';
 import { suites, suitePhotos, suiteHeroes, type Suite } from '../../features';
+import { stories } from '../../stories';
 import { wa } from '../../site';
 
 export function getStaticPaths() {
@@ -27,6 +32,7 @@ const waMessage = `Halo Qash, saya ingin lihat demo ${suite.name.toLowerCase()}.
 
 const heroFeature = suite.features.find((f) => f.slug === suiteHeroes[suite.slug]);
 const hero = heroFeature && scenes[heroFeature.slug];
+const pieces = stories[suite.slug];
 
 // Features drawn as an animated illustration until they have a screenshot (src/components/Viz.astro).
 const vizzes = new Set(['transfer-outlet', 'produksi', 'pemasok', 'absensi', 'split-payment']);
@@ -75,7 +81,22 @@ const included: Record<string, string[]> = {
   </section>
   )}
 
-  {suite.features.map((f, i) => {
+  {pieces?.map((p) => {
+    if (p.kind === 'opening') return <Opening {...p} />;
+    if (p.kind === 'story') return <Story {...p} />;
+    if (p.kind === 'close-up') return (
+      <section id={p.id} class="section section-cream close-up">
+        <div class="container">
+          <h2>{p.title}</h2>
+          <Crop shot={p.shot} at={p.at} small={p.small} grow={1.3} />
+        </div>
+      </section>
+    );
+    const { Scene, props } = scenes[p.id];
+    return <Scene feature={suite.features.find((f) => f.slug === p.id)!} {...props} />;
+  })}
+
+  {!pieces && suite.features.map((f, i) => {
     // The hero already told this feature's scene; its section shows the screens instead.
     const scene = f.scene && f !== heroFeature ? scenes[f.slug] : undefined;
     return scene ? <scene.Scene feature={f} {...scene.props} /> : (
@@ -145,6 +166,9 @@ const included: Record<string, string[]> = {
   .copy .check-list { margin-top: 1.5rem; }
   .included { padding: 1.75rem; }
   .included-title { margin-bottom: 1rem; font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+  .close-up h2 { max-width: 18ch; }
+  .close-up :global(.crop) { margin-top: clamp(2rem, 4vw, 3rem); border-radius: var(--radius); box-shadow: var(--shadow-card); }
 
   .others { border-top: 1px solid var(--line); }
   .other-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }

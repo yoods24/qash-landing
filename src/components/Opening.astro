@@ -1,0 +1,47 @@
+---
+// The first piece of a feature page: its star feature, large. The laptop comes in turned and straightens as it scrolls
+// into view; the phone in front of it drifts a little slower (src/scripts/motion.ts, openings).
+import Device from './Device.astro';
+import type { Shot } from '../features';
+
+interface Props {
+  id: string;
+  title: string;
+  text: string;
+  shot: Shot;
+  phone?: Shot;
+}
+
+const { id, title, text, shot, phone } = Astro.props;
+---
+
+<section {id} class="opening" data-opening>
+  <div class="container">
+    <header>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </header>
+    <div class:list={['pair', { both: phone }]}>
+      <div class="turn" data-moves><Device {shot} sizes="(max-width: 1280px) 100vw, 76rem" /></div>
+      {phone && <div class="front" data-drift><Device shot={phone} sizes="(max-width: 900px) 60vw, 18rem" /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening { overflow: clip; padding-block: clamp(4rem, 9vw, 7.5rem); }
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  h2 { max-width: 15ch; font-size: clamp(2.1rem, 4.6vw, 3.6rem); }
+  header p { max-width: 34ch; font-size: 1.15rem; color: var(--muted); text-wrap: pretty; }
+  .pair { position: relative; perspective: 2200px; }
+  /* In front of the till's empty corner, so the total on both screens stays in view. */
+  .both { padding-bottom: 3rem; }
+  .front { position: absolute; left: 1.5%; bottom: 0; width: 19%; }
+  @media (max-width: 900px) {
+    header { display: block; }
+    header p { margin-top: 1rem; }
+    .both { padding-bottom: 0; }
+    .front { position: static; width: 62%; margin: -8% auto 0; }
+    .front :global(.device-phone) { margin-inline: auto; }
+  }
+</style>

@@ -4,8 +4,8 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import Photo from '../../components/Photo.astro';
-import FeatureShowcase from '../../components/FeatureShowcase.astro';
-import AddonPicker from '../../components/AddonPicker.astro';
+import AddonRow from '../../components/AddonRow.astro';
+import ModuleTiles from '../../components/ModuleTiles.astro';
 import Cta from '../../components/Cta.astro';
 import { businesses, type Business, type BusinessSlug } from '../../business';
 import { icons } from '../../features';
@@ -14,7 +14,7 @@ import { wa } from '../../site';
 export const getStaticPaths = (() => Object.keys(businesses).map((type) => ({ params: { type } }))) satisfies GetStaticPaths;
 
 const type = Astro.params.type as BusinessSlug;
-const { name, icon, seo, photo, side, h1, lead, intro, main, more }: Business = businesses[type];
+const { name, icon, seo, photo, side, h1, lead, intro }: Business = businesses[type];
 const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
 ---
 
@@ -38,9 +38,8 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
     </div>
   </div>
 
-  <FeatureShowcase type={type} title={main.title} text={main.text} show={main.show} />
-
-  <AddonPicker type={type} title={more.title} text={more.text} big={more.big} small={more.small} />
+  <ModuleTiles type={type} />
+  <AddonRow type={type} />
 
   <Cta message={waMessage} />
 </Layout>

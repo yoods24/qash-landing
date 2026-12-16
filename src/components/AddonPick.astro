@@ -1,0 +1,79 @@
+---
+// What is switched on in the section around it ([data-addons], its checkboxes [data-addon]), what that costs, and the
+// request: the names go into the WhatsApp message. Everything is included in every account, so the price never moves.
+import { businesses, type BusinessSlug } from '../business';
+import { icons } from '../features';
+import type { Module } from '../modules';
+import { wa } from '../site';
+
+interface Props {
+  type: BusinessSlug;
+  addons: { m: Module; on: boolean }[];
+}
+
+const { type, addons } = Astro.props;
+const { name, icon, intro } = businesses[type];
+const ask = `Halo Qash, ${intro} dan ingin lihat demo`;
+---
+
+<div class="pick">
+  <ul aria-live="polite" aria-label={`Yang menyala di ${name} Anda`}>
+    <li class="base"><span class="icon" set:html={icon} />{name}</li>
+    {addons.map(({ m, on }) => <li data-picked={m.name} hidden={!on}>{m.name}</li>)}
+  </ul>
+  <p><b>Rp1.000</b> per transaksi</p>
+  <a href={wa(`${ask}.`)} class="btn btn-primary" data-pick-link data-ask={ask}><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
+</div>
+
+<script>
+  import { wa } from '../site';
+
+  // The switches: what is on shows in the bar below and goes into the WhatsApp message.
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-addons]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const switches = [...root.querySelectorAll<HTMLInputElement>('[data-addon]')];
+    const link = root.querySelector<HTMLAnchorElement>('[data-pick-link]')!;
+    const sync = () => {
+      const on = switches.filter((s) => s.checked).map((s) => s.dataset.addon!);
+      root.querySelectorAll<HTMLElement>('[data-picked]').forEach((el) => (el.hidden = !on.includes(el.dataset.picked!)));
+      const list = new Intl.ListFormat('id').format(on);
+      link.href = wa(`${link.dataset.ask}${list && ` dengan ${list}`}.`);
+    };
+    root.addEventListener('change', (e) => {
+      sync();
+      // On phones the bar is one line that scrolls sideways: bring the new name into it.
+      const name = (e.target as HTMLElement).dataset.addon;
+      root.querySelector(`[data-picked="${name}"]:not([hidden])`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    sync();
+  }
+  document.addEventListener('astro:page-load', init);
+  if (document.readyState === 'complete') init();
+</script>
+
+<style>
+  /* What is on, what it costs, and the request. It stays in view while the switches above are being flipped. */
+  .pick { position: sticky; bottom: 1rem; z-index: 5; display: flex; align-items: center; gap: 1rem 1.75rem; margin-top: 1.25rem; padding: 0.9rem 1rem 0.9rem 1.25rem; border-radius: var(--radius); background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 24px 44px -24px rgba(13, 25, 72, 0.45); }
+  .pick ul { display: flex; flex: 1; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+  .pick li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border-radius: 99px; background: var(--navy); color: var(--white); font-family: var(--font-display); font-size: 0.92rem; font-weight: 600; white-space: nowrap; animation: popped 350ms var(--ease); }
+  .pick li[hidden] { display: none; }
+  .pick .base { background: var(--orange); color: var(--ink); }
+  .pick .icon { width: 1.1rem; height: 1.1rem; color: inherit; }
+  .pick p { white-space: nowrap; color: var(--muted); }
+  .pick p b { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); }
+  @keyframes popped { from { scale: 0.4; opacity: 0; } }
+
+  @media (max-width: 900px) {
+    .pick { flex-wrap: wrap; }
+    .pick ul { flex: 1 0 100%; }
+    .pick p { flex: 1; }
+  }
+  @media (max-width: 620px) {
+    .pick { bottom: 0.75rem; gap: 0.7rem; padding: 0.8rem; }
+    .pick p { display: grid; font-size: 0.85rem; line-height: 1.25; }
+    .pick ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .pick .btn { padding: 0.65rem 1.1rem; }
+  }
+</style>

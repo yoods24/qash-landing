@@ -1,0 +1,31 @@
+---
+// One part of a screenshot, cut out with CSS, at most as large as it is in the app. `small` is the part a phone shows
+// instead, when `at` would be too wide to read there.
+import { Image } from 'astro:assets';
+import { plain, type Shot, type Spot } from '../features';
+
+interface Props {
+  shot: Shot;
+  at: Spot;
+  small?: Spot;
+  /** Larger than in the app, for a detail that stands alone. */
+  grow?: number;
+  class?: string;
+}
+
+const { shot, at, small = at, grow = 1, class: cls } = Astro.props;
+const { width, height } = plain(shot.src);
+const vars = ([l, t, w, h]: Spot, s: string) => `--l${s}: ${l}; --t${s}: ${t}; --w${s}: ${w}; --h${s}: ${h};`;
+---
+
+<div class:list={['crop', cls]} style={`${vars(at, 'a')} ${vars(small, 'b')} --iw: ${width}; --ih: ${height}; --grow: ${grow}`}>
+  <Image src={shot.src} alt={shot.alt} widths={[width]} sizes={`${width}px`} format="webp" loading="lazy" decoding="async" />
+</div>
+
+<style>
+  .crop { --l: var(--la); --t: var(--ta); --w: var(--wa); --h: var(--ha); position: relative; overflow: hidden; width: min(100%, var(--iw) * var(--w) / 100 * var(--grow) * 1px); aspect-ratio: calc(var(--iw) * var(--w)) / calc(var(--ih) * var(--h)); border-radius: 12px; background: var(--white); box-shadow: 0 0 0 1px var(--line); }
+  .crop img { position: absolute; left: calc(-100% * var(--l) / var(--w)); top: calc(-100% * var(--t) / var(--h)); width: calc(10000% / var(--w)); max-width: none; height: auto; }
+  @media (max-width: 900px) {
+    .crop { --l: var(--lb); --t: var(--tb); --w: var(--wb); --h: var(--hb); }
+  }
+</style>

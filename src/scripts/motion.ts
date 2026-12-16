@@ -51,6 +51,8 @@ export async function initMotion() {
     receipts();
     photoScenes();
   });
+  mm.add(`(min-width: 901px) and ${conditions.ok}`, openings);
+  mm.add(`(min-width: 901px) and (min-height: 621px) and ${conditions.ok}`, stories); // the same windows as Story.astro
 
   // Line splitting and the swoosh position must see the final fonts, otherwise lines break in the wrong places.
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
@@ -61,6 +63,117 @@ export async function initMotion() {
   });
   placeSwoosh();
   ScrollTrigger.refresh();
+}
+
+/** A feature page's opening (Opening.astro): the laptop turns straight while it scrolls into view, and the phone in
+ *  front of it drifts a little slower than the page. Both follow the scroll. */
+function openings() {
+  gsap.utils.toArray<HTMLElement>('[data-opening]').forEach((el) => {
+    const laptop = el.querySelector('[data-moves]');
+    const phone = el.querySelector('[data-drift]');
+    gsap.fromTo(laptop, { rotationY: -15 }, { rotationY: 0, ease: 'none', scrollTrigger: { trigger: laptop, start: 'top bottom', end: 'center center', scrub: true } });
+    if (phone) gsap.fromTo(phone, { y: -20 }, { y: 20, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
+/** A scroll story (Story.astro). Its stops are every step with the whole screen showing, and then each of that step's
+ *  points. The page never rests between two stops: it goes on to the next one in the direction of the scroll. Passing a
+ *  third of the way there already opens that point, marks its spot, and sends the screen to it (CSS transitions). */
+function stories() {
+  const stop = new AbortController();
+  gsap.utils.toArray<HTMLElement>('[data-story]').forEach((story) => {
+    const steps = [...story.querySelectorAll<HTMLElement>('[data-step]')].map((el) => {
+      const cam = el.querySelector<HTMLElement>('.frame-cam');
+      const rings = [...el.querySelectorAll<HTMLElement>('.frame-spot')];
+      const layers = [...el.querySelectorAll<HTMLElement>('.frame-layer')];
+      const points = [...el.querySelectorAll<HTMLElement>('[data-point]')];
+      // Near enough to read a spot, with some screen around it, and never past the screen's edges.
+      const views = rings.map((r) => {
+        const [l, t, w, h] = [r.style.left, r.style.top, r.style.width, r.style.height].map(parseFloat);
+        const z = Math.min(86 / w, 72 / h, 2.5);
+        const edge = (at: number) => gsap.utils.clamp(100 - 100 * z, 0, 50 - at * z);
+        return { z, transform: `translate(${edge(l + w / 2)}%, ${edge(t + h / 2)}%) scale(${z})` };
+      });
+      const picks = points.map((p) => p.querySelector<HTMLButtonElement>('.pick')!);
+      picks.forEach((b) => (b.hidden = false));
+      return { el, cam, rings, layers, points, picks, views };
+    });
+    const stops = steps.flatMap((step) => [-1, ...step.points.keys()].map((point) => ({ step, point, y: 0 })));
+    let now = -1;
+    let zone = 0; // how near the first and last stop already pull the page in
+
+    const measure = () => {
+      const panel = steps[0].el.querySelector<HTMLElement>('[data-panel]')!;
+      const view = panel.offsetHeight;
+      const bar = parseFloat(getComputedStyle(panel).top);
+      zone = view * 0.18;
+      stops.forEach((s) => {
+        const gap = view * parseFloat(getComputedStyle(s.step.el).getPropertyValue('--gap'));
+        s.y = s.step.el.getBoundingClientRect().top + scrollY - bar + (s.point + 1) * gap;
+      });
+    };
+    const show = (to: number) => {
+      if (to === now) return;
+      now = to;
+      steps.forEach((step) => {
+        const first = stops.findIndex((s) => s.step === step);
+        const open = Math.min(to - first, step.points.length) - 1; // steps already covered keep their last point
+        if (step.cam) {
+          step.cam.style.transform = step.views[open]?.transform ?? '';
+          if (step.views[open]) step.cam.style.setProperty('--z', String(step.views[open].z));
+        }
+        step.layers.forEach((l, i) => l.classList.toggle('on', String(i) === step.rings[open]?.dataset.layer));
+        step.points.forEach((p, i) => {
+          p.classList.toggle('on', i === open);
+          step.rings[i]?.classList.toggle('on', i === open);
+          step.picks[i].setAttribute('aria-expanded', String(i === open));
+        });
+      });
+    };
+    const follow = () => {
+      const y = scrollY;
+      let k = Math.max(now, 0);
+      while (stops[k + 1] && y > stops[k].y + (stops[k + 1].y - stops[k].y) * 0.35) k++;
+      while (k && y < stops[k].y - (stops[k].y - stops[k - 1].y) * 0.35) k--;
+      show(k);
+    };
+    const go = (to: number) => gsap.to(window, { scrollTo: { y: stops[to].y, autoKill: true }, duration: 0.5, ease: 'power3.out', overwrite: true });
+
+    ScrollTrigger.create({
+      start: () => (measure(), stops[0].y - zone),
+      end: () => stops[stops.length - 1].y + zone,
+      onUpdate: follow,
+      onRefresh: follow,
+      snap: {
+        snapTo: (at, self) => {
+          const { start, end, direction } = self!;
+          const y = start + at * (end - start);
+          const next = direction > 0 ? stops.find((s) => s.y > y - 24) : stops.findLast((s) => s.y < y + 24);
+          return next ? (next.y - start) / (end - start) : at; // past the first or the last stop the page is free
+        },
+        inertia: false,
+        delay: 0.04,
+        duration: { min: 0.2, max: 0.5 },
+        ease: 'power3.out',
+      },
+    });
+
+    steps.forEach((step, n) => step.picks.forEach((b, i) => b.addEventListener('click', () => go(stops.findIndex((s) => s.step === steps[n] && s.point === i)), stop)));
+    // By keyboard the focus can land on a point that is closed, or in a step that another one covers: go there.
+    story.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement;
+      const step = steps.find((s) => s.el.contains(t));
+      if (!step || !t.matches(':focus-visible')) return;
+      const point = step.picks.indexOf(t as HTMLButtonElement);
+      if (point >= 0 || stops[now].step !== step) go(stops.findIndex((s) => s.step === step && s.point === point));
+    }, stop);
+  });
+  return () => {
+    stop.abort();
+    document.querySelectorAll('[data-story] .on').forEach((el) => el.classList.remove('on'));
+    document.querySelectorAll('[data-story] .frame-cam').forEach((el) => el.removeAttribute('style'));
+    document.querySelectorAll<HTMLButtonElement>('[data-story] .pick').forEach((b) => (b.hidden = true));
+  };
 }
 
 /** How much larger than its frame a photo is drawn: a parallax photo is scaled just enough for its drift (data-parallax,

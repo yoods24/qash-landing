@@ -1,9 +1,12 @@
 import type { ImageMetadata } from "astro";
 
 import posLaptop from "./assets/features/pos/laptop.png";
-import posRegister from "./assets/features/pos/register.webp";
 import posMobile from "./assets/features/pos/mobile.png";
 import posSession from "./assets/features/pos/session.png";
+import cashMovements from "./assets/features/pos/cash-movements.png";
+import reportCashier from "./assets/features/reports/cashier.png";
+import billTable from "./assets/features/bill/table.png";
+import billPerOrder from "./assets/features/bill/per-order.png";
 import waiterTakeOrder from "./assets/features/waiter/take-order-mobile.png";
 import kdsBoard from "./assets/features/kds/board.png";
 import kdsScene from "./assets/features/kds/board-display.png";
@@ -15,11 +18,10 @@ import reservationCalendar from "./assets/features/reservations/calendar.png";
 import orderingDesktop from "./assets/features/ordering/desktop.png";
 import orderingMobile from "./assets/features/ordering/mobile.png";
 import studioEditor from "./assets/features/design-studio/editor.png";
-import studioTheme from "./assets/features/design-studio/theme-mobile.png";
+import studioTheme from "./assets/features/design-studio/theme.png";
 import recipeCard from "./assets/features/inventory/recipe-card.png";
 import promoSummary from "./assets/features/promo/summary.png";
 import reportSales from "./assets/features/reports/sales.png";
-import productPerformance from "./assets/features/reports/product-performance.png";
 import reportInventory from "./assets/features/reports/inventory.png";
 import attendanceSummary from "./assets/features/attendance/summary.png";
 import attendanceDetail from "./assets/features/attendance/detail.png";
@@ -38,13 +40,10 @@ import posScene from "./assets/features/pos/pos-scene.png";
 import promoScene from "./assets/features/promo/summary-scene.png";
 import appliedChip from "./assets/features/promo/applied-chip.png";
 import attendanceScene from "./assets/features/attendance/summary-scene.png";
-// Placeholders: put a screenshot (about 1920 x 1080) over the file, under the same name, and it shows everywhere.
-import addOnMain from "./assets/features/add-on/main.png";
-import bundlingMain from "./assets/features/bundling/main.png";
 import customersMain from "./assets/features/customers/main.png";
 import productionMain from "./assets/features/production/main.png";
 import purchasingMain from "./assets/features/purchasing/main.png";
-import digitalPlaceholder from "./assets/features/payments/digital-placeholder.png";
+import paymentsDigital from "./assets/features/payments/digital.png";
 import driveThru from "./assets/brand/images/drive-thru-handoff.png";
 import coffeeShopHero from "./assets/business/coffee-shop-hero.jpg";
 import coffeeShopHandover from "./assets/business/coffee-shop-handover.jpg";
@@ -59,11 +58,22 @@ import coffeeOrder from "./assets/brand/images/coffee-order-phone.jpg";
 export const plain = (img: ImageMetadata): ImageMetadata =>
   (img as ImageMetadata & { clone?: ImageMetadata }).clone ?? img;
 
-export type ShotKind = "laptop" | "phone" | "card";
+export type ShotKind = "laptop" | "tablet" | "phone" | "card";
 export interface Shot {
   src: ImageMetadata;
   kind: ShotKind;
   alt: string;
+  /** Cut on its own edges, so ModuleSheet.astro neither trims it nor minds marking a spot on it. */
+  clean?: boolean;
+}
+
+/** A part of a screenshot, in percent of it: left, top, width, height. */
+export type Spot = [number, number, number, number];
+
+/** A spot the page moves in on, on a screen of its own when the device has to change screens for it. */
+export interface View {
+  at: Spot;
+  shot?: Shot;
 }
 
 const laptop = (src: ImageMetadata, alt: string): Shot => ({
@@ -86,125 +96,143 @@ const card = (src: ImageMetadata, alt: string): Shot => ({
 export const shots = {
   posLaptop: laptop(
     posLaptop,
-    "Layar kasir Qash di laptop: daftar menu, keranjang, dan pilihan jenis layanan",
+    "Layar kasir Qash: menu di kiri, dan di kanan pesanan meja T3 berisi tiga item dengan total Rp 111.400",
   ),
-  posRegister: laptop(
-    posRegister,
-    "Layar kasir Qash: menu di kiri, pesanan Nasi Goreng dan Kopi di kanan, dengan tombol Bayar & Kirim",
+  posMobile: phone(
+    posMobile,
+    "Layar kasir Qash di ponsel: daftar menu dan tombol Lihat Keranjang dengan total Rp 111.400",
   ),
-  posMobile: phone(posMobile, "Layar kasir Qash di ponsel"),
-  posSession: card(
+  posSession: laptop(
     posSession,
-    "Lembar sesi register: kas awal, penjualan tunai, kas yang seharusnya ada, dan selisih",
+    "Detail satu sesi register: kas awal, penjualan tunai, kas yang seharusnya di laci, dan selisih minus Rp 25.000",
+  ),
+  cashMovements: laptop(
+    cashMovements,
+    "Pergerakan Kas: kas masuk, kas keluar, dan setoran dari laci, dengan jumlah, pencatat, dan catatannya",
+  ),
+  reportCashier: laptop(
+    reportCashier,
+    "Laporan Kasir & Register: tiap sesi dengan kasir dan jamnya, dan satu sesi ditandai karena selisih minus Rp 25.000",
+  ),
+  billTable: laptop(
+    billTable,
+    "Lembar meja T5 di layar kasir: dibuka 11:56 oleh Putri Maharani, 5 tamu, dengan dua pesanan dan sisa tagihannya",
+  ),
+  billPerOrder: laptop(
+    billPerOrder,
+    "Jendela Lunasi Tagihan Meja T5: satu pesanan dipilih, dengan metode pembayaran QRIS",
   ),
   waiterTakeOrder: phone(
     waiterTakeOrder,
-    "Aplikasi pelayan: mengambil pesanan untuk meja T4 dari ponsel",
+    "Aplikasi pelayan di ponsel: menu untuk meja T4, dengan 3 item senilai Rp 138.600 di keranjang",
   ),
   kdsBoard: laptop(
     kdsBoard,
-    "Layar dapur stasiun Bar: tiket baru, sedang disiapkan, dan siap",
+    "Layar dapur: tiket di kolom Baru, Disiapkan, dan Siap, lengkap dengan catatan dan waktu tunggunya",
   ),
   floorPlan: laptop(
     floorPlan,
-    "Editor denah meja: lantai, bentuk meja, jumlah kursi, dan status",
+    "Editor denah meja: lantai dasar dengan sepuluh meja, dan panel untuk mengubah bentuk serta jumlah kursi meja T5",
   ),
   reservationCalendar: laptop(
     reservationCalendar,
-    "Kalender reservasi dengan daftar tamu per hari",
+    "Kalender reservasi bulan Desember, dengan dua reservasi di hari yang dipilih",
   ),
   orderingDesktop: laptop(
     orderingDesktop,
-    "Halaman pemesanan online di laptop",
+    "Halaman Qash Order: outlet sedang buka, pesanan online hari ini, dan QR tiap meja",
   ),
   orderingMobile: phone(
     orderingMobile,
-    "Halaman pemesanan online di ponsel tamu",
+    "Menu pemesanan di ponsel tamu: kopi dan makanan dengan harga promo, 2 item di keranjang, dan tombol Checkout",
   ),
   studioEditor: laptop(
     studioEditor,
-    "Design Studio: mengedit hero website kafe dengan pratinjau langsung",
+    "Design Studio: halaman beranda sebuah kafe sedang diedit, dengan daftar bagian di kanan dan tombol Terbitkan perubahan",
   ),
   studioTheme: phone(
     studioTheme,
-    "Panel Tema di Design Studio: gaya siap pakai, font, dan warna",
+    "Panel Tema di Design Studio: lima gaya siap pakai, lalu logo, font, warna, dan bentuk tombol",
   ),
   recipeCard: card(
     recipeCard,
-    "Kartu resep: bahan per porsi, stok di tangan, sisa porsi, dan HPP per porsi",
+    "Kartu resep nasi goreng: takaran tiap bahan, stoknya, sisa porsi, biaya, dan HPP Rp 11.349 per porsi",
   ),
   promoSummary: laptop(
     promoSummary,
-    "Ringkasan promo: berapa kali dipakai, biaya diskon, dan pendapatan yang dibawa",
+    "Ringkasan promo: enam promo berjalan, berapa kali dipakai, biaya diskon, dan pendapatan terkait",
   ),
   reportSales: laptop(
     reportSales,
-    "Laporan penjualan: penjualan kotor, diskon, penjualan bersih, dan tren",
-  ),
-  productPerformance: laptop(
-    productPerformance,
-    "Performa produk: margin, matriks menu menurut popularitas dan keuntungan, dan penyumbang laba terbesar",
+    "Laporan penjualan bulan ini: penjualan bersih Rp 39.671.290 dari 404 pesanan, dengan grafik tren harian",
   ),
   reportInventory: laptop(
     reportInventory,
-    "Laporan inventaris: nilai stok, stok mati, item kedaluwarsa",
+    "Laporan inventori: nilai stok, stok mati, item yang segera kedaluwarsa, dan cukup untuk berapa hari",
   ),
   attendanceSummary: laptop(
     attendanceSummary,
-    "Rekap kehadiran per karyawan dalam satu bulan",
+    "Rekap kehadiran bulan November: satu baris per karyawan, satu kolom per hari, dan total hadirnya",
   ),
   attendanceDetail: card(
     attendanceDetail,
-    "Detail absensi: jam masuk, jam pulang, lokasi, dan jam kerja",
+    "Detail kehadiran satu hari: jam masuk dan keluar dengan selfie, lokasi di peta, dan waktu kerja",
   ),
   roster: laptop(
     rosterWeek,
-    "Roster mingguan per posisi dengan cakupan per hari",
+    "Jadwal shift satu minggu per posisi, dengan cakupan orang tiap harinya",
   ),
   ordersList: laptop(
     ordersList,
-    "Daftar pesanan outlet: jenis, pelanggan, kasir, metode bayar, status penyajian dan pembayaran",
+    "Daftar pesanan hari ini dari kasir, pelayan, dan Qash Order, dengan status penyajian dan pembayarannya",
   ),
   eReceipt: phone(
     eReceipt,
-    "Struk digital di ponsel tamu: pembayaran berhasil, nomor pesanan A-214, rincian item, dan total",
+    "Detail pesanan di ponsel tamu: rincian item, dibayar dengan QRIS, total Rp 154.770, dan tombol Unduh struk",
   ),
   invAnalytics: laptop(
     invAnalytics,
-    "Analitik inventaris: nilai stok, pembelian, biaya waste, persentase waste, dan bahan yang paling cepat habis",
+    "Ringkasan inventori: nilai stok, pembelian, dan biaya buang, dengan bahan yang paling banyak terbuang dan dipakai",
   ),
   lowStock: card(
     lowStock,
-    "Bahan di bawah batas minimum: stok di tangan, batas minimum, dan kekurangannya",
+    "Daftar peringatan stok: stok dibanding batas minimum, dan sisa harinya",
   ),
   stockMovement: laptop(
     stockMovement,
-    "Detail pergerakan stok Cold Brew: kartu stok, valuasi, tren 30 hari, dan ke mana stok pergi",
+    "Kartu stok satu bahan: setiap pemakaian, penerimaan, dan barang terbuang dengan saldo dan alasannya",
   ),
   stockOpname: laptop(
     stockOpname,
-    "Sesi stock opname: jumlah sistem, jumlah terhitung, selisih, dan nilai selisih per bahan",
+    "Lembar opname: stok sistem, stok yang dihitung, dan selisih beras kurang 400 gram dengan alasannya",
   ),
   stockAlerts: card(
     stockAlerts,
-    "Notifikasi stok rendah: Iced Americano Bottle di bawah batas pesan ulang",
+    "Panel notifikasi: stok Bumbu Kuning dan Almond Iris sudah di batas minimum",
   ),
   waiterOrders: laptop(
     waiterOrders,
-    "Papan pelayan: pesanan yang siap diantar, sedang disiapkan, dan menunggu",
+    "Papan pelayan: panggilan dari meja T7, meja yang dilayani, dan pesanan yang siap disajikan",
   ),
   appliedChip: card(
     appliedChip,
-    "Promo per total belanja terpasang otomatis di kasir: Belanja 100K Diskon 10%",
+    "Promo otomatis di kasir: Belanja 150 Ribu Hemat 10% sudah diterapkan, potongan Rp 17.445",
   ),
-  addOn: laptop(addOnMain, "Layar add-on produk di Qash"),
-  bundling: laptop(bundlingMain, "Layar paket bundling di Qash"),
-  customers: laptop(customersMain, "Layar pelanggan di Qash"),
-  production: laptop(productionMain, "Layar produksi di Qash"),
-  purchasing: laptop(purchasingMain, "Layar pembelian di Qash"),
-  digitalPlaceholder: phone(
-    digitalPlaceholder,
-    "Placeholder layar pembayaran digital di ponsel",
+  customers: laptop(
+    customersMain,
+    "Halaman satu pelanggan: label, catatan staf, total belanja, 30 kunjungan, dan menu favoritnya",
+  ),
+  production: laptop(
+    productionMain,
+    "Halaman produksi: yang perlu dibuat hari ini, dan riwayat hasil dibanding rencananya",
+  ),
+  purchasing: laptop(
+    purchasingMain,
+    "Saran belanja per supplier: stok, pemakaian harian, dan jumlah yang disarankan, dengan tombol Buat PO",
+  ),
+  paymentsDigital: phone(
+    paymentsDigital,
+    "Pilihan pembayaran di ponsel tamu: QRIS, e-wallet, dan virtual account",
   ),
 };
 
@@ -421,7 +449,7 @@ export const suites: Suite[] = [
           "Pembayaran online untuk pesanan QR dan tautan",
           "Satu akun untuk semua outlet, dicairkan ke rekening usaha Anda",
         ],
-        shots: [shots.digitalPlaceholder],
+        shots: [shots.paymentsDigital],
       },
       {
         slug: "denah-meja",

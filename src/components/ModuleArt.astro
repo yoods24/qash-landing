@@ -1,0 +1,338 @@
+---
+// One flat, still picture per module: a single large object, cut off by the edge of its tile. Only the words that carry the
+// idea are real (src/art.ts has them per business type); everything else is a placeholder bar. The recommended ones
+// (ModuleTiles.astro) are wide, 400 x 360, and stand on the photo of the page; the add-ons (AddonRow.astro) are tall,
+// 400 x 480, and stand on a plain colour, which the large shapes keep clear of.
+import { goods, wordsFor } from '../art';
+import type { BusinessSlug } from '../business';
+import type { ModuleSlug } from '../modules';
+
+interface Props {
+  slug: ModuleSlug;
+  type: BusinessSlug;
+  /** The plain colour a tall one stands on; without it the drawing is wide. */
+  on?: 'navy' | 'sand' | 'orange' | 'blue';
+}
+
+const { slug, type, on } = Astro.props;
+const tall = !!on;
+const H = tall ? 480 : 360;
+const w = wordsFor(type);
+const bars = (x: number, y: number, widths: number[], h = 22, gap = 12) => widths.map((width, i) => ({ x, y: y + i * (h + gap), width, height: h, rx: 5 }));
+/** A card that runs off the bottom of the tile. */
+const sheet = (x: number, y: number, r = 28) => `M${x} ${y + r}a${r} ${r} 0 0 1 ${r}-${r}h${400 - 2 * (x + r)}a${r} ${r} 0 0 1 ${r} ${r}V480H${x}Z`;
+const tick = (x: number, y: number, size = 1) => `M${x - 9 * size} ${y + size}l${6 * size} ${6 * size} ${12 * size} ${-14 * size}`;
+// Three corners and some noise: it reads as a QR code and leads nowhere.
+const corner = (x: number, y: number) => `M${x} ${y}h5v5h-5ZM${x + 1} ${y + 1}v3h3v-3ZM${x + 2} ${y + 2}h1v1h-1Z`;
+const qr = corner(0, 0) + corner(8, 0) + corner(0, 8)
+  + ['......1', '', '......1', '......1', '', '', '1.11..1.11.11', '.1..1.11..1.1', '......1.11..1', '.......1..11', '......11.1..1', '......1..11', '......1.1..11']
+    .flatMap((row, y) => [...row].map((c, x) => (c === '1' ? `M${x} ${y}h1v1h-1Z` : ''))).join('');
+---
+
+<svg class:list={['art', on && `on-${on}`]} viewBox={`0 0 400 ${H}`} aria-hidden="true">
+  {slug === 'pos' && (
+    <g transform={tall ? 'translate(0 62)' : undefined}>
+      {tall ? <Fragment><path d="M0 372H400v60H0Z" class="base" /><path d="M168 270h64l14 84h24a12 12 0 0 1 12 12v12H118v-12a12 12 0 0 1 12-12h24Z" class="stand" /></Fragment> : <path d="M166 270h68l16 90H150Z" class="stand" />}
+      <rect x="36" y="40" width="328" height="240" rx="24" class="device" /><rect x="48" y="52" width="304" height="216" rx="13" class="paper" />
+      {w('menu').map((good, i) => (
+        <g transform={`translate(${62 + (i % 2) * 86} ${66 + Math.floor(i / 2) * 98})`}>
+          <rect width="78" height="88" rx="11" class={i ? 'bar' : 'navy'} /><path d={goods[good]} transform="translate(20 14) scale(1.58)" class:list={['icon', { light: !i }]} /><rect x="20" y="66" width="38" height="9" rx="3" fill={i ? '#d3cec6' : '#5a689f'} />
+        </g>
+      ))}
+      {[[68, 96], [88, 62], [120, 96], [140, 44]].map(([y, width]) => <rect x="242" y={y} width={width} height="12" rx="4" class="bar" />)}
+      <text x="242" y="198" class="title" style={w('total').length > 8 && `font-size: ${w('total').length > 9 ? 16.500 : 18.500}px`}>{w('total')}</text>
+      <rect x="242" y="212" width="96" height="40" rx="9" class="orange" /><text x="290" y="238" class="mid ink">Bayar</text>
+    </g>
+  )}
+
+  {slug === 'add-on' && (
+    <g transform={tall ? 'translate(0 20)' : undefined}>
+      <path d={sheet(52, 44)} class="paper" />
+      <text x="78" y="90" class="title">{w('addOn').to}</text><path d="M52 112H348" class="hair" />
+      {[...w('addOn').options, [], [], []].map(([name, price], i) => (
+        <g transform={`translate(0 ${134 + i * 60})`}>
+          <rect x="78" width="36" height="36" rx="9" class={i ? 'bar' : 'navy'} />{!i && <path d={tick(96, 18, 0.85)} class="stroke" />}
+          {name ? <Fragment><text x="130" y="24">{name}</text><text x="322" y="24" class="end">{price}</text></Fragment> : <rect x="130" y="8" width={[120, 92, 138][i - 3]} height="20" rx="5" class="bar" />}
+        </g>
+      ))}
+    </g>
+  )}
+
+  {slug === 'bundling' && (
+    <g transform={tall ? 'translate(0 26)' : undefined}>
+      <path d={sheet(70, 44)} class="paper" />
+      {w('bundle').of.map((good, i) => <g transform={`translate(${132 + i * 108} 110)`}><circle r="36" class="navy" /><path d={goods[good]} transform="translate(-20 -20) scale(1.66)" class="icon light" /></g>)}
+      <path d="M186 101v18M177 110h18" class="stroke" style="stroke: var(--navy)" />
+      <text x="96" y="190" class="title">{w('bundle').name}</text>
+      <text x="96" y="242" class="xl" style={w('bundle').price.length > 8 && 'font-size: 40px'}>{w('bundle').price}</text>
+      {bars(96, 268, [208, 208, 130]).map((b) => <rect {...b} class="bar" />)}
+      {tall && <Fragment><rect x="96" y="378" width="208" height="54" rx="10" class="orange" /><text x="200" y="411" class="title mid ink">Pesan</text></Fragment>}
+    </g>
+  )}
+
+  {slug === 'promo' && (
+    <g transform={tall ? 'translate(0 30)' : undefined}>
+      <path d="M78 480V230a14 14 0 0 0 0-28V72a28 28 0 0 1 28-28h188a28 28 0 0 1 28 28v130a14 14 0 0 0 0 28v250Z" class="paper" />
+      <path d="M78 202V72a28 28 0 0 1 28-28h188a28 28 0 0 1 28 28v130a14 14 0 0 0-14 14H92a14 14 0 0 0-14-14Z" class="accent" />
+      <text x="200" y="88" class="mid on-accent">Diskon</text><text x="200" y="172" class="xxxl mid on-accent">{w('promo').percent}</text>
+      <text x="200" y="262" class="title mid">{w('promo').when}</text><text x="200" y="290" class="mid">{w('promo').who}</text>
+      <rect x="120" y="316" width="160" height="22" rx="5" class="bar" />
+      {tall && <rect x="104" y="362" width="192" height="54" rx="10" class="bar" />}
+    </g>
+  )}
+
+  {slug === 'stok' && (
+    <g class="panel" transform={tall ? 'translate(0 24)' : undefined}>
+      <path d={sheet(52, 44)} class="back" />
+      <text x="78" y="90" class="title name">{w('stock').title}</text>
+      {w('stock').rows.map(([name, left, full], i) => (
+        <g transform={`translate(78 ${136 + i * (tall ? 78 : 70)})`}>
+          <text class="name">{name}</text><text x="244" class="end left">{left}</text>
+          <rect y="14" width="244" height="16" rx="8" class="track" /><rect y="14" width={244 * full / 100} height="16" rx="8" class={full < 25 ? 'orange' : 'fill'} />
+        </g>
+      ))}
+      {tall && <g transform="translate(78 370)"><rect y="-16" width="96" height="18" rx="5" class="track" /><rect x="196" y="-16" width="48" height="18" rx="5" class="track" /><rect y="14" width="244" height="16" rx="8" class="track" /></g>}
+    </g>
+  )}
+
+  {slug === 'laporan' && (
+    <Fragment>
+      <path d={sheet(52, 44)} class="paper" />
+      <text x="78" y="90" class="title">{w('report').title}</text>
+      {w('report').bars.map((bar, i) => {
+        const h = [168, 238, 132, 104, 78][i];
+        return (
+          <Fragment>
+            <path d={`M${78 + i * 50} ${360 - h + 8}a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8V360h-44Z`} class={i === 1 ? 'orange' : 'sky'} />
+            {bar in goods ? <path d={goods[bar as keyof typeof goods]} transform={`translate(${84 + i * 50} 308) scale(1.34)`} class="icon" /> : <text x={100 + i * 50} y="334" class="title mid">{bar}</text>}
+          </Fragment>
+        );
+      })}
+    </Fragment>
+  )}
+
+  {slug === 'website' && (
+    <g transform={tall ? undefined : 'translate(-10 -28)'}>
+      <path d={tall ? 'M48 98a26 26 0 0 1 26-26h326v408H48Z' : 'M48 98a26 26 0 0 1 26-26h272a26 26 0 0 1 26 26v382H48Z'} class="paper" />
+      {[76, 96, 116].map((x) => <circle cx={x} cy="100" r="6" class="bar" />)}
+      <path d={`M48 128H${tall ? 400 : 372}`} class="hair" />
+      <text x="76" y="208" class="xl">{w('site')}</text>
+      {bars(76, 248, tall ? [230, 164] : [230]).map((b) => <rect {...b} class="bar" />)}
+      <g transform={tall ? undefined : 'translate(0 -42)'}>
+        <rect x="76" y="332" width="176" height="148" rx="12" class="sky" /><path d="M76 440h176v40H76Z" class="sky" /><path d={goods[w('menu')[0]]} transform={tall ? 'translate(116 362) scale(3.900)' : 'translate(127 341) scale(3.100)'} class="icon" stroke-width="1.300" />
+        <path d={tall ? 'M268 344a12 12 0 0 1 12-12h120v148H268Z' : 'M268 344a12 12 0 0 1 12-12h92v148H268Z'} class="bar" />
+      </g>
+      <rect x="62" y="158" width="262" height="70" fill="none" stroke="#ff8343" stroke-width="3" />
+      {[[62, 158], [324, 158], [62, 228], [324, 228]].map(([x, y]) => <rect x={x - 6} y={y - 6} width="12" height="12" class="paper" stroke="#ff8343" stroke-width="3" />)}
+      <path d="m306 208 0 56 14-13 10 23 13-6-10-22h19Z" class="ink" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+    </g>
+  )}
+
+  {slug === 'hrm' && (
+    <g transform={tall ? undefined : 'translate(0 -18)'}>
+      <path d="M64 92a32 32 0 0 1 32-32h208a32 32 0 0 1 32 32v388H64Z" class="paper" />
+      <text x="92" y="252" class="label">Minggu ini</text>
+      {[[0, 112, 'orange'], [56, 124, 'navy'], [0, 76, 'sky'], [92, 88, 'orange']].map(([x, width, c], i) => (
+        <Fragment><circle cx="108" cy={292 + i * 52} r="16" class="bar" /><rect x={136 + Number(x)} y={276 + i * 52} width={width} height="32" rx="7" class={c as string} /></Fragment>
+      ))}
+      <rect x="28" y="104" width="344" height="96" rx="20" class="card" />
+      <rect x="46" y="124" width="56" height="56" rx="12" class="navy" /><path d={tick(74, 152, 1.25)} class="stroke" />
+      <text x="120" y="148" class="title">Roster terbit</text><text x="120" y="174">{w('roster')}</text>
+    </g>
+  )}
+
+  {slug === 'pesan-online' && (
+    <g transform={tall ? undefined : 'translate(0 -20)'}>
+      <path d={sheet(68, 52, 44)} class="device" /><path d={sheet(80, 64, 32)} class="paper" />
+      <rect x="102" y="88" width="196" height="196" rx="18" class="bar" />
+      <path d={qr} transform="translate(128 114) scale(11.080)" class="navy" />
+      <text x="102" y={w('qr').length > 8 ? 336 : 340} class="xl" style={w('qr').length > 8 && 'font-size: 35px'}>{w('qr')}</text>
+      {bars(102, 362, [196]).map((b) => <rect {...b} class="bar" />)}
+      <rect x="102" y="404" width="196" height="54" rx="10" class="orange" /><text x="200" y="437" class="title mid ink">Pesan</text>
+    </g>
+  )}
+
+  {slug === 'absensi' && (
+    <Fragment>
+      <g transform={tall ? undefined : 'translate(30 -16) scale(0.85)'}>
+        {[172, 118, 64].map((r) => <ellipse cx="200" cy="188" rx={r} ry={r * 0.42} fill="#fff" opacity="0.42" />)}
+        <path d="M212 190c-34-38-52-62-52-88a52 52 0 0 1 104 0c0 26-18 50-52 88Z" class="shade" /><path d="M196 190c-34-38-52-62-52-88a52 52 0 0 1 104 0c0 26-18 50-52 88Z" class="accent" /><circle cx="196" cy="102" r="20" class="paper" />
+      </g>
+      <g transform={tall ? undefined : 'translate(0 -66)'}>
+        <path d="M64 276a32 32 0 0 1 32-32h208a32 32 0 0 1 32 32v204H64Z" class="paper" />
+        <text x="92" y="328" class="xxl">{w('clock')}</text>
+        <rect x="92" y="352" width="216" height="54" rx="10" class="navy" /><text x="200" y="385" class="title mid white">Absen masuk</text>
+        {bars(92, 426, [150, 216]).map((b) => <rect {...b} class="bar" />)}
+      </g>
+    </Fragment>
+  )}
+
+  {slug === 'layar-dapur' && (
+    <g transform={tall ? undefined : 'translate(0 -20)'}>
+      <path d="M0 108h22a22 22 0 0 1 22 22v350H0ZM400 108h-22a22 22 0 0 0-22 22v350h44Z" class="behind" />
+      <path d={sheet(64, 60, 26)} class="paper" /><path d="M64 86a26 26 0 0 1 26-26h220a26 26 0 0 1 26 26v84H64Z" class="accent" />
+      <text x="90" y="137" class="xl on-accent">#032</text><text x="310" y="133" class="title end on-accent">02.27</text>
+      {[[130, 1], [104, 1], [142, 0], [96, 0]].map(([width, done], i) => (
+        <Fragment>
+          <rect x="90" y={200 + i * 68} width="44" height="44" rx="10" class={done ? 'navy' : 'bar'} />{done ? <path d={tick(112, 222 + i * 68)} class="stroke" /> : null}
+          <rect x="152" y={211 + i * 68} width={width} height="22" rx="5" class="bar" />
+        </Fragment>
+      ))}
+    </g>
+  )}
+
+  {slug === 'meja' && (
+    <g transform={tall ? undefined : 'translate(-10 -28)'}>
+      <path d={tall ? 'M40 92a26 26 0 0 1 26-26h334v414H40Z' : 'M38 92a26 26 0 0 1 26-26h292a26 26 0 0 1 26 26v388H38Z'} class="paper" />
+      {[[76, 152], [156, 152], [246, 88], [314, 88], [246, 206], [314, 206], [102, 246], [170, 246], [238, 246], [102, 372], [170, 372], [238, 372], [326, 330], [326, 438]].map(([x, y]) =>
+        <rect x={y === 152 ? x - 8 : x - 18} y={y === 152 ? y - 18 : y} width={y === 152 ? 11 : 36} height={y === 152 ? 36 : 11} rx="5" class="bar" />)}
+      <circle cx="114" cy="152" r="34" class="bar" />
+      <rect x="216" y="106" width="130" height="94" rx="14" class="navy" /><text x="281" y="164" class="lg mid white">T2</text>
+      <rect x="70" y="264" width="200" height="102" rx="14" class="orange" /><text x="170" y="326" class="lg mid ink">T5</text>
+      <circle cx="326" cy="390" r="42" class="bar" />
+      <path d="M70 424a14 14 0 0 1 14-14h132a14 14 0 0 1 14 14v56H70Z" class="sky" />
+    </g>
+  )}
+
+  {slug === 'pelanggan' && (
+    <g transform={tall ? undefined : 'translate(0 -30)'}>
+      <path d="M64 140a32 32 0 0 1 32-32h208a32 32 0 0 1 32 32v340H64Z" class="paper" />
+      <circle cx="200" cy="108" r="56" class="face" /><text x="200" y="121" class="lg mid initials">GS</text>
+      <text x="200" y="212" class="title mid">Gita Sekar</text>
+      <text x="200" y={tall ? 312 : 296} class="xxxl mid">{w('guest').count}</text><text x="200" y={tall ? 342 : 322} class="mid">{w('guest').did}</text>
+      <g transform={tall ? undefined : 'translate(0 -34)'}>
+        <rect x="92" y="372" width="102" height="40" rx="20" class="navy" /><text x="143" y="398" class="title mid white">{w('guest').tag}</text><rect x="206" y="372" width="102" height="40" rx="20" class="bar" />
+        {bars(92, 432, [216, 216]).map((b) => <rect {...b} class="bar" />)}
+      </g>
+    </g>
+  )}
+
+  {slug === 'produksi' && (
+    <Fragment>
+      <g transform={tall ? undefined : 'translate(0 -34)'}>
+        {w('made').in === 'bottle' && (
+          <Fragment>
+            {[-92, 92].map((dx) => <path transform={`translate(${dx} 30)`} d="M178 78h44v44c0 18 46 28 46 74v260H132V196c0-46 46-56 46-74Z" fill="#fff" opacity="0.45" />)}
+            <rect x="170" y="44" width="60" height="36" rx="8" class="lid" />
+            <path d="M176 86h48v40c0 20 52 30 52 80v274H124V206c0-50 52-60 52-80Z" class="paper" /><path d="M140 232h120v248H140Z" class="orange" /><path d="M240 232h20v248h-20Z" fill="#e0692b" />
+            <rect x="124" y={tall ? 258 : 208} width="152" height="84" class="paper" /><text x="200" y={tall ? 295 : 245} class="title mid">{w('made').name}</text><rect x="164" y={tall ? 310 : 260} width="72" height="14" rx="4" class="bar" />
+          </Fragment>
+        )}
+        {w('made').in === 'bag' && (
+          <Fragment>
+            {[-112, 112].map((dx) => <path transform={`translate(${dx} 30)`} d="M122 66h156v52l12 20v342H110V138l12-20Z" fill="#fff" opacity="0.45" />)}
+            <path d="M116 66h168v58l14 22v334H102V146l14-22Z" class="paper" /><path d="M116 66h168v34H116Z" class="lid" /><path d="M116 124h168" class="hair" />
+            <path d={goods.bean} transform={`translate(160 ${tall ? 152 : 138}) scale(3.300)`} class="icon" stroke-width="1.400" />
+            <text x="200" y={tall ? 274 : 248} class="title mid">{w('made').name}</text><rect x="158" y={tall ? 292 : 264} width="84" height="14" rx="4" class="bar" />
+          </Fragment>
+        )}
+        {w('made').in === 'tray' && (
+          <Fragment>
+            {Array.from({ length: tall ? 3 : 2 }, (_, row) => (
+              <g transform={`translate(0 ${(tall ? 74 : 72) + row * 94})`}>
+                {[0, 1, 2, 3].map((i) => (
+                  <g transform={`translate(${52 + i * 76} 12)`}>
+                    <path d="M0 46V32C0 12 14 0 34 0s34 12 34 32v14Z" class={(row + i) % 4 === 1 ? 'accent' : 'paper'} /><path d="m18 12 6 12M34 9l6 12M50 13l5 10" class="crust" />
+                  </g>
+                ))}
+                <rect x="30" y="58" width="340" height="16" rx="6" class="lid" />
+              </g>
+            ))}
+          </Fragment>
+        )}
+      </g>
+      <g transform={tall ? undefined : 'translate(0 -104)'}>
+        <rect x="28" y="364" width="344" height="88" rx="20" class="card" />
+        <rect x="46" y="380" width="56" height="56" rx="12" class="navy" /><path d={tick(74, 408, 1.25)} class="stroke" />
+        <text x="120" y="403" class="title">{w('made').in === 'bottle' ? 'Masuk stok' : `${w('made').name} masuk stok`}</text><text x="120" y="429">{w('made').amount}</text>
+      </g>
+    </Fragment>
+  )}
+
+  {slug === 'pembelian' && (
+    <Fragment>
+      <g transform={tall ? undefined : 'translate(0 -34)'}>
+        <rect x="28" y="64" width="344" height={tall ? 132 : 98} rx="20" class="card" />
+        <text x="52" y="102" class="title">{w('buy').name}</text><text x="348" y="102" class="end">{w('buy').left}</text>
+        <rect x="52" y="122" width="296" height="18" rx="9" class="bar" /><rect x="52" y="122" width="64" height="18" rx="9" class="orange" />
+        {tall && <rect x="52" y="156" width="150" height="18" rx="5" class="bar" />}
+      </g>
+      <path d={tall ? 'M0 440H400v40H0Z' : 'M0 332H400v28H0Z'} class="road" />
+      <g transform={tall ? undefined : 'translate(0 -44) scale(0.860)'}>
+        <path d="M0 246h222a14 14 0 0 1 14 14v154H0Z" class="accent" />
+        <path d="M60 246h3v168h-3ZM146 246h3v168h-3Z" class="seam" />
+        <path d="M244 290h62a16 16 0 0 1 13 7l42 58a16 16 0 0 1 3 9v50H244Z" class="paper" /><path d="M268 312h32l30 42h-62Z" class="sky" />
+        {[70, 306].map((x) => <Fragment><circle cx={x} cy="412" r="32" class="ink" /><circle cx={x} cy="412" r="12" class="bar" /></Fragment>)}
+      </g>
+    </Fragment>
+  )}
+
+  {slug === 'pelayan' && (
+    <g transform={tall ? undefined : 'translate(0 -28)'}>
+      <path d={sheet(68, 52, 44)} class="device" /><path d={sheet(80, 64, 32)} class="paper" />
+      <path d="M132 306a72 72 0 0 1 144 0Z" class="navy" /><path d="M124 306a72 72 0 0 1 144 0Z" class="orange" /><circle cx="196" cy="228" r="11" class="navy" /><rect x="108" y="306" width="184" height="16" rx="8" class="navy" />
+      {bars(102, 350, [128, 196, 160, 196], 26, 12).map((b) => <rect {...b} class="bar" />)}
+      <circle cx="284" cy="363" r="14" class="navy" /><path d={tick(284, 363, 0.62)} class="stroke" stroke-width="3" />
+      <rect x="28" y="104" width="344" height="96" rx="20" class="card" />
+      <rect x="46" y="124" width="56" height="56" rx="12" class="navy" /><path d="M60 162v-13a14 14 0 0 1 28 0v13l4 5H56Zm9 9a5 5 0 0 0 10 0" class="orange" />
+      <text x="120" y="148" class="title">Meja 7</text><text x="120" y="174">Memanggil pelayan</text>
+    </g>
+  )}
+</svg>
+
+<style>
+  .art { --device: var(--navy); --deep: var(--navy-deep); --accent: var(--orange); --on-accent: var(--ink); --seam: #e0692b; position: relative; display: block; width: 100%; height: 100%; font-family: var(--font-display); font-size: 18px; font-weight: 500; fill: #4a4642; }
+  /* A large shape never has the colour it stands on. */
+  .on-navy { --device: #3b4c8e; --deep: #33437f; }
+  .on-orange { --accent: var(--navy); --on-accent: var(--white); --seam: #33437f; }
+  .paper { fill: var(--white); }
+  .card { fill: var(--white); stroke: rgba(19, 19, 19, 0.12); }
+  .bar { fill: #ebe8e3; }
+  .navy { fill: var(--navy); }
+  .orange { fill: var(--orange); }
+  .accent { fill: var(--accent); }
+  .device, .lid { fill: var(--device); }
+  .stand { fill: var(--deep); }
+  .base { fill: rgba(19, 19, 19, 0.12); }
+  .behind { fill: #33437f; }
+  .shade { fill: var(--navy); }
+  .road { fill: var(--navy-deep); }
+  .seam { fill: var(--seam); }
+  .sky { fill: #c9d6ea; }
+  .ink { fill: var(--ink); }
+  .white { fill: var(--white); }
+  .on-accent { fill: var(--on-accent); }
+  .crust { fill: none; stroke: rgba(19, 19, 19, 0.16); stroke-width: 4; stroke-linecap: round; }
+  .hair { stroke: #ebe8e3; stroke-width: 2; }
+  .stroke { fill: none; stroke: var(--white); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .icon { fill: none; stroke: var(--navy); stroke-width: 1.600; stroke-linecap: round; stroke-linejoin: round; }
+  .light { stroke: var(--white); }
+  .title { font-size: 20px; font-weight: 600; }
+  .title:not(.ink, .white, .on-accent, .name) { fill: var(--navy); }
+  .label { font-size: 17px; }
+  .lg { font-size: 34px; font-weight: 600; }
+  .xl, .xxl, .xxxl { font-weight: 600; letter-spacing: -0.03em; }
+  .xl:not(.on-accent), .xxl, .xxxl:not(.on-accent) { fill: var(--ink); }
+  .xl { font-size: 46px; }
+  .xxl { font-size: 72px; }
+  .xxxl { font-size: 88px; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .face { fill: var(--navy); }
+  .initials { fill: var(--white); }
+  .on-navy .face { fill: var(--orange); }
+  .on-navy .initials { fill: var(--ink); }
+  .on-orange .shade { fill: var(--navy-deep); }
+
+  /* The stock card is navy, and white where it would stand on navy. */
+  .back { fill: var(--navy); }
+  .name { fill: var(--white); }
+  .left { fill: #b9c2de; }
+  .track { fill: #33437f; }
+  .fill { fill: #c9d6ea; }
+  .on-navy .back { fill: var(--white); }
+  .on-navy .name { fill: var(--navy); }
+  .on-navy .left { fill: #4a4642; }
+  .on-navy .track { fill: #ebe8e3; }
+  .on-navy .fill { fill: var(--navy); }
+</style>

@@ -41,6 +41,8 @@ interface Zoom {
   clip: Clip | null;
   /** Opacity the source is painted with in the page (it may be mid crossfade). */
   opacity: number;
+  /** Holds a turned device or a moved screen straight while its copy is open. */
+  still: Animation[];
   /** A ghost source paints nothing in the page (a photo stands in for it): the copy fades in as it lifts out. */
   ghost: boolean;
   shown: boolean;
@@ -57,6 +59,7 @@ let scrim: HTMLElement;
 let caption: HTMLElement;
 let closeBtn: HTMLButtonElement;
 let zoom: Zoom | null = null;
+let opening = false;
 
 const root = document.documentElement;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -184,12 +187,22 @@ function ensureDialog() {
 }
 
 async function open(trigger: HTMLElement) {
-  if (zoom) return;
+  if (zoom || opening) return;
   const source = trigger.closest<HTMLElement>('.frame');
-  const srcMedia = source?.querySelector<HTMLImageElement | HTMLVideoElement>('img, video');
+  const showing = (el?: Element | null) => el?.querySelector<HTMLImageElement | HTMLVideoElement>('.frame-layer.on') ?? el?.querySelector<HTMLImageElement | HTMLVideoElement>('img, video');
+  const srcMedia = showing(source);
   if (!source || !srcMedia) return;
   const opacity = paintedOpacity(source);
   if (opacity < 0.05) return; // a screen that is not showing yet (mid crossfade) cannot be picked
+
+  // A device that is turned, or a screen the page has moved in on (data-moves), first goes back to straight and whole.
+  const moved = [source.closest<HTMLElement>('[data-moves]'), source.querySelector<HTMLElement>('[data-moves]')].filter((el) => el && !new DOMMatrix(getComputedStyle(el).transform).isIdentity);
+  const still = moved.map((el) => el!.animate({ transform: 'none' }, { duration: reduced() ? 0 : 260, easing: 'ease-out', fill: 'forwards' }));
+  if (still.length) {
+    opening = true;
+    await Promise.all(still.map((a) => a.finished));
+    opening = false;
+  }
 
   const from = toBox(source.getBoundingClientRect());
   const painted = visible(source);
@@ -201,8 +214,10 @@ async function open(trigger: HTMLElement) {
   clone.querySelector('.frame-zoom')?.remove();
   clone.removeAttribute('data-ghost');
   clone.classList.add('lb-frame');
-  const media = clone.querySelector<HTMLImageElement | HTMLVideoElement>('img, video')!;
+  const media = showing(clone)!;
+  media.classList.remove('frame-layer'); // hidden outside the story it came from
   const mcs = getComputedStyle(srcMedia);
+  clone.querySelector('.frame-cam')?.replaceWith(media);
   // The copy's media always fills its bezel; object-fit does the cropping, so growing the box towards the image's
   // own aspect ratio reveals the parts the page view had cropped away, smoothly.
   Object.assign(media.style, {
@@ -220,6 +235,7 @@ async function open(trigger: HTMLElement) {
     media.removeAttribute('sizes');
     media.removeAttribute('fetchpriority');
     media.loading = 'eager';
+    media.decoding = 'sync'; // painted with its bezel, never after it
     media.alt = '';
     media.src = srcMedia.currentSrc || srcMedia.src;
   }
@@ -239,6 +255,7 @@ async function open(trigger: HTMLElement) {
     zoomBezel: pageBezel,
     clip: startClip,
     opacity,
+    still,
     ghost,
     shown: false,
     closing: false,
@@ -352,6 +369,10 @@ function finish(z: Zoom) {
   z.tl?.kill();
   z.placeholder.style.visibility = '';
   z.clone.remove();
+  z.still.forEach((a) => {
+    a.reverse(); // back to where the scroll left it
+    a.onfinish = () => a.cancel();
+  });
   if (dialog?.open) dialog.close();
   root.classList.remove('lb-open');
   root.style.removeProperty('--sbw');

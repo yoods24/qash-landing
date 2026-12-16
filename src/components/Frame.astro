@@ -1,12 +1,17 @@
 ---
-// One app screenshot in a device frame: a laptop bezel, a phone bezel, or a plain card for cropped details.
+// One app screenshot in a device frame: a laptop, tablet, or phone bezel, or a plain card for cropped details.
 // Pass `video` (a path under public/) to play a muted loop inside the frame with the screenshot as poster.
 // Every frame opens full screen on click (src/scripts/zoom.ts); pass `zoom={false}` when the frame sits inside a link.
 import { Image, getImage } from 'astro:assets';
-import type { Shot } from '../features';
+import { plain, type Shot, type ShotKind, type View } from '../features';
 
 interface Props {
   shot: Shot;
+  /** Another device than the shot's own: the till runs on a tablet as well. */
+  as?: ShotKind;
+  /** What the page moves in on while it scrolls (src/scripts/motion.ts, stories), each with a ring. Another screen than
+   *  the frame's own lies on top of it as a layer, hidden until its turn. */
+  views?: View[];
   eager?: boolean;
   priority?: boolean;
   video?: string;
@@ -18,24 +23,26 @@ interface Props {
   ghost?: boolean;
 }
 
-const { shot, eager = false, priority = false, video, sizes, class: cls, zoom = true, ghost = false } = Astro.props;
+const { shot, as: kind = shot.kind, views, eager = false, priority = false, video, sizes, class: cls, zoom = true, ghost = false } = Astro.props;
 // The largest widths feed the full-screen view; files narrower than a width are never upscaled.
-const widths = shot.kind === 'phone' ? [240, 420, 600, 900] : shot.kind === 'card' ? [400, 700, 1000] : [640, 960, 1400, 1920];
+const widths = kind === 'phone' ? [240, 420, 600, 900] : kind === 'card' ? [400, 700, 1000] : [640, 960, 1400, 1920];
 const expand =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 const defaultSizes =
-  shot.kind === 'phone' ? '(max-width: 900px) 40vw, 15rem' : shot.kind === 'card' ? '(max-width: 900px) 70vw, 24rem' : '(max-width: 900px) 100vw, 60vw';
+  kind === 'phone' ? '(max-width: 900px) 40vw, 15rem' : kind === 'card' ? '(max-width: 900px) 70vw, 24rem' : '(max-width: 900px) 100vw, 60vw';
+const Cam = views ? 'div' : Fragment;
+const layers = [...new Set(views?.flatMap((v) => v.shot ?? []))];
 const poster = video ? await getImage({ src: shot.src, width: 1400, format: 'webp' }) : null;
 ---
 
-<figure class:list={['frame', `frame-${shot.kind}`, cls]} data-ghost={ghost ? '' : undefined}>
+<figure class:list={['frame', `frame-${kind}`, cls]} style={kind === 'card' ? `--nat: ${plain(shot.src).width / 2}px` : undefined} data-ghost={ghost ? '' : undefined}>
   {
     video && poster ? (
       <video autoplay muted loop playsinline preload="metadata" poster={poster.src} width={shot.src.width} height={shot.src.height} aria-label={shot.alt}>
         <source src={video} type="video/mp4" />
       </video>
     ) : (
-      <Image
+      <Cam {...(views && { class: 'frame-cam', 'data-moves': '' })}><Image
         src={shot.src}
         alt={shot.alt}
         widths={widths}
@@ -44,7 +51,9 @@ const poster = video ? await getImage({ src: shot.src, width: 1400, format: 'web
         loading={eager || priority ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : undefined}
         decoding="async"
-      />
+      />{layers.map((s) => <Image class="frame-layer" src={s.src} alt={s.alt} widths={widths} sizes={sizes ?? defaultSizes} format="webp" loading="lazy" decoding="async" />)}{
+        views?.map(({ at: [l, t, w, h], shot: s }) => <i class="frame-spot" data-layer={s && layers.indexOf(s)} style={`left: ${l}%; top: ${t}%; width: ${w}%; height: ${h}%`} />)
+      }</Cam>
     )
   }
   {/* Rendered hidden: src/scripts/zoom.ts reveals it, so without JavaScript there is no dead control. The image alt
@@ -56,11 +65,16 @@ const poster = video ? await getImage({ src: shot.src, width: 1400, format: 'web
   .frame { position: relative; margin: 0; overflow: hidden; background: #1b1b20; box-shadow: var(--shadow-device); }
   .frame img, .frame video { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; }
   .frame-laptop { border: 9px solid #1b1b20; border-bottom-width: 14px; border-radius: 16px; }
+  .frame-tablet { border: 15px solid #1b1b20; border-radius: 26px; }
   .frame-phone { border: 7px solid #1b1b20; border-radius: 30px; }
-  .frame-phone img { aspect-ratio: 9 / 19; }
+  .frame-phone img { aspect-ratio: 390 / 844; }
   .frame-card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card); }
   .frame[data-ghost] { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
   .frame[data-ghost] img { opacity: 0; }
+
+  .frame-cam { position: relative; isolation: isolate; transform-origin: 0 0; }
+  .frame .frame-layer { position: absolute; inset: 0; display: none; height: 100%; }
+  .frame-spot { position: absolute; z-index: 2; border-radius: calc(8px / var(--z, 1)); box-shadow: 0 0 0 calc(2.5px / var(--z, 1)) var(--orange); opacity: 0; }
 
   /* Invisible full-size button; the small badge appears on hover and focus, and stays on touch screens. */
   .frame-zoom { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }

@@ -30,9 +30,11 @@ export interface Business {
   lead: string;
   /** How the visitor introduces the business on WhatsApp: "Halo Qash, <intro> dan ingin lihat demo." */
   intro: string;
-  /** The six modules we recommend, and the ones to add later: two large, then four or eight small. No module twice. */
-  main: Section & { show: ModuleSlug[] };
-  more: Section & { big: ModuleSlug[]; small: ModuleSlug[] };
+  /** The part of the photo behind the six modules, when people stand in the rest of it: how far to move in, from where. */
+  close?: { zoom: number; from: string };
+  /** The six modules we recommend, and the ones to add later, the first of them switched on. No module twice. */
+  main: Section & { show: ModuleSlug[]; /** What a module means here, where its own text does not fit. */ say?: Partial<Record<ModuleSlug, string>> };
+  more: Section & { show: ModuleSlug[] };
 }
 
 // Photos that more than one type shares. `position`: the first number frames the phone crop, the second the wide header.
@@ -59,15 +61,14 @@ export const businesses = {
     lead: 'Pesanan dari kasir dan QR masuk ke bar yang sama. Nomornya dipanggil saat siap, dan stok biji ikut terpotong.',
     intro: 'saya punya coffee shop',
     main: {
-      title: 'Yang dipakai coffee shop setiap hari.',
-      text: 'Enam modul yang kami sarankan menyala sejak hari pertama. Pilih satu untuk melihat apa saja yang bisa dilakukan.',
-      show: ['pos', 'stok', 'add-on', 'promo', 'bundling', 'laporan'],
+      title: 'Satu pesanan kopi, enam\u00a0modul yang bekerja.',
+      text: 'Ini yang kami sarankan menyala sejak hari pertama. Buka satu untuk melihat cara kerjanya. Sepuluh modul lainnya ada di bawah, semuanya sudah termasuk.',
+      show: ['pos', 'add-on', 'bundling', 'promo', 'stok', 'laporan'],
     },
     more: {
       title: 'Tambahkan saat Anda butuh.',
       text: 'Semuanya sudah ada di akun Anda dan siap dipakai. Nyalakan yang perlu sekarang, sisanya kapan saja. Biayanya tetap Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['pesan-online', 'absensi', 'layar-dapur', 'meja', 'pelanggan', 'produksi', 'pembelian', 'pelayan'],
+      show: ['website', 'hrm', 'pesan-online', 'absensi', 'layar-dapur', 'meja', 'pelanggan', 'produksi', 'pembelian', 'pelayan'],
     },
   },
   bakery: {
@@ -85,6 +86,7 @@ export const businesses = {
     h1: 'Berapa loyang croissant pagi ini?',
     lead: 'Qash menghitungnya dari target harian dan stok yang tersisa. Setelah dipanggang, bahannya terpotong dan rotinya masuk stok kasir.',
     intro: 'saya punya bakery',
+    close: { zoom: 2.3, from: '100% 100%' },
     main: {
       title: 'Dari adonan pertama sampai etalase kosong.',
       text: 'Enam modul untuk memanggang secukupnya, menjualnya di kasir, dan tahu roti mana yang paling menguntungkan.',
@@ -93,8 +95,7 @@ export const businesses = {
     more: {
       title: 'Kalau bakery Anda juga punya meja.',
       text: 'Tambahkan layar untuk bar kopi, denah meja, atau belanja bahan per pemasok. Semuanya sudah ada di akun Anda, dengan biaya yang sama: Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['pembelian', 'add-on', 'pelanggan', 'promo', 'absensi', 'layar-dapur', 'meja', 'pelayan'],
+      show: ['website', 'hrm', 'pembelian', 'add-on', 'pelanggan', 'promo', 'absensi', 'layar-dapur', 'meja', 'pelayan'],
     },
   },
   'quick-service': {
@@ -112,6 +113,7 @@ export const businesses = {
     h1: 'Dapur mulai menggoreng begitu struknya keluar.',
     lead: 'Pesanan yang dibayar langsung jadi tiket di layar dapur, lengkap dengan ukuran, topping, dan catatannya. Kasir sudah melayani tamu berikutnya.',
     intro: 'saya punya restoran quick service',
+    close: { zoom: 2, from: '100% 100%' },
     main: {
       title: 'Untuk jam makan siang yang padat.',
       text: 'Enam modul yang memendekkan jarak antara kasir dan dapur. Buka satu untuk melihat cara kerjanya.',
@@ -120,8 +122,7 @@ export const businesses = {
     more: {
       title: 'Sisanya menyusul setelah dapur lancar.',
       text: 'Stok per resep, jadwal shift, atau website sendiri: nyalakan kapan saja dari akun yang sama. Tidak ada paket lain yang harus dibeli, tetap Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['stok', 'promo', 'absensi', 'pembelian'],
+      show: ['website', 'hrm', 'stok', 'promo', 'absensi', 'pembelian'],
     },
   },
   restoran: {
@@ -142,8 +143,7 @@ export const businesses = {
     more: {
       title: 'Saat restorannya makin ramai.',
       text: 'Belanja per pemasok, bumbu dasar yang dimasak sekali banyak, sampai slip gaji. Modulnya sudah menunggu di akun Anda dan tidak menambah biaya per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['pembelian', 'produksi', 'pesan-online', 'bundling', 'promo', 'absensi', 'pelanggan', 'add-on'],
+      show: ['website', 'hrm', 'pembelian', 'produksi', 'pesan-online', 'bundling', 'promo', 'absensi', 'pelanggan', 'add-on'],
     },
   },
   'fine-dining': {
@@ -156,6 +156,7 @@ export const businesses = {
     h1: 'Tamu tidak perlu mengulang soal alerginya.',
     lead: 'Catatannya tersimpan di profil, di samping riwayat pesanannya. Saat ia memesan tempat lagi, mejanya sudah ditahan atas namanya.',
     intro: 'saya punya restoran fine dining',
+    close: { zoom: 1.5, from: '100% 60%' },
     main: {
       title: 'Pelayanan yang ingat siapa tamunya.',
       text: 'Enam modul dari reservasi sampai tagihan penutup. Buka satu untuk melihat apa yang dikerjakan staf Anda di sana.',
@@ -164,8 +165,7 @@ export const businesses = {
     more: {
       title: 'Di balik dapurnya.',
       text: 'Kaldu dan saus buatan sendiri, bahan dari banyak pemasok, dan set menu dengan pilihan tamu. Nyalakan saat siap, biayanya tetap Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['stok', 'produksi', 'pembelian', 'bundling'],
+      show: ['website', 'hrm', 'stok', 'produksi', 'pembelian', 'bundling'],
     },
   },
   'food-court': {
@@ -183,6 +183,7 @@ export const businesses = {
     h1: 'Tamu duduk dulu sampai pesanannya siap.',
     lead: 'Mereka memindai QR kios Anda, membayar dari ponsel, lalu memantau statusnya dari kursi. Pesanan di kasir masuk ke dapur yang sama.',
     intro: 'saya punya kios di food court',
+    close: { zoom: 1.5, from: '0% 100%' },
     main: {
       title: 'Satu kios, dua pintu masuk pesanan.',
       text: 'Lewat kasir atau lewat QR, dapurnya tetap satu. Ini enam modul yang menjalankannya.',
@@ -191,8 +192,7 @@ export const businesses = {
     more: {
       title: 'Untuk kios yang ingin lebih rapi.',
       text: 'Kendalikan bahan, jual paket hemat, atau buat jadwal jaga. Semua modul ini termasuk dalam Rp1.000 per transaksi yang sama.',
-      big: ['website', 'hrm'],
-      small: ['stok', 'bundling', 'absensi', 'pembelian'],
+      show: ['website', 'hrm', 'stok', 'bundling', 'absensi', 'pembelian'],
     },
   },
   kios: {
@@ -210,6 +210,7 @@ export const businesses = {
     h1: 'Hitung laci, tutup kios, pulang.',
     lead: 'Penjaga memasukkan isi lacinya, Qash membandingkannya dengan kas yang seharusnya. Anda melihat selisihnya tanpa harus ke sana.',
     intro: 'saya punya kios',
+    close: { zoom: 1.9, from: '0% 60%' },
     main: {
       title: 'Cukup untuk kios yang dijaga satu orang.',
       text: 'Enam modul, dari absen buka kios sampai tutup kas. Pilih satu untuk melihat detailnya.',
@@ -218,8 +219,7 @@ export const businesses = {
     more: {
       title: 'Buka booth kedua? Tinggal nyalakan.',
       text: 'Akunnya tidak perlu diganti saat usaha Anda bertambah. Modul lainnya sudah tersedia, dan biayanya tetap dihitung per transaksi: Rp1.000.',
-      big: ['website', 'hrm'],
-      small: ['bundling', 'pesan-online', 'pembelian', 'pelanggan'],
+      show: ['website', 'hrm', 'bundling', 'pesan-online', 'pembelian', 'pelanggan'],
     },
   },
   'bar-lounge': {
@@ -237,6 +237,7 @@ export const businesses = {
     h1: 'Jam satu malam masih dihitung hari yang sama.',
     lead: 'Penjualan lewat tengah malam masuk ke hari bisnis yang belum ditutup. Tagihan meja tetap terbuka sampai tamu minta bayar.',
     intro: 'saya punya bar',
+    close: { zoom: 2, from: '100% 75%' },
     main: {
       title: 'Dari happy hour sampai lampu dinyalakan.',
       text: 'Enam modul untuk malam yang panjang: meja yang terus memesan, bar yang terus meracik, dan botol yang harus terhitung.',
@@ -245,8 +246,7 @@ export const businesses = {
     more: {
       title: 'Tambahan untuk malam yang lebih sibuk.',
       text: 'Pelayan yang mencatat dari ponsel, sirup racikan sendiri, atau roster shift malam. Semuanya ada di akun Anda tanpa mengubah tarif Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['pelayan', 'pesan-online', 'pembelian', 'produksi', 'bundling', 'pelanggan', 'add-on', 'absensi'],
+      show: ['website', 'hrm', 'pelayan', 'pesan-online', 'pembelian', 'produksi', 'bundling', 'pelanggan', 'add-on', 'absensi'],
     },
   },
   'oleh-oleh': {
@@ -259,16 +259,20 @@ export const businesses = {
     h1: 'Satu bus turun dan semuanya mau bakpia.',
     lead: 'Scan kemasannya, terima bayarannya, lanjut ke tamu berikutnya. Stok berkurang per kotak, dan yang menipis masuk daftar peringatan.',
     intro: 'saya punya toko oleh-oleh',
+    close: { zoom: 2.5, from: '0% 65%' },
     main: {
       title: 'Rak penuh, kasir tidak tersendat.',
       text: 'Enam modul untuk toko yang menjual barang jadi: tanpa dapur, tanpa meja, dengan stok yang dihitung per kemasan.',
       show: ['pos', 'stok', 'pembelian', 'bundling', 'promo', 'laporan'],
+      say: {
+        stok: 'Stok berkurang per kemasan yang terjual, dan yang menipis masuk daftar peringatan.',
+        bundling: 'Beberapa barang dengan satu harga, dan labanya terlihat sebelum paketnya dijual.',
+      },
     },
     more: {
       title: 'Kalau sebagian barangnya buatan sendiri.',
       text: 'Catat produksinya, kenali pembeli yang kembali, atau terima pesanan dari tautan. Ini sudah termasuk di akun Anda, tanpa biaya di luar Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['produksi', 'pelanggan', 'absensi', 'pesan-online'],
+      show: ['website', 'hrm', 'produksi', 'pelanggan', 'absensi', 'pesan-online'],
     },
   },
   roastery: {
@@ -281,6 +285,7 @@ export const businesses = {
     h1: 'Biji hijau masuk, biji sangrai keluar, susutnya tercatat.',
     lead: 'Setiap sangrai memotong stok green bean dan menambah stok biji matang, dengan biaya dari hasil yang sebenarnya.',
     intro: 'saya punya roastery',
+    close: { zoom: 2.5, from: '0% 0%' },
     main: {
       title: 'Dari karung sampai kemasan di rak.',
       text: 'Enam modul yang mengikuti bijinya: dibeli, disangrai, dikemas, lalu dijual di kasir yang sama dengan minuman.',
@@ -289,8 +294,7 @@ export const businesses = {
     more: {
       title: 'Untuk menjual lebih banyak biji.',
       text: 'Paket cicip, promo untuk pelanggan tertentu, dan website dengan nama brand Anda. Nyalakan mana saja, hitungannya tetap Rp1.000 per transaksi.',
-      big: ['website', 'hrm'],
-      small: ['bundling', 'promo', 'pesan-online', 'absensi'],
+      show: ['website', 'hrm', 'bundling', 'promo', 'pesan-online', 'absensi'],
     },
   },
   merchandise: {
@@ -303,16 +307,20 @@ export const businesses = {
     h1: 'Selalu ukuran L yang habis duluan.',
     lead: 'Setiap ukuran punya stok, barcode, dan batas minimumnya sendiri. Anda diperingatkan selagi masih sempat memesan lagi.',
     intro: 'saya punya toko merchandise',
+    close: { zoom: 1.7, from: '100% 100%' },
     main: {
       title: 'Kaos, tumbler, dan tote bag di satu kasir.',
       text: 'Enam modul untuk menjual barang brand Anda, di toko sendiri atau di sudut kafe. Pilih satu untuk melihat isinya.',
       show: ['pos', 'stok', 'website', 'bundling', 'promo', 'laporan'],
+      say: {
+        stok: 'Setiap ukuran punya stok, barcode, dan batas minimumnya sendiri.',
+        bundling: 'Beberapa barang dengan satu harga, dan labanya terlihat sebelum paketnya dijual.',
+      },
     },
     more: {
       title: 'Begitu koleksinya bertambah.',
       text: 'Pesan ulang ke pemasok, tawarkan bungkus kado, atau atur jadwal jaga toko. Modulnya tidak dijual terpisah: tarifnya satu, Rp1.000 per transaksi.',
-      big: ['hrm', 'absensi'],
-      small: ['pembelian', 'pelanggan', 'add-on', 'pesan-online'],
+      show: ['hrm', 'absensi', 'pembelian', 'pelanggan', 'add-on', 'pesan-online'],
     },
   },
   'jaringan-cabang': {
@@ -338,8 +346,7 @@ export const businesses = {
     more: {
       title: 'Tiap cabang menyalakan yang ia perlukan.',
       text: 'Cabang mal tanpa pelayan, cabang ruko dengan denah meja: modulnya diatur per outlet. Yang dihitung hanya transaksinya, Rp1.000 di cabang mana pun.',
-      big: ['website', 'layar-dapur'],
-      small: ['pembelian', 'produksi', 'pesan-online', 'pelanggan', 'bundling', 'add-on', 'meja', 'pelayan'],
+      show: ['website', 'layar-dapur', 'pembelian', 'produksi', 'pesan-online', 'pelanggan', 'bundling', 'add-on', 'meja', 'pelayan'],
     },
   },
   'gudang-pusat': {
@@ -357,16 +364,20 @@ export const businesses = {
     h1: 'Yang berangkat dari gudang dihitung lagi di cabang.',
     lead: 'Stoknya berstatus dalam perjalanan sampai diterima. Barang yang rusak atau kurang dicatat bersama alasannya.',
     intro: 'saya punya gudang pusat untuk beberapa cabang',
+    close: { zoom: 2.3, from: '0% 100%' },
     main: {
       title: 'Beli sekali, olah, lalu kirim ke cabang.',
       text: 'Gudang di Qash adalah outlet tanpa kasir dan tanpa dapur layanan. Ini enam modul yang bekerja di dalamnya.',
       show: ['stok', 'pembelian', 'produksi', 'laporan', 'hrm', 'absensi'],
+      say: {
+        stok: 'Stok gudang dan kiriman ke cabang dalam satu catatan, lengkap dengan selisihnya.',
+        laporan: 'Nilai stok, umurnya, dan barang yang hampir kedaluwarsa, tanpa rekap manual.',
+      },
     },
     more: {
       title: 'Untuk cabang yang Anda kirimi.',
       text: 'Gudangnya tidak berjualan, cabangnya iya. Modul berikut menyala di outlet penjualan, dan hanya transaksi di sana yang dihitung: Rp1.000 per transaksi.',
-      big: ['pos', 'website'],
-      small: ['layar-dapur', 'add-on', 'promo', 'pesan-online'],
+      show: ['pos', 'website', 'layar-dapur', 'add-on', 'promo', 'pesan-online'],
     },
   },
 } satisfies Record<string, Business>;

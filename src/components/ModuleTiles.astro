@@ -1,0 +1,78 @@
+---
+// The modules we recommend to a business type, each as a simple, still drawing (ModuleArt.astro) instead of a
+// screenshot. The drawings stand in windows onto one photo of the business, out of focus. A window turns over to open the
+// full breakdown (ModuleSheet.astro).
+// AddonRow.astro shows the rest.
+import { Image } from 'astro:assets';
+import ModuleArt from './ModuleArt.astro';
+import ModuleSheet from './ModuleSheet.astro';
+import { businesses, type Business, type BusinessSlug } from '../business';
+import { moduleFor } from '../modules';
+
+interface Props {
+  type: BusinessSlug;
+}
+
+const { type } = Astro.props;
+const { photo, main, close }: Business = businesses[type];
+const tiles = main.show.map((slug) => {
+  const m = moduleFor(slug, type);
+  return { slug, m: { ...m, text: main.say?.[slug] ?? m.text } };
+});
+---
+
+<section id="fitur" class="section">
+  <div class="container">
+    <header class="split-head">
+      <h2 data-split>{main.title}</h2>
+      <p data-reveal style="--d: 120ms">{main.text}</p>
+    </header>
+
+    <ul class="tiles" style={close && `--zoom: ${close.zoom}; --from: ${close.from}`}>
+      {tiles.map(({ slug, m }, i) => (
+        <li class="tile" data-flip-card>
+          <div class="pane" data-flip-face style={`--col: ${i % 3}; --row: ${Math.floor(i / 3) % 2}`}>
+            <Image src={photo.src} alt="" width={close ? 1280 : 640} format="webp" loading="lazy" decoding="async" />
+            <ModuleArt slug={slug} type={type} />
+          </div>
+          <h3><button type="button" aria-haspopup="dialog" data-flip={`detail-${slug}`}>{m.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></button></h3>
+          <p>{m.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {tiles.map(({ slug, m }) => <ModuleSheet slug={slug} m={m} />)}
+</section>
+
+<style>
+  .split-head h2 { max-width: 24ch; }
+  .tiles { --gap: 1.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem var(--gap); }
+  .tile { position: relative; }
+
+  /* Six windows, one photo: it spans three of them across and two down, and each shows its own part. `close` (business.ts)
+     moves in on the part of the photo without faces. */
+  .pane { --gap: 1.5rem; position: relative; aspect-ratio: 10 / 9; overflow: hidden; border-radius: var(--radius); background: var(--navy); }
+  .pane > :global(img) { position: absolute; left: calc(var(--col) * (-100% - var(--gap))); top: calc(var(--row) * -100%); width: calc(300% + 2 * var(--gap)); max-width: none; height: 200%; object-fit: cover; scale: var(--zoom, 1.06); transform-origin: var(--from, 50% 50%); filter: blur(4px) brightness(0.85); }
+
+  .tile h3 { margin-top: 1.25rem; font-size: 1.4rem; }
+  .tile h3 button { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; transition: color 200ms var(--ease); }
+  .tile h3 button::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
+  .tile h3 button:focus-visible { outline: none; }
+  .tile h3 button:focus-visible::after { outline: 3px solid var(--navy); outline-offset: 4px; }
+  .tile h3 svg { width: 1.2rem; height: 1.2rem; margin-left: 0.5rem; vertical-align: -0.12em; }
+  .tile p { margin-top: 0.4rem; max-width: 38ch; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
+
+  .tile:hover h3 button { color: var(--orange-text); }
+
+  @media (max-width: 1000px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Phones: a row to swipe. */
+  @media (max-width: 680px) {
+    .tiles { --gap: 0.75rem; display: flex; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
+    .tiles::-webkit-scrollbar { display: none; }
+    .tile { flex: 0 0 84%; scroll-snap-align: start; }
+    .pane { --gap: 0.75rem; }
+  }
+</style>

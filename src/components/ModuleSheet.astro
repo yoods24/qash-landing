@@ -14,9 +14,10 @@ interface Props {
 
 const { slug, m } = Astro.props;
 const id = `detail-${slug}`;
-// Full screens fill the panel; crops and phone screens stand in it at their own size.
-const views = [...new Set([m.shot, ...m.details.map((d) => d.shot ?? m.shot)])].map((shot) => ({ shot, size: plain(shot.src), small: shot.kind !== 'laptop' }));
+// Full screens fill the panel; crops and phone screens stand in it.
+const views = [...new Set([m.shot, ...m.steps.map((d) => d.shot ?? m.shot)])].map((shot) => ({ shot, size: plain(shot.src), small: shot.kind !== 'laptop' }));
 const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const chevron = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 5v14l11-7z"/></svg>';
 ---
 
@@ -25,9 +26,9 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
     <button type="button" class="close" aria-label="Tutup" data-flip-close set:html={cross} />
     <div class="view">
       {views.map(({ shot, size, small }, i) => (
-        <div class:list={['shot', { small }]} data-view={i} style={`--ar: ${size.width / size.height}; --nat: ${size.width}px`}>
-          <Image src={shot.src} alt={shot.alt} widths={small ? [size.width] : [960, 1400, 1900]} sizes={small ? `${size.width}px` : '(max-width: 900px) 70rem, 100rem'} format="webp" loading="lazy" decoding="async" />
-          {!small && <i class="mark"></i>}
+        <div class:list={['shot', { small, clean: shot.clean, card: shot.kind === 'card' }]} data-view={i} style={`--ar: ${size.width / size.height}; --nat: ${size.width}px`}>
+          <Image src={shot.src} alt={shot.alt} widths={small || shot.clean ? [size.width] : [960, 1400, 1900]} sizes={small || shot.clean ? `${size.width}px` : '(max-width: 900px) 70rem, 100rem'} quality={shot.clean ? 88 : undefined} format="webp" loading="lazy" decoding="async" />
+          {(!small || shot.clean) && <i class="mark"></i>}
         </div>
       ))}
     </div>
@@ -36,11 +37,14 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
       <p class="about">{m.text}</p>
       <div class="steps">
         <h3>{m.can ?? 'Yang bisa Anda lakukan'}</h3>
+        <button type="button" aria-label="Langkah sebelumnya" data-step="-1" set:html={chevron('M14.5 5.5 8 12l6.5 6.5')} />
+        <button type="button" aria-label="Langkah berikutnya" data-step="1" set:html={chevron('M9.5 5.5 16 12l-6.5 6.5')} />
+        <p class="timer" aria-hidden="true">{m.steps.map(() => <i />)}</p>
+        <p class="count">1 / {m.steps.length}</p>
         <button type="button" class="hold" aria-label="Jeda putar otomatis" data-hold set:html={hold} />
-        <p class="timer" aria-hidden="true">{m.details.map(() => <i />)}</p>
       </div>
       <div class="toc">
-        {m.details.map((d) => (
+        {m.steps.map((d) => (
           <details name={id} data-view={views.findIndex((v) => v.shot === (d.shot ?? m.shot))} data-at={d.at?.map((n) => n / 100).join()}>
             <summary>{d.title}</summary>
             <p>{d.text}</p>
@@ -74,11 +78,19 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
       shot.classList.toggle('marked', !!at);
       ['--l', '--t', '--sw', '--sh'].forEach((name, i) => (at ? shot.style.setProperty(name, at[i]) : shot.style.removeProperty(name)));
     }
-    const now = [...dialog.querySelectorAll('details')].indexOf(item as HTMLDetailsElement);
+    const items = [...dialog.querySelectorAll('details')];
+    const now = items.indexOf(item as HTMLDetailsElement);
+    if (item) dialog.querySelector('.count')!.textContent = `${now + 1} / ${items.length}`;
     dialog.querySelectorAll('.timer i').forEach((bar, i) => {
       bar.classList.toggle('done', i < now);
       bar.classList.toggle('on', i === now);
     });
+  }
+
+  /** Open the next item, or the one before it; the list goes round. */
+  function step(way: number) {
+    const items = [...open!.dialog.querySelectorAll('details')];
+    items[(items.findIndex((d) => d.open) + way + items.length) % items.length].open = true;
   }
 
   /** Stop or restart the timer that opens the next item. The bar itself is the clock: see `animationend` below. */
@@ -126,7 +138,8 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
   function show(button: HTMLElement) {
     const dialog = document.getElementById(button.dataset.flip!) as HTMLDialogElement | null;
     if (open || !dialog) return;
-    const card = button.closest<HTMLElement>('[data-flip-card]')!;
+    const box = button.closest<HTMLElement>('[data-flip-card]')!;
+    const card = box.querySelector<HTMLElement>('[data-flip-face]') ?? box; // only its picture turns, if it says so
     const o: Open = (open = { dialog, card, button, sheet: dialog.querySelector<HTMLElement>('.sheet')! });
     // The page is locked the way zoom.ts does it: the scrollbar's width moves into padding, so nothing shifts.
     root.style.setProperty('--sbw', `${innerWidth - root.clientWidth}px`);
@@ -178,6 +191,8 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
     const button = t.closest<HTMLElement>('[data-flip]');
     if (button) show(button);
     else if (t.closest('[data-flip-close]') || t === open?.dialog) hide();
+    const way = t.closest<HTMLElement>('[data-step]')?.dataset.step;
+    if (way && open) step(+way);
     const hold = t.closest('[data-hold]');
     if (hold && open) pause(open.dialog, !open.dialog.hasAttribute('data-held'));
     // It is a menu: the open item stays open until another one is picked.
@@ -192,9 +207,23 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
   // A bar has run full: on to the next item, and after the last one back to the first.
   document.addEventListener('animationend', (e) => {
     if (!open || !(e.target as Element).matches('.timer i')) return;
-    const items = [...open.dialog.querySelectorAll('details')];
-    items[(items.findIndex((d) => d.open) + 1) % items.length].open = true;
+    step(1);
   });
+  document.addEventListener('keydown', (e) => {
+    if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  // A finger drawn sideways leafs through the items too.
+  let from: Touch | null = null;
+  document.addEventListener('touchstart', (e) => void (from = open && e.touches.length === 1 ? e.touches[0] : null), { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!from || !open) return;
+    const dx = e.changedTouches[0].clientX - from.clientX;
+    const dy = e.changedTouches[0].clientY - from.clientY;
+    from = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
   // Whoever scrolls the list is reading it: no more moving on by itself.
   for (const type of ['wheel', 'touchmove'])
     document.addEventListener(type, (e) => {
@@ -227,7 +256,7 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
 
   /* The picture fills its half and is larger than it, so it can move: to the middle of the marked spot (--l, --t, --sw,
      and --sh are shares of the picture), never past its own edges. A spot wider than the panel starts at its left. */
-  .view { position: relative; container-type: size; overflow: hidden; background: #f7f7f7; }
+  .view { position: relative; container-type: size; touch-action: pan-y; overflow: hidden; background: #f7f7f7; }
   .shot {
     --l: 0.5; --t: 0.5; --sw: 0; --sh: 0;
     --w: max(100cqw, 100cqh * var(--ar), 70rem);
@@ -243,7 +272,26 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
   /* Crops carry a sliver of what was around them. */
   .small img { clip-path: inset(1.6% 2.6% 1.6% 0.9% round 12px); }
   .small { --w: min(100cqw - 2rem, var(--nat)); left: calc(50cqw - var(--w) / 2); top: max(1rem, 50cqh - var(--h) / 2); translate: none; }
-  .mark { position: absolute; left: calc(var(--l) * 100%); top: calc(var(--t) * 100%); width: calc(var(--sw) * 100%); height: calc(var(--sh) * 100%); border-radius: 10px; box-shadow: 0 0 0 3px var(--orange), 0 0 0 200vmax rgba(13, 20, 48, 0.2); opacity: 0; transition: 800ms var(--ease); transition-property: left, top, width, height, opacity; }
+  /* The December pictures also come closer: a marked spot grows until it fills the panel, never past 1.4 times the
+     picture's own size, where it would blur, and never so small that its text cannot be read (--read), even if a wide
+     spot then runs out of view on the right. Upright ones stand in the middle. */
+  .clean {
+    --read: 96rem; --most: 1.4 * var(--nat); --pad: 0px;
+    --zw: var(--w);
+    --z: tan(atan2(var(--zw), var(--w))); /* the one over the other, as a plain number */
+    --fx: (100cqw - var(--zw)); --fy: (100cqh - var(--zw) / var(--ar));
+    left: 0; top: 0; transform-origin: 0 0; scale: var(--z);
+    translate:
+      clamp(min(var(--fx) - var(--pad), var(--fx) / 2), max(50cqw - var(--zw) * (var(--l) + var(--sw) / 2), 1.25rem - var(--zw) * var(--l)), max(var(--pad), var(--fx) / 2))
+      clamp(min(var(--fy) - var(--pad), var(--fy) / 2), max(50cqh - var(--zw) / var(--ar) * (var(--t) + var(--sh) / 2), 1.25rem - var(--zw) / var(--ar) * var(--t)), max(var(--pad), var(--fy) / 2));
+    transition: opacity 350ms var(--ease), translate 900ms var(--ease), scale 900ms var(--ease);
+  }
+  .clean.marked { --zw: clamp(var(--w), max(var(--read), min(92cqw / var(--sw), 80cqh * var(--ar) / var(--sh))), var(--most)); }
+  .small.clean { --w: min(100cqw - 2rem, var(--nat), (100cqh - 2rem) * var(--ar)); --read: 22rem; --most: max(var(--w), 27rem); --pad: 1rem; }
+  .card.clean { --read: var(--w); --most: 0.75 * var(--nat); } /* cut out at double size */
+  .clean img { clip-path: none; }
+  .small.clean img { border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+  .mark { position: absolute; left: calc(var(--l) * 100%); top: calc(var(--t) * 100%); width: calc(var(--sw) * 100%); height: calc(var(--sh) * 100%); border-radius: calc(10px / var(--z, 1)); box-shadow: 0 0 0 calc(3px / var(--z, 1)) var(--orange), 0 0 0 200vmax rgba(13, 20, 48, 0.2); opacity: 0; transition: 800ms var(--ease); transition-property: left, top, width, height, opacity, box-shadow, border-radius; }
   .marked .mark { opacity: 1; }
 
   .docs { --pad: clamp(1.1rem, 2.6dvh, 1.75rem); position: relative; display: flex; flex-direction: column; padding: var(--pad) 2.25rem; overflow-y: auto; overscroll-behavior: contain; }
@@ -251,14 +299,17 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
   .docs h2 .icon { flex: none; width: 1.6rem; height: 1.6rem; color: var(--orange-text); }
   .about { margin-top: 0.5rem; color: var(--muted); text-wrap: pretty; }
   /* The list's head stays in view while the list scrolls. One bar per item; the open item's fills up, then the next opens. */
-  .steps { position: sticky; top: calc(-1 * var(--pad)); z-index: 1; display: grid; grid-template: minmax(2.25rem, auto) auto / 1fr auto; align-items: center; margin-top: clamp(0.35rem, 2dvh, 1.4rem); padding-block: 0.3rem 0.7rem; background: var(--white); }
-  .steps h3 { font-size: 1.08rem; }
-  .hold { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-right: -0.6rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: background-color 200ms var(--ease), color 200ms var(--ease); }
-  .hold:hover { background: var(--orange-tint); color: var(--orange-text); }
-  .hold :global(svg) { width: 1.1rem; height: 1.1rem; }
+  .steps { position: sticky; top: calc(-1 * var(--pad)); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; margin-top: clamp(0.35rem, 2dvh, 1.4rem); padding-block: 0.3rem 0.8rem; background: var(--white); }
+  .steps h3 { flex: 1 0 100%; font-size: 1.08rem; }
+  .steps button { position: relative; display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--navy); cursor: pointer; transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease); }
+  .steps button::after { content: ''; position: absolute; inset: -4px; } /* a finger needs more than the circle */
+  .steps button:hover { border-color: var(--orange); background: var(--orange-tint); color: var(--orange-text); }
+  .steps :global(svg) { width: 1.1rem; height: 1.1rem; }
+  .steps .hold { margin-right: -0.5rem; border-color: transparent; color: var(--muted); }
   .hold :global(.play), [data-held] .hold :global(.pause) { display: none; }
   [data-held] .hold :global(.play) { display: inline; }
-  .timer { grid-column: 1 / -1; display: inline-flex; gap: 4px; }
+  .count { min-width: 2.6rem; text-align: right; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .timer { flex: 1; display: inline-flex; gap: 4px; margin-left: 0.25rem; }
   .timer i { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--line); }
   .timer i::after { content: ''; display: block; height: 100%; background: var(--orange); transform: scaleX(0); transform-origin: left; }
   .timer .done::after { transform: none; }
@@ -270,7 +321,7 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
   }
   /* Nothing moves on by itself here; the bars still say which item is open. */
   @media (prefers-reduced-motion: reduce) {
-    .hold { display: none; }
+    .steps .hold { display: none; }
     .timer .on::after { animation: none; transform: none; }
   }
 
@@ -297,5 +348,6 @@ const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
     .docs { --pad: 1.4rem; padding-inline: 1.4rem; }
     .docs h2 { margin: -0.4rem 0 0; font-size: 1.5rem; }
     .toc summary { padding-block: 0.7rem; }
+    .clean { --read: 78rem; } /* a little smaller on a phone, so more of the marked card fits */
   }
 </style>

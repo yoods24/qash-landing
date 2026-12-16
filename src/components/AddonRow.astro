@@ -1,0 +1,121 @@
+---
+// The modules a business adds when it needs them, as a row of tall pictures (ModuleArt.astro) to leaf through. A picture
+// turns over to open the full breakdown (ModuleSheet.astro); the switch under it puts the module in the bar below
+// (AddonPick.astro).
+import ModuleArt from './ModuleArt.astro';
+import AddonPick from './AddonPick.astro';
+import ModuleSheet from './ModuleSheet.astro';
+import { businesses, type Business, type BusinessSlug } from '../business';
+import { moduleFor } from '../modules';
+
+interface Props {
+  type: BusinessSlug;
+}
+
+const { type } = Astro.props;
+const { more }: Business = businesses[type];
+const addons = more.show.map((slug, i) => {
+  const m = moduleFor(slug, type);
+  return { slug, m: { ...m, text: m.short }, on: i === 0 };
+});
+const grounds = ['navy', 'sand', 'orange', 'blue'] as const;
+const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+---
+
+<section id="tambahan" class="section section-cream" data-addons>
+  <div class="container">
+    <header class="split-head">
+      <h2 data-split>{more.title}</h2>
+      <div>
+        <p data-reveal style="--d: 120ms">{more.text}</p>
+        <div class="controls">
+          <button type="button" data-go="-1" aria-label="Modul sebelumnya" disabled set:html={arrow('M14.5 5.5 8 12l6.500 6.500')} />
+          <button type="button" data-go="1" aria-label="Modul berikutnya" set:html={arrow('M9.500 5.500 16 12l-6.500 6.500')} />
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <ul class="row" data-row>
+    {addons.map(({ slug, m, on }, i) => (
+      <li class="tile" data-flip-card>
+        <div class:list={['pane', grounds[i % 4]]} data-flip-face><ModuleArt slug={slug} type={type} on={grounds[i % 4]} /></div>
+        <h3><button type="button" aria-haspopup="dialog" data-flip={`detail-${slug}`}>{m.name}<Fragment set:html={arrow('M4 12h15M13 6l6 6-6 6')} /></button></h3>
+        <p>{m.text}</p>
+        <label class="add"><input type="checkbox" aria-label={`Tambahkan ${m.name}`} data-addon={m.name} checked={on} autocomplete="off" /><span>Tambahkan</span><span>Dipilih</span></label>
+      </li>
+    ))}
+  </ul>
+
+  <div class="container"><AddonPick type={type} addons={addons} /></div>
+
+  {addons.map(({ slug, m }) => <ModuleSheet slug={slug} m={m} />)}
+</section>
+
+<script>
+  // The two arrows move the row by most of what is in view, and say so when there is nothing more that way.
+  function init() {
+    const row = document.querySelector<HTMLElement>('[data-row]');
+    if (!row || row.dataset.bound) return;
+    row.dataset.bound = '1';
+    const [back, on] = row.closest('section')!.querySelectorAll<HTMLButtonElement>('[data-go]');
+    const sync = () => {
+      back.disabled = row.scrollLeft < 8;
+      on.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
+    };
+    const go = (way: number) => row.scrollBy({ left: way * row.clientWidth * 0.75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    back.addEventListener('click', () => go(-1));
+    on.addEventListener('click', () => go(1));
+    row.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(row);
+  }
+  document.addEventListener('astro:page-load', init);
+  if (document.readyState === 'complete') init();
+</script>
+
+<style>
+  .controls { display: flex; gap: 0.5rem; margin-top: 1.25rem; }
+  .controls button { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: var(--navy); color: var(--white); cursor: pointer; transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+  .controls button:hover { background: var(--orange); color: var(--ink); }
+  .controls button:disabled { background: #e6dccf; color: #9b9084; cursor: default; }
+  .controls :global(svg) { width: 1.3rem; height: 1.3rem; }
+  :global(html:not(.js)) .controls { display: none; }
+
+  /* It starts in line with the heading, runs to the edge of the window, and ends in line with the bar below. On laptops
+     three to four tiles are in view, on tablets two, on phones one; always with a part of the next. */
+  .row { --side: max(1.25rem, 50% - var(--container) / 2); display: flex; gap: 1.5rem; margin-block: -0.6rem 1.65rem; padding: 0.6rem var(--side); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .tile { position: relative; display: flex; flex-direction: column; flex: none; width: clamp(20rem, 25vw, 26rem); scroll-snap-align: start; }
+
+  .pane { aspect-ratio: 400 / 480; overflow: hidden; border-radius: 22px; }
+  .navy { background: var(--navy); }
+  .sand { background: #ddd4c8; }
+  .orange { background: var(--orange); }
+  .blue { background: #b9cae4; }
+
+  .tile h3 { margin-top: 1.35rem; font-size: 1.5rem; }
+  .tile h3 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; transition: color 200ms var(--ease); }
+  .tile h3 button::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 22px; }
+  .tile h3 button:focus-visible { outline: none; }
+  .tile h3 button:focus-visible::after { outline: 3px solid var(--navy); outline-offset: 4px; }
+  .tile h3 :global(svg) { width: 1.3rem; height: 1.3rem; margin-left: 0.5rem; vertical-align: -0.12em; }
+  .tile:hover h3 button { color: var(--orange-text); }
+  .tile p { margin-block: 0.4rem 1rem; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
+
+  .add { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; margin-top: auto; align-self: flex-start; padding: 0 1.05rem 0 0.9rem; border: 1.5px solid #8b857d; border-radius: 99px; font-family: var(--font-display); font-weight: 600; cursor: pointer; user-select: none; transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease); }
+  .add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .add::before { content: ''; width: 0.85rem; height: 0.85rem; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; }
+  .add:hover { border-color: var(--navy); background: var(--white); }
+  .add:has(:checked) { border-color: var(--navy); background: var(--navy); color: var(--white); }
+  .add:has(:checked)::before { width: 0.95rem; height: 0.5rem; margin-top: -0.25rem; border: solid; border-width: 0 0 2.500px 2.500px; background: none; rotate: -45deg; }
+  .add:has(:focus-visible) { outline: 3px solid var(--navy); outline-offset: 3px; }
+  .add:has(:checked) input + span, .add:not(:has(:checked)) input + span + span { display: none; }
+
+  @media (max-width: 1000px) {
+    .tile { width: clamp(17rem, 42vw, 22rem); }
+  }
+  @media (max-width: 620px) {
+    .row { gap: 1rem; }
+    .tile { width: min(82vw, 24rem); }
+  }
+</style>
