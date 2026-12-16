@@ -15,7 +15,7 @@ export const scenes: Record<string, { Scene: typeof PhotoScene; props?: Record<s
   'design-studio': { Scene: StudioScene },
   reservasi: { Scene: ReservationScene },
   kasir: { Scene: PosScene },
-  'analitik-stok': { Scene: PhotoScene, props: { label: 'Buka analitik inventaris' } },
+  'analitik-stok': { Scene: PhotoScene, props: { label: 'Buka ringkasan stok' } },
   'rekap-kehadiran': { Scene: PhotoScene, props: { label: 'Buka rekap kehadiran' } },
   'promo-dasar': { Scene: PhotoScene, props: { label: 'Buka ringkasan promo' } },
 };

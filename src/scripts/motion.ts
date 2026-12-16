@@ -183,8 +183,10 @@ function headlines() {
       autoSplit: true,
       onSplit(self) {
         el.style.visibility = 'visible';
+        // Headings are set tighter than the typeface's descenders, so a mask the height of its line cuts the g and j.
+        self.masks.forEach((m) => Object.assign((m as HTMLElement).style, { paddingBottom: '0.18em', marginBottom: '-0.18em' }));
         return gsap.from(self.words, {
-          yPercent: 110,
+          yPercent: 125,
           opacity: 0,
           duration: 0.8,
           ease: 'power3.out',

@@ -1,0 +1,91 @@
+---
+// One page per business type, all from src/business.ts: the photo header, the modules we recommend, and the ones to add
+// later.
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import Photo from '../../components/Photo.astro';
+import FeatureShowcase from '../../components/FeatureShowcase.astro';
+import AddonPicker from '../../components/AddonPicker.astro';
+import Cta from '../../components/Cta.astro';
+import { businesses, type Business, type BusinessSlug } from '../../business';
+import { icons } from '../../features';
+import { wa } from '../../site';
+
+export const getStaticPaths = (() => Object.keys(businesses).map((type) => ({ params: { type } }))) satisfies GetStaticPaths;
+
+const type = Astro.params.type as BusinessSlug;
+const { name, icon, seo, photo, side, h1, lead, intro, main, more }: Business = businesses[type];
+const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
+---
+
+<Layout title={seo.title} description={seo.description} wa={waMessage}>
+  <section class:list={['hero', { left: side === 'left' }]}>
+    <Photo src={photo.src} alt={photo.alt} position={photo.position} sizes="(max-width: 900px) 190vw, 100vw" widths={[640, 960, 1280]} priority class="hero-photo" />
+    <div class="hero-copy">
+      <h1 data-split>{h1}</h1>
+      <p class="lead" data-reveal style="--d: 160ms">{lead}</p>
+      <div class="actions" data-reveal style="--d: 240ms">
+        <a href={wa(waMessage)} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
+        <a href="#fitur" class="btn btn-ghost-light">Lihat fiturnya</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="container">
+      <p><span class="icon" set:html={icon} />{name}</p>
+      <a href={wa(`Halo Qash, ${intro} dan ingin bertanya tentang Qash.`)} class="btn btn-navy btn-sm">Hubungi sales</a>
+    </div>
+  </div>
+
+  <FeatureShowcase type={type} title={main.title} text={main.text} show={main.show} />
+
+  <AddonPicker type={type} title={more.title} text={more.text} big={more.big} small={more.small} />
+
+  <Cta message={waMessage} />
+</Layout>
+
+<style>
+  /* Header: the photo edge to edge. The people in it fill two thirds, so the copy stands on the other side (Business.side),
+     with the photo darkening towards it. */
+  .hero { position: relative; display: grid; grid-template-columns: 63fr 37fr; align-items: center; min-height: clamp(24rem, 36vw, 62svh); overflow: clip; background: var(--ink); color: var(--white); }
+  .hero :global(.hero-photo) { position: absolute; inset: 0; background: var(--ink); }
+  .hero :global(.hero-photo img) { animation: settle 1.8s var(--ease) both; }
+  :global(html.splash) .hero :global(.hero-photo img) { animation-play-state: paused; }
+  @keyframes settle { from { transform: scale(1.06); } }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(19, 19, 19, 0.8) 0%, rgba(19, 19, 19, 0.72) 32%, rgba(19, 19, 19, 0) 56%); }
+  .hero-copy { grid-column: 2; position: relative; z-index: 1; padding: 2rem clamp(1.5rem, 4vw, 5.5rem) 2rem 0; }
+  .hero h1 { font-size: clamp(2.2rem, 3.7vw, 4.4rem); }
+  .hero .lead { margin-top: 1rem; max-width: 36ch; color: rgba(255, 255, 255, 0.86); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+  /* The same, mirrored, and darker: these photos are bright on the side of the copy. */
+  @media (min-width: 900.02px) {
+    .left { grid-template-columns: 37fr 63fr; }
+    .left::after { background: linear-gradient(90deg, rgba(19, 19, 19, 0.88) 0%, rgba(19, 19, 19, 0.8) 34%, rgba(19, 19, 19, 0) 60%); }
+    .left .hero-copy { grid-column: 1; padding: 2rem 0 2rem clamp(1.5rem, 4vw, 5.5rem); }
+  }
+
+  .strip { background: var(--orange); color: var(--ink); }
+  .strip .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .strip p { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+  .strip .icon { flex: none; color: inherit; }
+  .strip .btn { flex: none; }
+  .strip .btn:focus-visible { outline-color: var(--navy); }
+
+  /* Below this the open side of the photo is too narrow for the copy: the photo stands on top, cropped to the counter,
+     and fades into the panel that carries the text. */
+  @media (max-width: 900px) {
+    .hero { display: block; min-height: 0; }
+    .hero :global(.hero-photo) { position: relative; aspect-ratio: 4 / 3; max-height: 48svh; width: 100%; }
+    .hero::after { inset: 0 0 auto; width: 100%; aspect-ratio: 4 / 3; max-height: 48svh; background: linear-gradient(0deg, var(--ink) 2%, rgba(19, 19, 19, 0) 38%); }
+    .hero-copy { margin-top: -3.5rem; padding: 0 1.25rem 2rem; }
+    .left::after { background: linear-gradient(0deg, var(--ink) 12%, rgba(19, 19, 19, 0) 48%); }
+  }
+  @media (max-width: 620px) {
+    .actions { gap: 0.6rem; }
+    .actions .btn { padding-inline: 1.05rem; }
+    /* Longer copy than Coffee Shop's: a lower photo and both buttons on one line keep the next section in view at 360px. */
+    .left :global(.hero-photo), .left::after { aspect-ratio: 3 / 2; }
+    .left .actions .btn { padding-inline: 0.9rem; }
+  }
+</style>

@@ -1,0 +1,301 @@
+---
+// A module, opened. The back of a card: any element with `data-flip-card` around a button with `data-flip="detail-<slug>"`
+// turns over into this sheet, and turns back into its place on closing. The module's screen fills the left; the list on
+// the right walks through what you can do with it, and the picture moves to the spot each item is about.
+import { Image } from 'astro:assets';
+import { icons, plain } from '../features';
+import type { Module } from '../modules';
+import { wa } from '../site';
+
+interface Props {
+  slug: string;
+  m: Module;
+}
+
+const { slug, m } = Astro.props;
+const id = `detail-${slug}`;
+// Full screens fill the panel; crops and phone screens stand in it at their own size.
+const views = [...new Set([m.shot, ...m.details.map((d) => d.shot ?? m.shot)])].map((shot) => ({ shot, size: plain(shot.src), small: shot.kind !== 'laptop' }));
+const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const hold = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 5v14l11-7z"/></svg>';
+---
+
+<dialog class="flip" id={id} aria-labelledby={`${id}-name`}>
+  <div class="sheet">
+    <button type="button" class="close" aria-label="Tutup" data-flip-close set:html={cross} />
+    <div class="view">
+      {views.map(({ shot, size, small }, i) => (
+        <div class:list={['shot', { small }]} data-view={i} style={`--ar: ${size.width / size.height}; --nat: ${size.width}px`}>
+          <Image src={shot.src} alt={shot.alt} widths={small ? [size.width] : [960, 1400, 1900]} sizes={small ? `${size.width}px` : '(max-width: 900px) 70rem, 100rem'} format="webp" loading="lazy" decoding="async" />
+          {!small && <i class="mark"></i>}
+        </div>
+      ))}
+    </div>
+    <div class="docs">
+      <h2 id={`${id}-name`}><span class="icon" set:html={m.icon} />{m.name}</h2>
+      <p class="about">{m.text}</p>
+      <div class="steps">
+        <h3>{m.can ?? 'Yang bisa Anda lakukan'}</h3>
+        <button type="button" class="hold" aria-label="Jeda putar otomatis" data-hold set:html={hold} />
+        <p class="timer" aria-hidden="true">{m.details.map(() => <i />)}</p>
+      </div>
+      <div class="toc">
+        {m.details.map((d) => (
+          <details name={id} data-view={views.findIndex((v) => v.shot === (d.shot ?? m.shot))} data-at={d.at?.map((n) => n / 100).join()}>
+            <summary>{d.title}</summary>
+            <p>{d.text}</p>
+          </details>
+        ))}
+      </div>
+      <div class="links">
+        <a href={wa(`Halo Qash, saya ingin lihat demo ${m.name}.`)} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
+        {m.href && <a href={m.href} class="text-link arrow" aria-label={`Lihat halaman ${m.name}`}>Lihat halamannya</a>}
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import gsap from 'gsap';
+
+  interface Open { dialog: HTMLDialogElement; sheet: HTMLElement; card: HTMLElement; button: HTMLElement; front?: HTMLElement; tl?: gsap.core.Timeline }
+  let open: Open | null = null;
+  const root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** Show what the open item in the list is about: its picture, moved to the spot it is at. */
+  function look(dialog: Element) {
+    const item = dialog.querySelector<HTMLElement>('details[open]');
+    for (const shot of dialog.querySelectorAll<HTMLElement>('.shot')) {
+      const on = shot.dataset.view === (item?.dataset.view ?? '0');
+      shot.classList.toggle('on', on);
+      if (!on) continue;
+      const at = item?.dataset.at?.split(',');
+      shot.classList.toggle('marked', !!at);
+      ['--l', '--t', '--sw', '--sh'].forEach((name, i) => (at ? shot.style.setProperty(name, at[i]) : shot.style.removeProperty(name)));
+    }
+    const now = [...dialog.querySelectorAll('details')].indexOf(item as HTMLDetailsElement);
+    dialog.querySelectorAll('.timer i').forEach((bar, i) => {
+      bar.classList.toggle('done', i < now);
+      bar.classList.toggle('on', i === now);
+    });
+  }
+
+  /** Stop or restart the timer that opens the next item. The bar itself is the clock: see `animationend` below. */
+  function pause(dialog: HTMLElement, on: boolean) {
+    dialog.toggleAttribute('data-held', on);
+    dialog.querySelector('.hold')!.ariaLabel = on ? 'Lanjutkan putar otomatis' : 'Jeda putar otomatis';
+  }
+
+  /** On short screens the list scrolls: keep the open item in view. Measured in the layout, so a turning sheet is no
+   *  trouble. */
+  function follow(item: HTMLElement) {
+    const docs = item.closest<HTMLElement>('.docs')!;
+    const top = item.previousElementSibling ? item.offsetTop - docs.querySelector<HTMLElement>('.steps')!.offsetHeight : 0;
+    const bottom = item.offsetTop + item.offsetHeight + 16 - docs.clientHeight;
+    docs.scrollTo({ top: Math.min(top, Math.max(docs.scrollTop, bottom)), behavior: still.matches ? 'auto' : 'smooth' });
+  }
+
+  /** The turn. A copy of the card (its front) travels half the way to the sheet and turns until it stands edge-on; the
+   *  sheet (its back) takes over in that same spot, at that same height, and finishes the turn at full size. Both are
+   *  scaled evenly, so nothing is squeezed. */
+  function turn(o: Open) {
+    o.sheet.style.transform = '';
+    const c = o.card.getBoundingClientRect();
+    const s = o.sheet.getBoundingClientRect();
+    Object.assign(o.front!.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.width}px`, height: `${c.height}px` });
+    const dx = s.left + s.width / 2 - (c.left + c.width / 2);
+    const dy = s.top + s.height / 2 - (c.top + c.height / 2);
+    const height = Math.sqrt(c.height * s.height); // halfway, as scaling goes
+    const way = dx < -1 ? -1 : 1; // cards right of the middle turn the other way
+    // Written by hand: each face has to turn about its own middle, so the move comes before the perspective. GSAP puts
+    // the perspective first, and a face that is off to the side is then never quite edge-on.
+    const face = (el: HTMLElement, at: { x: number; y: number; turn: number; scale: number }) => ({
+      at,
+      onUpdate: () => void (el.style.transform = `translate(${at.x}px, ${at.y}px) perspective(1800px) rotateY(${at.turn}deg) scale(${at.scale})`),
+    });
+    const front = face(o.front!, { x: 0, y: 0, turn: 0, scale: 1 });
+    const back = face(o.sheet, { x: -dx / 2, y: -dy / 2, turn: -90 * way, scale: height / s.height });
+    back.onUpdate();
+    return gsap.timeline({ onComplete: () => void (o.sheet.style.transform = 'none'), onReverseComplete: finish })
+      .to(front.at, { x: dx / 2, y: dy / 2, turn: 90 * way, scale: height / c.height, duration: 0.34, ease: 'power2.in', onUpdate: front.onUpdate }, 0)
+      .to(back.at, { x: 0, y: 0, turn: 0, scale: 1, duration: 0.5, ease: 'power3.out', onUpdate: back.onUpdate }, 0.34)
+      .from(o.dialog, { backgroundColor: 'rgba(13, 20, 48, 0)', duration: 0.6, ease: 'power1.out' }, 0);
+  }
+
+  function show(button: HTMLElement) {
+    const dialog = document.getElementById(button.dataset.flip!) as HTMLDialogElement | null;
+    if (open || !dialog) return;
+    const card = button.closest<HTMLElement>('[data-flip-card]')!;
+    const o: Open = (open = { dialog, card, button, sheet: dialog.querySelector<HTMLElement>('.sheet')! });
+    // The page is locked the way zoom.ts does it: the scrollbar's width moves into padding, so nothing shifts.
+    root.style.setProperty('--sbw', `${innerWidth - root.clientWidth}px`);
+    root.classList.add('lb-open');
+    dialog.showModal();
+    dialog.querySelector('.docs')!.scrollTop = 0;
+    dialog.querySelector('details')!.open = true;
+    look(dialog);
+    pause(dialog, false);
+    if (still.matches) return;
+    o.front = card.cloneNode(true) as HTMLElement;
+    o.front.classList.add('front');
+    o.front.removeAttribute('data-reveal'); // its transition would trail behind the turn
+    o.front.inert = true;
+    dialog.append(o.front);
+    card.style.visibility = 'hidden'; // its place stays empty while the card is up here
+    o.tl = turn(o);
+  }
+
+  function hide() {
+    const o = open;
+    if (!o) return;
+    if (!o.tl) return finish();
+    // Measured again if it had settled: the window may have changed size since.
+    if (!o.tl.isActive()) {
+      o.tl.kill();
+      o.tl = turn(o).progress(1);
+    }
+    o.tl.timeScale(1.2).reverse();
+  }
+
+  /** Put the page back as it was. Safe to call more than once. */
+  function finish() {
+    const o = open;
+    if (!o) return;
+    open = null;
+    o.tl?.kill();
+    gsap.set([o.sheet, o.dialog], { clearProps: 'all' });
+    o.card.style.visibility = '';
+    if (o.dialog.open) o.dialog.close();
+    o.front?.remove();
+    root.classList.remove('lb-open');
+    root.style.removeProperty('--sbw');
+    o.button.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const button = t.closest<HTMLElement>('[data-flip]');
+    if (button) show(button);
+    else if (t.closest('[data-flip-close]') || t === open?.dialog) hide();
+    const hold = t.closest('[data-hold]');
+    if (hold && open) pause(open.dialog, !open.dialog.hasAttribute('data-held'));
+    // It is a menu: the open item stays open until another one is picked.
+    if (t.closest('.toc details[open] summary')) e.preventDefault();
+  });
+  document.addEventListener('toggle', (e) => {
+    const item = e.target as HTMLDetailsElement;
+    if (!item.matches?.('.toc details')) return; // dialogs fire `toggle` too
+    look(item.closest('.flip')!);
+    if (item.open) setTimeout(() => follow(item), 360); // once it has unfolded
+  }, true);
+  // A bar has run full: on to the next item, and after the last one back to the first.
+  document.addEventListener('animationend', (e) => {
+    if (!open || !(e.target as Element).matches('.timer i')) return;
+    const items = [...open.dialog.querySelectorAll('details')];
+    items[(items.findIndex((d) => d.open) + 1) % items.length].open = true;
+  });
+  // Whoever scrolls the list is reading it: no more moving on by itself.
+  for (const type of ['wheel', 'touchmove'])
+    document.addEventListener(type, (e) => {
+      const docs = (e.target as Element).closest?.('.flip .docs');
+      if (open && docs && docs.scrollHeight > docs.clientHeight) pause(open.dialog, true);
+    }, { passive: true });
+  // Fetch the pictures when a card is about to be opened, so the sheet does not turn up empty.
+  for (const type of ['pointerover', 'focusin'])
+    document.addEventListener(type, (e) => {
+      const id = (e.target as Element).closest?.<HTMLElement>('[data-flip]')?.dataset.flip;
+      if (id) document.getElementById(id)?.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
+    });
+  // Escape turns the card back too; if the browser closes the dialog by itself, the page is still put back.
+  document.addEventListener('cancel', (e) => { if (open && e.target === open.dialog) { e.preventDefault(); hide(); } }, true);
+  document.addEventListener('close', (e) => { if (e.target === open?.dialog) finish(); }, true);
+  addEventListener('popstate', finish);
+  document.addEventListener('astro:before-preparation', finish);
+</script>
+
+<style>
+  /* The dialog covers the window and darkens it; the sheet is the back of the card. */
+  .flip { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 1.25rem; border: 0; overflow: hidden; background-color: rgba(13, 20, 48, 0.72); color: var(--ink); }
+  .flip[open] { display: grid; place-items: center; }
+  .flip::backdrop { background: none; }
+  .flip > :global(.front) { position: fixed; margin: 0; }
+  .sheet { position: relative; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(19rem, 1fr); width: min(100%, 90rem); height: min(100dvh - 2.5rem, 52rem); overflow: hidden; border-radius: 26px; background: var(--white); }
+  .close { position: absolute; z-index: 2; right: 1.1rem; top: 1.1rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink); cursor: pointer; transition: background-color 200ms var(--ease), border-color 200ms var(--ease); }
+  .close:hover { border-color: var(--orange); background: var(--orange); }
+  .close :global(svg) { width: 1.25rem; height: 1.25rem; }
+
+  /* The picture fills its half and is larger than it, so it can move: to the middle of the marked spot (--l, --t, --sw,
+     and --sh are shares of the picture), never past its own edges. A spot wider than the panel starts at its left. */
+  .view { position: relative; container-type: size; overflow: hidden; background: #f7f7f7; }
+  .shot {
+    --l: 0.5; --t: 0.5; --sw: 0; --sh: 0;
+    --w: max(100cqw, 100cqh * var(--ar), 70rem);
+    --h: (var(--w) / var(--ar));
+    position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--h)); opacity: 0;
+    translate:
+      clamp(100cqw - var(--w), max(50cqw - var(--w) * (var(--l) + var(--sw) / 2), 1.25rem - var(--w) * var(--l)), 0px)
+      clamp(100cqh - var(--h), max(50cqh - var(--h) * (var(--t) + var(--sh) / 2), 1.25rem - var(--h) * var(--t)), 0px);
+    transition: opacity 350ms var(--ease), translate 800ms var(--ease);
+  }
+  .shot.on { opacity: 1; }
+  .shot img { display: block; width: 100%; height: 100%; }
+  /* Crops carry a sliver of what was around them. */
+  .small img { clip-path: inset(1.6% 2.6% 1.6% 0.9% round 12px); }
+  .small { --w: min(100cqw - 2rem, var(--nat)); left: calc(50cqw - var(--w) / 2); top: max(1rem, 50cqh - var(--h) / 2); translate: none; }
+  .mark { position: absolute; left: calc(var(--l) * 100%); top: calc(var(--t) * 100%); width: calc(var(--sw) * 100%); height: calc(var(--sh) * 100%); border-radius: 10px; box-shadow: 0 0 0 3px var(--orange), 0 0 0 200vmax rgba(13, 20, 48, 0.2); opacity: 0; transition: 800ms var(--ease); transition-property: left, top, width, height, opacity; }
+  .marked .mark { opacity: 1; }
+
+  .docs { --pad: clamp(1.1rem, 2.6dvh, 1.75rem); position: relative; display: flex; flex-direction: column; padding: var(--pad) 2.25rem; overflow-y: auto; overscroll-behavior: contain; }
+  .docs h2 { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; margin: -0.65rem 3rem 0 0; font-size: 1.75rem; line-height: 1.15; }
+  .docs h2 .icon { flex: none; width: 1.6rem; height: 1.6rem; color: var(--orange-text); }
+  .about { margin-top: 0.5rem; color: var(--muted); text-wrap: pretty; }
+  /* The list's head stays in view while the list scrolls. One bar per item; the open item's fills up, then the next opens. */
+  .steps { position: sticky; top: calc(-1 * var(--pad)); z-index: 1; display: grid; grid-template: minmax(2.25rem, auto) auto / 1fr auto; align-items: center; margin-top: clamp(0.35rem, 2dvh, 1.4rem); padding-block: 0.3rem 0.7rem; background: var(--white); }
+  .steps h3 { font-size: 1.08rem; }
+  .hold { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-right: -0.6rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+  .hold:hover { background: var(--orange-tint); color: var(--orange-text); }
+  .hold :global(svg) { width: 1.1rem; height: 1.1rem; }
+  .hold :global(.play), [data-held] .hold :global(.pause) { display: none; }
+  [data-held] .hold :global(.play) { display: inline; }
+  .timer { grid-column: 1 / -1; display: inline-flex; gap: 4px; }
+  .timer i { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--line); }
+  .timer i::after { content: ''; display: block; height: 100%; background: var(--orange); transform: scaleX(0); transform-origin: left; }
+  .timer .done::after { transform: none; }
+  .timer .on::after { animation: fill 7s linear both; }
+  @keyframes fill { to { transform: none; } }
+  [data-held] .timer .on::after, .docs:has(.toc :focus-visible) .timer .on::after { animation-play-state: paused; }
+  @media (hover: hover) {
+    .docs:has(.toc:hover) .timer .on::after { animation-play-state: paused; }
+  }
+  /* Nothing moves on by itself here; the bars still say which item is open. */
+  @media (prefers-reduced-motion: reduce) {
+    .hold { display: none; }
+    .timer .on::after { animation: none; transform: none; }
+  }
+
+  /* The list reads like the contents of a manual: a rule down the side, the open item marked on it. */
+  .toc { border-left: 1px solid var(--line); interpolate-size: allow-keywords; }
+  .toc details { margin: 0 0 2px -2px; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; transition: border-color 250ms var(--ease), background-color 250ms var(--ease); }
+  .toc summary { padding: clamp(0.4rem, 1.15dvh, 0.7rem) 0.75rem clamp(0.4rem, 1.15dvh, 0.7rem) 1.1rem; border-radius: inherit; font-size: 1.08rem; list-style: none; color: var(--muted); line-height: 1.35; cursor: pointer; transition: color 200ms var(--ease), padding-left 250ms var(--ease), background-color 150ms var(--ease); }
+  .toc summary::-webkit-details-marker { display: none; }
+  .toc details:not([open]):has(summary:hover) { border-color: var(--navy); background: var(--cream); }
+  .toc details:not([open]) summary:hover { padding-left: 1.5rem; color: var(--navy); }
+  .toc details:not([open]) summary:active { background: var(--orange-tint); }
+  .toc details[open] { border-color: var(--orange); background: var(--orange-tint); }
+  .toc [open] summary { color: var(--orange-text); font-weight: 600; cursor: default; }
+  .toc p { max-width: 46ch; padding: 0 0.75rem 0.9rem 1.1rem; line-height: 1.55; text-wrap: pretty; }
+  .toc details::details-content { height: 0; overflow: clip; transition: height 350ms var(--ease), content-visibility 350ms allow-discrete; }
+  .toc details[open]::details-content { height: auto; }
+
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.25rem; margin-top: auto; padding-top: 1rem; }
+
+  /* Upright screens: the picture on top and in view, the list scrolling under it. */
+  @media (max-width: 900px) and (orientation: portrait) {
+    .flip { padding: 0.75rem; }
+    .sheet { grid-template: 38dvh minmax(0, 1fr) / 100%; height: calc(100dvh - 1.5rem); }
+    .docs { --pad: 1.4rem; padding-inline: 1.4rem; }
+    .docs h2 { margin: -0.4rem 0 0; font-size: 1.5rem; }
+    .toc summary { padding-block: 0.7rem; }
+  }
+</style>

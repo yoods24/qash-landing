@@ -1,6 +1,7 @@
 import type { ImageMetadata } from "astro";
 
 import posLaptop from "./assets/features/pos/laptop.png";
+import posRegister from "./assets/features/pos/register.webp";
 import posMobile from "./assets/features/pos/mobile.png";
 import posSession from "./assets/features/pos/session.png";
 import waiterTakeOrder from "./assets/features/waiter/take-order-mobile.png";
@@ -18,6 +19,7 @@ import studioTheme from "./assets/features/design-studio/theme-mobile.png";
 import recipeCard from "./assets/features/inventory/recipe-card.png";
 import promoSummary from "./assets/features/promo/summary.png";
 import reportSales from "./assets/features/reports/sales.png";
+import productPerformance from "./assets/features/reports/product-performance.png";
 import reportInventory from "./assets/features/reports/inventory.png";
 import attendanceSummary from "./assets/features/attendance/summary.png";
 import attendanceDetail from "./assets/features/attendance/detail.png";
@@ -31,13 +33,21 @@ import lowStock from "./assets/features/inventory/low-stock.png";
 import stockMovement from "./assets/features/inventory/stock-movement.png";
 import stockOpname from "./assets/features/inventory/stock-opname.png";
 import stockAlerts from "./assets/features/inventory/alerts.png";
-import activeOrders from "./assets/features/waiter/active-orders.png";
+import waiterOrders from "./assets/features/waiter/orders.png";
 import posScene from "./assets/features/pos/pos-scene.png";
 import promoScene from "./assets/features/promo/summary-scene.png";
 import appliedChip from "./assets/features/promo/applied-chip.png";
 import attendanceScene from "./assets/features/attendance/summary-scene.png";
+// Placeholders: put a screenshot (about 1920 x 1080) over the file, under the same name, and it shows everywhere.
+import addOnMain from "./assets/features/add-on/main.png";
+import bundlingMain from "./assets/features/bundling/main.png";
+import customersMain from "./assets/features/customers/main.png";
+import productionMain from "./assets/features/production/main.png";
+import purchasingMain from "./assets/features/purchasing/main.png";
 import digitalPlaceholder from "./assets/features/payments/digital-placeholder.png";
 import driveThru from "./assets/brand/images/drive-thru-handoff.png";
+import coffeeShopHero from "./assets/business/coffee-shop-hero.jpg";
+import coffeeShopHandover from "./assets/business/coffee-shop-handover.jpg";
 import qashBook from "./assets/brand/images/qash-book.jpg";
 import phoneFabric from "./assets/brand/images/phone-on-fabric.jpg";
 import barEvening from "./assets/brand/images/bar-evening.jpg";
@@ -78,6 +88,10 @@ export const shots = {
     posLaptop,
     "Layar kasir Qash di laptop: daftar menu, keranjang, dan pilihan jenis layanan",
   ),
+  posRegister: laptop(
+    posRegister,
+    "Layar kasir Qash: menu di kiri, pesanan Nasi Goreng dan Kopi di kanan, dengan tombol Bayar & Kirim",
+  ),
   posMobile: phone(posMobile, "Layar kasir Qash di ponsel"),
   posSession: card(
     posSession,
@@ -113,7 +127,7 @@ export const shots = {
   ),
   studioTheme: phone(
     studioTheme,
-    "Design Studio di ponsel: preset tampilan, tipografi, dan warna",
+    "Panel Tema di Design Studio: gaya siap pakai, font, dan warna",
   ),
   recipeCard: card(
     recipeCard,
@@ -126,6 +140,10 @@ export const shots = {
   reportSales: laptop(
     reportSales,
     "Laporan penjualan: penjualan kotor, diskon, penjualan bersih, dan tren",
+  ),
+  productPerformance: laptop(
+    productPerformance,
+    "Performa produk: margin, matriks menu menurut popularitas dan keuntungan, dan penyumbang laba terbesar",
   ),
   reportInventory: laptop(
     reportInventory,
@@ -171,14 +189,19 @@ export const shots = {
     stockAlerts,
     "Notifikasi stok rendah: Iced Americano Bottle di bawah batas pesan ulang",
   ),
-  activeOrders: card(
-    activeOrders,
-    "Pesanan aktif di aplikasi pelayan: status tiap pesanan dengan tombol struk dan bayar",
+  waiterOrders: laptop(
+    waiterOrders,
+    "Papan pelayan: pesanan yang siap diantar, sedang disiapkan, dan menunggu",
   ),
   appliedChip: card(
     appliedChip,
     "Promo per total belanja terpasang otomatis di kasir: Belanja 100K Diskon 10%",
   ),
+  addOn: laptop(addOnMain, "Layar add-on produk di Qash"),
+  bundling: laptop(bundlingMain, "Layar paket bundling di Qash"),
+  customers: laptop(customersMain, "Layar pelanggan di Qash"),
+  production: laptop(productionMain, "Layar produksi di Qash"),
+  purchasing: laptop(purchasingMain, "Layar pembelian di Qash"),
   digitalPlaceholder: phone(
     digitalPlaceholder,
     "Placeholder layar pembayaran digital di ponsel",
@@ -245,6 +268,33 @@ export const icons = {
   ),
   outlets: svg(
     '<rect x="3" y="9" width="8" height="12" rx="1"/><rect x="13" y="4" width="8" height="17" rx="1"/><path d="M6 13h2M6 17h2M16 8h2M16 12h2M16 16h2"/>',
+  ),
+  bread: svg(
+    '<path d="M7 20a1 1 0 0 1-1-1v-8.2A3.6 3.6 0 0 1 7.6 4h8.8a3.6 3.6 0 0 1 1.6 6.8V19a1 1 0 0 1-1 1H7Z"/><path d="M10 12.5v3M14 12.5v3"/>',
+  ),
+  burger: svg(
+    '<path d="M4 10.5C4 7 7.5 5 12 5s8 2 8 5.5H4Z"/><path d="M3 14h4l2 1.5 3-1.5 3 1.5 2-1.5h4M4 17.5h16v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-.5Z"/>',
+  ),
+  tray: svg(
+    '<path d="M2.5 17.5h19M5 20.5h14"/><path d="M5 8h5l-.7 9.5H5.7L5 8ZM7.5 8l.8-4"/><path d="M12.5 12.5h7a3.5 3.5 0 0 1-3.5 3.5 3.5 3.5 0 0 1-3.5-3.5Z"/>',
+  ),
+  gift: svg(
+    '<rect x="4" y="11" width="16" height="10" rx="1"/><path d="M3 7.5h18V11H3zM12 7.5V21"/><path d="M12 7.5C9 7.5 7 6.5 7 4.8 7 3.7 7.8 3 8.8 3 10.5 3 12 5 12 7.5c0-2.5 1.5-4.5 3.200-4.5 1 0 1.8.7 1.8 1.8 0 1.7-2 2.7-5 2.7Z"/>',
+  ),
+  bean: svg(
+    '<path d="M18.5 5.5c3 3 2 8.5-1.5 12s-9 4.5-11.5 1.5S3.5 10.5 7 7s8.5-4.5 11.5-1.5Z"/><path d="M18 6c-1 4-4 4-6 6s-2 5-6 6.5"/>',
+  ),
+  warehouse: svg(
+    '<path d="M3 21V9.5L12 4l9 5.5V21H3Z"/><path d="M7.5 21v-8h9v8M7.5 17h9"/>',
+  ),
+  article: svg(
+    '<path d="M19 10V6l-4-3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M9 9h4M9 13h3M14 20.5l.7-2.7 5-5 2 2-5 5-2.7.7Z"/>',
+  ),
+  compare: svg(
+    '<rect x="3" y="6" width="7.5" height="15" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="18" rx="1.5"/><path d="M6 10.5h1.5M6 14h1.5M16.5 7.5H18M16.5 11H18M16.5 14.5H18"/>',
+  ),
+  help: svg(
+    '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7l-4.5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M10 9.3a2 2 0 1 1 2.8 1.8c-.6.3-.8.6-.8 1.200M12 14.3h.01"/>',
   ),
   orders: svg(
     '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
@@ -318,11 +368,11 @@ const reservasi: Feature = {
   icon: icons.calendar,
   short: "Kalender pemesanan dan penahanan meja.",
   tagline: "Terima pesanan tempat sebelum tamunya datang.",
-  body: "Catat reservasi dari telepon atau WhatsApp ke kalender, tahan mejanya untuk jam itu, lalu tandai tiba saat tamu datang.",
+  body: "Catat reservasi dari telepon atau WhatsApp ke kalender, tahan mejanya untuk jam itu, lalu tandai sudah datang saat tamu tiba.",
   highlights: [
     "Tampilan kalender dan daftar per hari",
     "Meja tertahan otomatis di jam reservasi",
-    "Status dikonfirmasi, tiba, dan batal",
+    "Status dikonfirmasi, sudah datang, dan batal",
   ],
   shots: [shots.reservationCalendar],
   scene: {
@@ -350,9 +400,9 @@ export const suites: Suite[] = [
         icon: icons.orders,
         short: "Semua pesanan aktif, dari mana pun asalnya.",
         tagline: "Satu daftar untuk pesanan dari kasir, pelayan, dan QR.",
-        body: "Makan di tempat, bawa pulang, ambil sendiri, drive-thru, dan pesanan QR tampil di satu daftar dengan statusnya. Ubah, gabung, atau batalkan dengan alasan yang tercatat.",
+        body: "Makan di tempat, bawa pulang, dan pesanan QR tampil di satu daftar dengan status penyajian dan pembayarannya. Pesanan yang dibatalkan tercatat dengan alasannya.",
         highlights: [
-          "Saring per jenis layanan, status, atau stasiun",
+          "Saring per jenis layanan, status, kasir, atau metode bayar",
           "Alasan batal dan void tercatat",
           "Nomor pesanan harian yang berurutan",
         ],
@@ -365,11 +415,11 @@ export const suites: Suite[] = [
         short: "QRIS dan pembayaran online masuk otomatis.",
         tagline:
           "Tamu bayar dari ponselnya, kasir tidak perlu mengecek mutasi.",
-        body: "Aktifkan gateway pembayaran per outlet. Tamu yang memesan lewat QR atau tautan membayar online, statusnya berubah lunas sendiri, dan biayanya tampil di laporan biaya pembayaran.",
+        body: "Verifikasi usaha sekali, lalu pilih metode pembayaran online tiap outlet. Tamu yang memesan lewat QR atau tautan membayar online, statusnya berubah lunas sendiri, dan biayanya tampil di laporan biaya pembayaran.",
         highlights: [
           "QRIS, kartu, transfer bank, dan EDC di kasir",
           "Pembayaran online untuk pesanan QR dan tautan",
-          "Rekening pencairan per akun",
+          "Satu akun untuk semua outlet, dicairkan ke rekening usaha Anda",
         ],
         shots: [shots.digitalPlaceholder],
       },
@@ -377,12 +427,12 @@ export const suites: Suite[] = [
         slug: "denah-meja",
         name: "QR menu statis & sesi",
         icon: icons.qr,
-        short: "QR statis di meja atau QR sesi per tamu.",
+        short: "QR statis di meja atau QR sesi per rombongan.",
         tagline: "QR menu statis atau sesi terbuka, Anda yang pilih.",
-        body: "Susun lantai dan meja sesuai ruangan, lalu pasang QR di tiap meja. QR statis tercetak permanen dan selalu membuka menu meja itu; QR sesi dicetak kasir per tamu dan tutup sendiri saat tagihannya selesai. Status meja mengikuti pesanan yang berjalan.",
+        body: "Susun lantai dan meja sesuai ruangan, lalu pasang QR di tiap meja. QR statis tercetak permanen dan selalu membuka menu meja itu; QR sesi dicetak kasir per rombongan dan berhenti berlaku begitu mejanya ditutup. Status meja mengikuti pesanan yang berjalan.",
         highlights: [
           "Beberapa lantai per outlet",
-          "QR statis permanen atau QR sesi per tamu",
+          "QR statis permanen atau QR sesi per rombongan",
           "Laporan pemakaian meja",
         ],
         shots: [shots.floorPlan, shots.orderingMobile],
@@ -403,7 +453,7 @@ export const suites: Suite[] = [
         highlights: [
           "Templat struk dengan logo dan pesan Anda",
           "Tautan struk per transaksi",
-          "Cetak thermal lewat stasiun cetak",
+          "Cetak thermal lewat aplikasi Qash Printer",
         ],
         shots: [shots.eReceipt],
       },
@@ -419,15 +469,15 @@ export const suites: Suite[] = [
     features: [
       {
         slug: "analitik-stok",
-        name: "Analitik",
+        name: "Ringkasan stok",
         icon: icons.reports,
         short: "Nilai stok, stok mati, dan selisih pemakaian.",
         tagline: "Angka stok yang menunjukkan bahan yang bocor.",
-        body: "Laporan inventaris menampilkan nilai stok, stok mati, item kedaluwarsa, dan selisih antara pemakaian menurut resep dan hasil opname. Menu matrix menunjukkan produk mana yang laris dan mana yang menguntungkan.",
+        body: "Laporan inventaris menampilkan nilai stok, stok mati, item kedaluwarsa, dan selisih antara pemakaian menurut resep dan hasil opname. Laporan Kinerja Produk menunjukkan produk mana yang laris dan mana yang menguntungkan.",
         highlights: [
           "Nilai stok per outlet",
           "Selisih pemakaian versus resep",
-          "HPP, margin, dan menu matrix per produk",
+          "HPP, laba kotor, dan markup per produk",
         ],
         shots: [shots.invAnalytics, shots.lowStock],
         scene: {
@@ -512,7 +562,7 @@ export const suites: Suite[] = [
         icon: icons.bell,
         short: "Stok menipis, minus, dan kedaluwarsa, setiap pagi.",
         tagline: "Diberi tahu sebelum bahan habis di jam sibuk.",
-        body: "Tentukan batas minimum per item. Setiap pagi Qash mengirim daftar item yang menipis, minus, atau mendekati kedaluwarsa ke dashboard dan notifikasi Anda.",
+        body: "Tentukan batas minimum per item. Setiap pagi Qash mengirim daftar item yang menipis, minus, atau mendekati kedaluwarsa ke notifikasi Anda, dan daftarnya selalu ada di halaman Peringatan.",
         highlights: [
           "Batas minimum per item per outlet",
           "Notifikasi harian",
@@ -540,7 +590,7 @@ export const suites: Suite[] = [
         icon: icons.orders,
         short: "Pesanan pembelian dari saran sistem.",
         tagline: "Belanja dari daftar yang sistem susun.",
-        body: "Qash menyarankan item yang perlu dibeli dari batas minimum dan pemakaian. Ubah jumlahnya, jadikan pesanan pembelian, kirim ke pemasok, lalu terima barangnya ke stok.",
+        body: "Qash menyarankan item yang perlu dibeli dari batas minimum dan pemakaian. Ubah jumlahnya, jadikan pesanan pembelian, cetak untuk pemasok, lalu terima barangnya ke stok.",
         highlights: [
           "Saran belanja dari pemakaian",
           "PO per pemasok",
@@ -556,7 +606,7 @@ export const suites: Suite[] = [
     icon: icons.promo,
     short: "Diskon dasar, per total, per produk, dan kode promo.",
     tagline: "Promo yang bisa diukur, bukan ditebak.",
-    body: "Empat jenis promo dengan periode dan audiensnya sendiri. Ringkasan promo menunjukkan berapa kali dipakai, berapa biayanya, dan pendapatan yang dibawanya.",
+    body: "Diskon menu, diskon nota, dan kode promo, masing-masing dengan periodenya sendiri. Ringkasan promo menunjukkan berapa kali dipakai, berapa biayanya, dan pendapatan yang dibawanya.",
     features: [
       {
         slug: "promo-dasar",
@@ -568,7 +618,7 @@ export const suites: Suite[] = [
         highlights: [
           "Periode, hari, dan jam berlaku",
           "Per outlet atau semua outlet",
-          "Promo khusus karyawan",
+          "Happy hour per hari dan jam",
         ],
         shots: [shots.promoSummary],
         scene: {
@@ -583,11 +633,11 @@ export const suites: Suite[] = [
         icon: icons.promo,
         short: "Diskon saat belanja mencapai nominal tertentu.",
         tagline: "Dorong tamu menambah pesanan.",
-        body: "Tetapkan batas minimum belanja dan potongannya. Saat keranjang mencapai batas itu, diskonnya terpasang di kasir dan di pesanan QR.",
+        body: "Tetapkan batas minimum belanja dan potongannya. Saat keranjang mencapai batas itu, diskonnya terpasang sendiri di kasir dan aplikasi pelayan.",
         highlights: [
           "Batas minimum belanja",
           "Potongan persen atau nominal",
-          "Berlaku di kasir dan pesanan online",
+          "Berlaku di kasir dan aplikasi pelayan",
         ],
         shots: [shots.appliedChip],
       },
@@ -597,11 +647,11 @@ export const suites: Suite[] = [
         icon: icons.promo,
         short: "Diskon untuk produk atau kategori tertentu.",
         tagline: "Habiskan stok lewat promo, bukan lewat waste.",
-        body: "Pilih produk atau kategori, tetapkan harga promo atau potongannya. Cocok untuk menu yang stoknya mendekati kedaluwarsa.",
+        body: "Pilih produknya, atau saring per kategori, lalu tetapkan potongan persen atau rupiah. Cocok untuk menu yang stoknya mendekati kedaluwarsa.",
         highlights: [
           "Per produk atau per kategori",
-          "Harga promo atau potongan",
-          "Terhubung ke laporan performa produk",
+          "Potongan persen atau rupiah",
+          "Hasilnya tampil di laporan Promo & Diskon",
         ],
         shots: [],
       },
@@ -611,9 +661,9 @@ export const suites: Suite[] = [
         icon: icons.promo,
         short: "Kode yang ditukar saat membayar.",
         tagline: "Kode untuk kampanye yang bisa dilacak.",
-        body: "Buat kode dengan kuota, batas per pelanggan, dan periode. Tamu menyebutkan kodenya di kasir atau memasukkannya di pesanan online, dan setiap penukaran tercatat.",
+        body: "Buat kode dengan kuota dan periode, untuk kasir atau untuk pesanan online. Kode online juga bisa dibatasi per pelanggan, dan kode karyawan hanya berlaku di kasir. Setiap penukaran tercatat.",
         highlights: [
-          "Kuota dan batas per pelanggan",
+          "Kuota, dan batas per pelanggan untuk kode online",
           "Riwayat penukaran",
           "Pendapatan per Rp1 diskon",
         ],
@@ -661,7 +711,7 @@ export const suites: Suite[] = [
           "Antar semua yang siap sekaligus",
           "Item yang butuh perhatian ditandai",
         ],
-        shots: [shots.activeOrders],
+        shots: [shots.waiterOrders],
       },
       {
         slug: "layar-dapur",
@@ -669,7 +719,7 @@ export const suites: Suite[] = [
         icon: icons.kitchen,
         short: "Tiket per stasiun, tanpa kertas yang hilang.",
         tagline: "Tiket dapur yang tidak pernah hilang.",
-        body: "Setiap pesanan tampil di stasiunnya: bar, dapur, atau stasiun lain yang Anda tentukan. Mulai siapkan, tandai siap, atau tarik kembali. Antrean bahan yang harus dibuat terlihat di baris atas.",
+        body: "Setiap pesanan tampil di stasiunnya: bar, dapur, atau stasiun lain yang Anda tentukan. Mulai siapkan, tandai siap, atau tarik kembali. Antrean menu yang harus dibuat terlihat di baris atas.",
         highlights: [
           "Stasiun terpisah per kelompok produk",
           "Hitungan waktu per tiket dan penanda terlambat",
@@ -716,8 +766,8 @@ export const suites: Suite[] = [
         name: "Absensi geotagging & selfie",
         icon: icons.attendance,
         short: "Wajibkan lokasi atau selfie saat absen.",
-        tagline: "Absen hanya dari tempat dan orang yang benar.",
-        body: "Clock-in dengan lokasi GPS dalam radius outlet, selfie wajah, atau keduanya, sesuai aturan tiap outlet. Toleransi terlambat dan pengajuan terlambat diatur per outlet.",
+        tagline: "Absen dari tempat yang benar, dengan foto sebagai bukti.",
+        body: "Clock-in dengan lokasi GPS dalam radius outlet, selfie wajah, atau keduanya, sesuai aturan tiap outlet. Toleransi terlambat diatur per shift, dan staf yang terlambat mengirim alasannya untuk ditinjau.",
         highlights: [
           "Radius lokasi per outlet",
           "Selfie saat masuk dan pulang",
@@ -767,7 +817,7 @@ export const suites: Suite[] = [
         slug: "dasbor-hrm",
         name: "Dasbor HRM",
         icon: icons.dashboard,
-        short: "Kehadiran, cuti, dan lembur hari ini dalam satu layar.",
+        short: "Kehadiran, cuti, dan pengajuan hari ini dalam satu layar.",
         tagline: "Kondisi tim hari ini, sekali lihat.",
         body: "Siapa yang hadir, yang terlambat, yang cuti, dan pengajuan yang menunggu persetujuan tampil di satu dashboard untuk manajer. Staf punya dashboardnya sendiri.",
         highlights: [
@@ -783,11 +833,11 @@ export const suites: Suite[] = [
         icon: icons.users,
         short: "Profil, posisi, departemen, dan riwayat kerja.",
         tagline: "Data karyawan yang rapi sejak hari pertama.",
-        body: "Profil kerja, posisi, departemen, pendidikan, dan pengalaman tersimpan per karyawan. Rekrutmen dan halaman karier mengalirkan pelamar ke daftar ini.",
+        body: "Profil kerja, posisi, departemen, pendidikan, dan pengalaman tersimpan per karyawan. KTP, CV, dan dokumen lain ikut tersimpan di profilnya.",
         highlights: [
           "Departemen dan posisi",
           "Profil kerja dan riwayat",
-          "Rekrutmen dan halaman karier",
+          "Dokumen karyawan",
         ],
         shots: [],
       },
@@ -795,12 +845,12 @@ export const suites: Suite[] = [
         slug: "tukar-shift",
         name: "Penggantian shift",
         icon: icons.transfer,
-        short: "Staf mengajukan, manajer menyetujui.",
+        short: "Staf mengajukan, rekannya menerima, manajer menyetujui.",
         tagline: "Tukar shift tanpa grup chat.",
-        body: "Staf mengajukan tukar shift dengan rekannya dari dashboardnya. Manajer menyetujui, roster dan absensi ikut berubah.",
+        body: "Staf mengajukan tukar shift dari halaman Kehadiran di ponselnya. Rekannya menerima, manajer menyetujui, lalu roster ikut berubah.",
         highlights: [
           "Pengajuan dari ponsel staf",
-          "Persetujuan manajer",
+          "Persetujuan rekan, lalu manajer",
           "Roster diperbarui otomatis",
         ],
         shots: [],
@@ -811,10 +861,10 @@ export const suites: Suite[] = [
         icon: icons.calendar,
         short: "Jenis cuti, jatah, hari libur, dan pengajuannya.",
         tagline: "Jatah cuti yang menghitung dirinya sendiri.",
-        body: "Tentukan jenis cuti dan jatahnya per kelompok karyawan, daftarkan hari libur nasional dan libur outlet. Staf mengajukan, admin menyetujui, saldo cuti berkurang sendiri.",
+        body: "Tentukan jenis cuti dan jatahnya per kelompok karyawan, pilih hari libur nasional yang dipakai, dan tambahkan libur perusahaan. Staf mengajukan, admin menyetujui, saldo cuti berkurang sendiri.",
         highlights: [
           "Kebijakan jatah per kelompok",
-          "Hari libur nasional dan outlet",
+          "Hari libur nasional dan perusahaan",
           "Saldo cuti per karyawan",
         ],
         shots: [],
@@ -825,7 +875,7 @@ export const suites: Suite[] = [
         icon: icons.payroll,
         short: "Tunjangan, potongan, kasbon, dan slip gaji PDF.",
         tagline: "Payroll yang membaca absensi, cuti, dan lembur.",
-        body: "Komponen gaji dengan rumus Anda sendiri, ditugaskan per karyawan. Payroll bulanan menghitung tunjangan, potongan, lembur, dan cicilan kasbon, lalu mengeluarkan slip gaji PDF.",
+        body: "Komponen gaji dengan rumus Anda sendiri, untuk semua karyawan atau hanya yang Anda pilih. Payroll bulanan menghitung tunjangan, potongan, lembur, dan cicilan kasbon, lalu mengeluarkan slip gaji PDF.",
         highlights: [
           "Rumus komponen sendiri",
           "Kasbon dipotong otomatis",
@@ -847,9 +897,9 @@ export const suites: Suite[] = [
         slug: "hak-akses",
         name: "Hak akses karyawan",
         icon: icons.users,
-        short: "Peran dan izin per karyawan dan per outlet.",
+        short: "Peran per karyawan, dengan akses outlet yang Anda pilih.",
         tagline: "Kasir melihat kasir, manajer melihat semuanya.",
-        body: "Susun peran dengan izin yang Anda pilih, tugaskan per karyawan dan per outlet. Menu yang tidak diizinkan tidak muncul.",
+        body: "Susun peran dengan izin yang Anda pilih, berikan ke karyawan, lalu tentukan outlet mana yang bisa ia buka. Menu yang tidak diizinkan tidak muncul.",
         highlights: [
           "Peran dengan izin terperinci",
           "Akses per outlet",
@@ -863,11 +913,11 @@ export const suites: Suite[] = [
         icon: icons.lock,
         short: "PIN manajer untuk void, refund, dan diskon.",
         tagline: "Void dan refund hanya dengan PIN manajer.",
-        body: "Tentukan tindakan mana yang butuh PIN: void, refund, diskon manual, buka laci, atau ubah harga. Setiap karyawan punya PIN-nya sendiri.",
+        body: "Tentukan tindakan mana yang butuh PIN: void, refund, diskon, buka dan tutup register, atau penyesuaian stok. Setiap karyawan punya PIN-nya sendiri.",
         highlights: [
           "Tindakan yang butuh PIN bisa dipilih",
           "PIN per karyawan",
-          "PIN untuk buka laci kas",
+          "PIN untuk opname dan penyesuaian stok",
         ],
         shots: [],
       },
@@ -879,9 +929,9 @@ export const suites: Suite[] = [
         tagline: "Jejak setiap PIN yang dipakai.",
         body: "Setiap penggunaan PIN tercatat: karyawan, tindakan, transaksi, waktu, dan hasilnya. Percobaan gagal ikut tercatat.",
         highlights: [
-          "Log per karyawan dan per tindakan",
+          "Log per karyawan, tidak bisa diubah atau dihapus",
           "Percobaan gagal tercatat",
-          "Terhubung ke transaksi terkait",
+          "Nomor pesanan ikut tercatat",
         ],
         shots: [],
       },
@@ -901,10 +951,10 @@ export const suites: Suite[] = [
         icon: icons.register,
         short: "Layar kasir untuk jam sibuk, di tablet atau PC.",
         tagline: "Menu, keranjang, dan pembayaran dalam satu layar.",
-        body: "Buka register, pilih makan di tempat, bawa pulang, ambil sendiri, atau drive-thru, lalu terima tunai, kartu, QRIS, transfer bank, atau EDC. Layar pelanggan dan papan nomor antrean berjalan di layar apa pun.",
+        body: "Buka register, pilih makan di tempat atau bawa pulang, lalu terima tunai, kartu, QRIS, transfer bank, atau EDC. Layar pelanggan menampilkan pesanan, total, dan QR pembayarannya.",
         highlights: [
-          "Struk dan tiket dapur ke printer thermal lewat stasiun cetak",
-          "Layar pelanggan dan papan nomor antrean",
+          "Struk dan tiket dapur ke printer thermal lewat aplikasi Qash Printer",
+          "Layar pelanggan, dan nomor antrean di struk",
           "Pajak, PB1, dan biaya layanan dihitung otomatis",
         ],
         shots: [shots.posLaptop, shots.posMobile],
@@ -924,10 +974,10 @@ export const suites: Suite[] = [
         icon: icons.reports,
         short: "Penjualan per kasir, per register, per shift.",
         tagline: "Tahu kasir mana yang menjual apa.",
-        body: "Penjualan kotor, diskon, penjualan bersih, dan metode pembayaran per kasir dan per register. Bandingkan dua periode, lihat per outlet atau semua outlet, ekspor CSV.",
+        body: "Penjualan bersih, selisih kas, pesanan dibatalkan, dan refund per kasir, serta selisih per sesi register. Lihat per outlet atau semua outlet, lalu ekspor ke Excel atau CSV.",
         highlights: [
           "Per kasir dan per register",
-          "Bandingkan dua periode",
+          "Selisih kas per sesi",
           "Ekspor CSV untuk akuntan",
         ],
         shots: [shots.reportSales],
@@ -956,7 +1006,7 @@ export const suites: Suite[] = [
         body: "Simpan nama dan kontak pelanggan dari kasir atau pesanan online, lihat riwayat pesanannya, dan pakai untuk promo yang ditujukan ke pelanggan tertentu.",
         highlights: [
           "Riwayat pesanan per pelanggan",
-          "Diminta otomatis untuk bawa pulang",
+          "Nama dan WhatsApp bisa diwajibkan untuk bawa pulang online",
           "Audiens promo",
         ],
         shots: [],
@@ -991,11 +1041,11 @@ export const suites: Suite[] = [
         icon: icons.dashboard,
         short: "Penjualan, pesanan, dan stok hari ini.",
         tagline: "Operasional hari ini dalam satu layar.",
-        body: "Penjualan hari ini, pesanan aktif, stok yang menipis, dan pengajuan yang menunggu tampil di satu dashboard untuk manajer outlet.",
+        body: "Penjualan hari ini, pesanan aktif, stok yang menipis, dan hal yang perlu perhatian tampil di satu dashboard untuk manajer outlet.",
         highlights: [
           "Penjualan dan pesanan hari ini",
           "Peringatan stok",
-          "Pengajuan menunggu",
+          "Meja memanggil dan staf yang belum absen",
         ],
         shots: [],
       },
@@ -1005,7 +1055,7 @@ export const suites: Suite[] = [
         icon: icons.reports,
         short: "Semua outlet, tren, dan margin dalam satu tampilan.",
         tagline: "Tampilan pemilik: semua cabang, satu angka.",
-        body: "Penjualan, laba kotor, dan tren semua outlet berdampingan. Bandingkan cabang dan periode tanpa membuka laporan satu per satu.",
+        body: "Penjualan tiap outlet berdampingan, dengan tren dan laba kotor seluruh usaha. Bandingkan cabang dan periode tanpa membuka laporan satu per satu.",
         highlights: [
           "Semua outlet berdampingan",
           "Tren dan perbandingan periode",
@@ -1049,7 +1099,7 @@ export const suites: Suite[] = [
     icon: icons.bill,
     short: "Open bill, split bill, dan split payment.",
     tagline: "Tagihan yang mengikuti cara tamu makan.",
-    body: "Buka tagihan dan tambahkan pesanan sepanjang tamu duduk, bagi tagihannya per orang, dan terima pembayaran dengan lebih dari satu cara.",
+    body: "Buka tagihan dan tambahkan pesanan sepanjang tamu duduk, lalu lunasi sekaligus, per pesanan, atau per item.",
     features: [
       {
         slug: "open-bill",
@@ -1057,11 +1107,11 @@ export const suites: Suite[] = [
         icon: icons.bill,
         short: "Tagihan terbuka selama tamu masih duduk.",
         tagline: "Pesan dulu, bayar saat selesai.",
-        body: "Buka tagihan saat tamu duduk, tambahkan pesanan dari pelayan atau QR sepanjang mereka makan, lalu tutup saat mereka minta bill. Mejanya lepas begitu tagihan tertutup.",
+        body: "Buka tagihan saat tamu duduk, tambahkan pesanan dari pelayan atau QR sepanjang mereka makan, lalu tutup saat mereka minta bill. Setelah lunas, tutup mejanya dengan satu ketukan, lalu tandai bersih untuk tamu berikutnya.",
         highlights: [
           "Tambah pesanan ke tagihan yang sama",
           "Status meja mengikuti tagihan",
-          "Tutup dari kasir atau ponsel pelayan",
+          "Dibayar di kasir, mejanya ditutup dari kasir atau ponsel pelayan",
         ],
         shots: [],
       },
@@ -1069,11 +1119,11 @@ export const suites: Suite[] = [
         slug: "split-bill",
         name: "Split bill",
         icon: icons.split,
-        short: "Bagi tagihan per item atau rata.",
+        short: "Bagi tagihan per pesanan atau per item.",
         tagline: "Satu meja, beberapa tagihan.",
-        body: "Bagi tagihan per item atau rata per orang. Setiap bagian punya struknya sendiri, dan pajak serta biaya layanan ikut terbagi.",
+        body: "Bagi tagihan per pesanan atau per item yang dipilih tamu. Setiap bagian punya struknya sendiri, dan pajak serta biaya layanan ikut terbagi.",
         highlights: [
-          "Per item atau rata",
+          "Per pesanan atau per item",
           "Struk per bagian",
           "Pajak dan biaya layanan ikut terbagi",
         ],
@@ -1083,11 +1133,11 @@ export const suites: Suite[] = [
         slug: "split-payment",
         name: "Split payment",
         icon: icons.payroll,
-        short: "Satu tagihan, beberapa metode bayar.",
-        tagline: "Sebagian tunai, sisanya QRIS.",
-        body: "Terima satu tagihan dengan lebih dari satu metode: sebagian tunai, sisanya kartu atau QRIS. Semua tercatat di laporan metode pembayaran.",
+        short: "Satu meja, metode bayar bisa berbeda per pesanan.",
+        tagline: "Satu pesanan tunai, yang lain QRIS.",
+        body: "Tagihan meja bisa dilunasi dalam beberapa pembayaran, dan tiap pesanan boleh memakai metode yang berbeda: tunai, kartu, atau QRIS. Semua tercatat di laporan metode pembayaran.",
         highlights: [
-          "Kombinasi metode bebas",
+          "Metode berbeda per pesanan",
           "Sisa tagihan terhitung",
           "Masuk laporan per metode",
         ],
@@ -1113,7 +1163,7 @@ export const suites: Suite[] = [
         highlights: [
           "Preset tampilan: font, warna, dan tombol dalam satu klik",
           "Pratinjau ponsel saat mengedit",
-          "Halaman karier terhubung ke rekrutmen di HRM",
+          "Halaman karier dengan link ke situs lowongan",
         ],
         shots: [shots.studioEditor, shots.studioTheme],
         scene: {
@@ -1128,11 +1178,11 @@ export const suites: Suite[] = [
         icon: icons.qr,
         short: "Menu, keranjang, dan status pesanan di ponsel tamu.",
         tagline: "Tamu pesan sendiri, dari tautan atau QR.",
-        body: "Tamu membuka tautan pemesanan dari website brand atau memindai QR, menyusun pesanan, lalu membayar di kasir atau secara online saat pembayaran digital aktif. Pesanannya masuk ke daftar yang sama dengan pesanan kasir.",
+        body: "Tamu membuka tautan pemesanan dari website brand atau memindai QR, menyusun pesanan, lalu membayar online dari ponselnya. Dengan QR sesi, tamu juga bisa membayar di kasir. Pesanannya masuk ke daftar yang sama dengan pesanan kasir.",
         highlights: [
           "Tanpa aplikasi tambahan, tanpa membuat akun",
           "Status pesanan bisa dipantau dari ponsel",
-          "Nama pelanggan diminta untuk bawa pulang dan ambil sendiri",
+          "Nama dan nomor WhatsApp bisa diminta untuk pesanan bawa pulang",
         ],
         shots: [shots.orderingDesktop, shots.orderingMobile],
       },
@@ -1157,39 +1207,47 @@ export interface BusinessType {
   name: string;
   icon: string;
   short: string;
+  /** Its own page, once it has one; until then links go to its section of /jenis-usaha. */
+  page?: string;
 }
 
-// Every type links to the same page, /jenis-usaha#<slug>.
+/** Where a business type lives: its own page, or its section of the overview. */
+export const typeHref = (b: BusinessType) => b.page ?? `/jenis-usaha#${b.slug}`;
+
 export const businessTypes: BusinessType[] = [
   {
-    slug: "kedai-kopi",
-    name: "Kedai kopi & warung",
+    slug: "coffee-shop",
+    name: "Coffee Shop",
     icon: icons.coffee,
     short: "Pesan di kasir, ambil di counter.",
+    page: "/jenis-usaha/coffee-shop",
   },
   {
     slug: "kafe-bakery",
     name: "Kafe & bakery",
     icon: icons.bakery,
     short: "Meja, QR, dan produksi harian.",
+    page: "/jenis-usaha/bakery",
   },
   {
     slug: "restoran",
     name: "Restoran & rumah makan",
     icon: icons.restaurant,
     short: "Pelayan, meja, dapur, reservasi.",
+    page: "/jenis-usaha/restoran",
   },
   {
     slug: "bar-lounge",
     name: "Bar & lounge",
     icon: icons.bar,
     short: "Stasiun bar dan jam lewat tengah malam.",
+    page: "/jenis-usaha/bar-lounge",
   },
   {
     slug: "food-court",
     name: "Food court & kios",
     icon: icons.foodcourt,
-    short: "Antrean cepat dan papan nomor.",
+    short: "Antrean cepat, nomor di struk.",
   },
   {
     slug: "ritel",
@@ -1235,6 +1293,16 @@ export const photos = {
     position: "50% 45%",
   },
   appScreens: { src: appScreens, alt: "", position: "50% 50%" },
+  coffeeShop: {
+    src: coffeeShopHero,
+    alt: "Pelanggan memindai QR Qash di counter coffee shop sementara barista menyiapkan kopi",
+    position: "20% 38%",
+  },
+  coffeeHandover: {
+    src: coffeeShopHandover,
+    alt: "Barista menyerahkan kopi di atas counter, di samping kasir Qash",
+    position: "62% 50%",
+  },
   coffee: {
     src: coffeeOrder,
     alt: "Tangan memegang dua kopi bawa pulang dan ponsel dengan aplikasi Qash",
@@ -1251,7 +1319,7 @@ export const suitePhotos: Record<string, VibePhoto> = {
   "bill-pembayaran": photos.driveThru,
 };
 export const typePhotos: Record<string, VibePhoto> = {
-  "kedai-kopi": photos.coffee,
+  "coffee-shop": photos.coffeeShop,
   restoran: photos.driveThru,
   "bar-lounge": photos.bar,
 };

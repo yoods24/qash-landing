@@ -39,7 +39,6 @@ const included: Record<string, string[]> = {
     'Komponen gaji: tunjangan, potongan, dan rumusnya',
     'Payroll bulanan dengan slip gaji PDF',
     'Kasbon dan pelunasannya',
-    'Rekrutmen, pelamar, dan halaman karier',
   ],
 };
 ---
@@ -48,11 +47,6 @@ const included: Record<string, string[]> = {
   {hero && heroFeature ? (
     <hero.Scene feature={heroFeature} hero={suite} {...hero.props}>
       <Fragment slot="actions">
-        <ul class="jump" data-reveal style="--d: 200ms">
-          {suite.features.map((f) => (
-            <li><a href={`#${f.slug}`}><span class="icon" set:html={f.icon} />{f.name}</a></li>
-          ))}
-        </ul>
         <div class="actions" data-reveal style="--d: 280ms">
           <a href={wa(waMessage)} class="btn btn-primary">Jadwalkan demo</a>
           <a href="#bagian-lain" class="btn btn-ghost-light">Semua bagian</a>

@@ -3,8 +3,11 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
 import logotypeOrange from '../assets/brand/logotype-orange.png';
-import { suites, businessTypes, icons } from '../features';
+import { suites, businessTypes, typeHref, icons } from '../features';
 import FeatureMenu from '../components/FeatureMenu.astro';
+import MegaMenu from '../components/MegaMenu.astro';
+import NavItem from '../components/NavItem.astro';
+import { businessFoot, businessGroups, featureFoot, featureGroups, guides } from '../nav';
 import { appUrl, wa, waUrl, waSalesUrl, waDisplay, waNumber } from '../site';
 
 interface Props {
@@ -62,6 +65,8 @@ const organization = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // A link to an #anchor lands there at once; smooth scrolling starts when GSAP has measured the page (init below).
+      document.documentElement.style.scrollBehavior = 'auto';
       // Only the first page of a visit (per tab) gets the logo splash; client-side page changes never show it.
       try {
         if (!sessionStorage.getItem('qash-splash')) {
@@ -103,19 +108,19 @@ const organization = {
         <a href="/" class="brand" aria-label="Qash, beranda"><img src={logotypeOrange.src} width={logotypeOrange.width} height={logotypeOrange.height} alt="" /></a>
 
         <nav class="links" aria-label="Utama">
-          <div class="has-menu">
-            <button type="button" aria-expanded="false" aria-controls="mega-fitur">Fitur <span class="chev" set:html={chevron} /></button>
-            <div class="mega" id="mega-fitur">
-              <FeatureMenu />
-              <div class="mega-foot">
-                <span>Semua modul ada di setiap akun. Anda memilih yang aktif per outlet.</span>
-                <a href="/harga" class="text-link arrow">Lihat harganya</a>
-              </div>
-            </div>
+          <div class="has-menu has-mega">
+            <button type="button" aria-expanded="false" aria-controls="mega-fitur" data-section="/fitur">Fitur <span class="chev" set:html={chevron} /></button>
+            <MegaMenu id="mega-fitur" label="Fitur" groups={featureGroups} foot={featureFoot} dense />
           </div>
-          <a href="/jenis-usaha">Jenis usaha</a>
+          <div class="has-menu has-mega">
+            <button type="button" aria-expanded="false" aria-controls="mega-usaha" data-section="/jenis-usaha">Jenis usaha <span class="chev" set:html={chevron} /></button>
+            <MegaMenu id="mega-usaha" label="Jenis usaha" groups={businessGroups} foot={businessFoot} />
+          </div>
+          <div class="has-menu has-pop">
+            <button type="button" aria-expanded="false" aria-controls="pop-panduan">Panduan <span class="chev" set:html={chevron} /></button>
+            <ul class="pop" id="pop-panduan">{guides.map((g) => <li><NavItem {...g} /></li>)}</ul>
+          </div>
           <a href="/harga">Harga</a>
-          <a href="/#faq">FAQ</a>
         </nav>
 
         <div class="actions">
@@ -134,15 +139,32 @@ const organization = {
               <nav class="panel main" aria-label="Menu">
                 <span class="menu-label">Menu utama</span>
                 <button type="button" data-go="fitur">Fitur <span class="go" set:html={chevron} /></button>
-                <a href="/jenis-usaha">Jenis usaha</a>
+                <button type="button" data-go="usaha">Jenis usaha <span class="go" set:html={chevron} /></button>
+                <button type="button" data-go="panduan">Panduan <span class="go" set:html={chevron} /></button>
                 <a href="/harga">Harga</a>
-                <a href="/#faq">FAQ</a>
                 <a href={appUrl}>Masuk</a>
               </nav>
               <nav class="panel sub" data-panel="fitur" aria-label="Fitur">
                 <button type="button" class="menu-label back" data-back><span class="go" set:html={chevron} />Fitur</button>
                 <FeatureMenu />
               </nav>
+              <nav class="panel sub" data-panel="usaha" aria-label="Jenis usaha">
+                <button type="button" class="menu-label back" data-back><span class="go" set:html={chevron} />Jenis usaha</button>
+                {businessGroups.map((g) => (
+                  <section class="set">
+                    <h2>{g.name}</h2>
+                    <ul>{g.entries.map((e) => <li><NavItem {...e} /></li>)}</ul>
+                  </section>
+                ))}
+                <a href={businessFoot.href} class="text-link arrow set-all">{businessFoot.label}</a>
+              </nav>
+              <nav class="panel sub" data-panel="panduan" aria-label="Panduan">
+                <button type="button" class="menu-label back" data-back><span class="go" set:html={chevron} />Panduan</button>
+                <ul class="set">{guides.map((g) => <li><NavItem {...g} /></li>)}</ul>
+              </nav>
+            </div>
+            <div class="drawer-foot">
+              <a href={waUrl} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
             </div>
           </div>
         </div>
@@ -164,7 +186,7 @@ const organization = {
         </nav>
         <nav aria-label="Jenis usaha">
           <h4>Jenis usaha</h4>
-          {businessTypes.map((b) => <a href={`/jenis-usaha#${b.slug}`}>{b.name}</a>)}
+          {businessTypes.map((b) => <a href={typeHref(b)}>{b.name}</a>)}
         </nav>
         <nav aria-label="Qash">
           <h4>Qash</h4>
@@ -225,16 +247,74 @@ const organization = {
           addEventListener('scroll', onScroll, { passive: true });
           onScroll();
 
-          header.querySelectorAll<HTMLElement>('.has-menu').forEach((wrap) => {
+          // Desktop menus, one open at a time. A mouse opens them by resting on the item and closes them by leaving;
+          // the short waits let a pointer cross the bar or cut a corner without flipping menus. Touch and keyboard
+          // use the click.
+          const wraps = [...header.querySelectorAll<HTMLElement>('.has-menu')];
+          let menuTimer = 0;
+          const openMenu = (next: HTMLElement | null) => {
+            clearTimeout(menuTimer);
+            const now = wraps.find((w) => w.classList.contains('open')) ?? null;
+            if (next === now) return;
+            header.classList.toggle('swap', !!(next && now));
+            wraps.forEach((w) => {
+              w.classList.toggle('open', w === next);
+              w.querySelector('button')!.setAttribute('aria-expanded', String(w === next));
+            });
+          };
+          const openSoon = (next: HTMLElement | null, ms: number) => {
+            clearTimeout(menuTimer);
+            menuTimer = window.setTimeout(() => openMenu(next), ms);
+          };
+          wraps.forEach((wrap) => {
             const button = wrap.querySelector('button')!;
-            const setOpen = (open: boolean) => {
-              wrap.classList.toggle('open', open);
-              button.setAttribute('aria-expanded', String(open));
+            wrap.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openSoon(wrap, 110); });
+            wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') openSoon(null, 220); });
+            // A mouse click never closes: the hover has usually just opened the menu.
+            button.addEventListener('click', (e) => {
+              const mouse = (e as PointerEvent).pointerType === 'mouse';
+              openMenu(mouse || !wrap.classList.contains('open') ? wrap : null);
+            });
+            wrap.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) openMenu(null); });
+            wrap.addEventListener('focusout', (e) => {
+              const to = e.relatedTarget as Node | null;
+              if (to && !wrap.contains(to) && wrap.classList.contains('open')) openMenu(null);
+            });
+          });
+          document.addEventListener('click', (e) => { if (!wraps.some((w) => w.contains(e.target as Node))) openMenu(null); });
+          document.addEventListener('keydown', (e) => {
+            const open = wraps.find((w) => w.classList.contains('open'));
+            if (e.key !== 'Escape' || !open) return;
+            if (open.contains(document.activeElement)) open.querySelector('button')!.focus();
+            openMenu(null);
+          });
+
+          // The tabs in a mega menu's rail: rest on one, click it, or walk them with the arrow keys.
+          header.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
+            const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
+            let tabTimer = 0;
+            const pick = (tab: HTMLElement) => {
+              clearTimeout(tabTimer);
+              list.style.setProperty('--at', String(tabs.indexOf(tab)));
+              tabs.forEach((t) => {
+                t.setAttribute('aria-selected', String(t === tab));
+                t.tabIndex = t === tab ? 0 : -1;
+                document.getElementById(t.getAttribute('aria-controls')!)!.classList.toggle('on', t === tab);
+              });
             };
-            button.addEventListener('click', () => setOpen(!wrap.classList.contains('open')));
-            wrap.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
-            document.addEventListener('click', (e) => { if (!wrap.contains(e.target as Node)) setOpen(false); });
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+            tabs.forEach((tab, i) => {
+              tab.addEventListener('click', () => pick(tab));
+              tab.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') tabTimer = window.setTimeout(() => pick(tab), 80); });
+              tab.addEventListener('pointerleave', () => clearTimeout(tabTimer));
+              tab.addEventListener('keydown', (e) => {
+                const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                const next = tabs[(i + step + tabs.length) % tabs.length];
+                next.focus();
+                pick(next);
+              });
+            });
           });
 
           // Phone drawer: the burger slides in a full-screen sheet; an item with a sub-menu ([data-go]) slides its
@@ -277,6 +357,9 @@ const organization = {
           if (current) a.setAttribute('aria-current', 'page');
           else a.removeAttribute('aria-current');
         });
+        document.querySelectorAll<HTMLElement>('.site-header [data-section]').forEach((b) => b.classList.toggle('here', path.startsWith(b.dataset.section!)));
+        // On a group's page its Fitur tab is already the chosen one.
+        document.querySelector<HTMLElement>(`.site-header [role="tab"][data-page="${CSS.escape(path)}"]`)?.click();
 
         // Mobile WhatsApp bar: stays out of the way while a primary button is already on screen.
         const w = window as Window & { __ctaIO?: IntersectionObserver };
@@ -295,13 +378,16 @@ const organization = {
         initMotion().catch((err) => {
           console.error(err);
           document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => (el.style.visibility = 'visible'));
-        });
+        }).finally(() => document.documentElement.style.removeProperty('scroll-behavior')); // set on before-swap, below
       }
 
       // On the first visit the entrance motion waits until the logo splash starts fading, so it plays in view.
       const start = () => ((window as Window & { splashDone?: Promise<void> }).splashDone ?? Promise.resolve()).then(init);
       document.addEventListener('astro:page-load', start);
       document.addEventListener('astro:before-swap', resetMotion);
+      // A new page starts at its #anchor (or its remembered position) at once. With the site's smooth scrolling the jump
+      // would still be under way when GSAP measures the page, which cancels it and leaves the visitor at the top.
+      document.addEventListener('astro:before-swap', (e) => (e.newDocument.documentElement.style.scrollBehavior = 'auto'));
       // The router copies <html> attributes from the fetched page, which never has the class the inline head script adds.
       document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
       // The dev server can finish loading the page before this module has run, so the event above is already gone.
@@ -315,18 +401,23 @@ const organization = {
     position: sticky;
     top: 0;
     z-index: 30;
+    container-type: inline-size;
     background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid transparent;
     transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease);
   }
+  .site-header:has(.has-menu.open) { background: var(--white); border-bottom-color: var(--line); }
+  /* The page steps back while a mega menu is open. */
+  .site-header::before { content: ''; position: absolute; inset: 100% 0 auto; z-index: -1; height: calc(100vh - 4.75rem); background: rgba(13, 25, 72, 0.4); opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease); }
+  .site-header:has(.has-mega.open)::before { opacity: 1; }
   .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 12px 32px -24px rgba(13, 25, 72, 0.4); }
   .bar { position: relative; display: flex; align-items: center; gap: 2rem; min-height: 4.75rem; }
   .brand { display: inline-flex; }
   .brand img { display: block; height: 2rem; width: auto; }
 
-  .links { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2rem); margin-right: auto; font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
+  .links { display: flex; align-items: center; align-self: stretch; gap: clamp(1rem, 2.5vw, 2rem); margin-right: auto; font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
   .links > a, .links button {
     position: relative;
     display: inline-flex;
@@ -352,34 +443,40 @@ const organization = {
     transform-origin: left;
     transition: transform 300ms var(--ease);
   }
-  .links > a:hover::after, .links > a[aria-current]::after, .has-menu:hover button::after, .has-menu.open button::after { transform: scaleX(1); }
+  .links > a:hover::after, .links > a[aria-current]::after, .links button:hover::after, .links button.here::after, .has-menu.open button::after { transform: scaleX(1); }
+  /* While a menu is open the line marks that menu, not the current page. */
+  .links:has(.open) > a[aria-current]:not(:hover)::after, .links:has(.open) .has-menu:not(.open) button.here:not(:hover)::after { transform: scaleX(0); }
   .chev { display: inline-flex; width: 0.8rem; height: 0.8rem; transition: transform 250ms var(--ease); }
   .chev :global(svg) { width: 100%; height: 100%; }
-  .has-menu:hover .chev, .has-menu.open .chev { transform: rotate(180deg); }
+  .has-menu.open .chev { transform: rotate(180deg); }
 
-  /* Mega menu: a sheet under the bar, spanning the container. */
-  .mega {
+  /* Full height of the bar, so the pointer has no gap to cross on its way into the menu. */
+  .has-menu { display: flex; align-items: center; align-self: stretch; }
+
+  /* The small dropdown: a card hanging off its own item. The mega menus live in MegaMenu.astro. */
+  .has-pop { position: relative; }
+  .pop {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    margin-top: -1px;
-    padding: 1.75rem 2rem 1.4rem;
+    top: calc(100% - 0.6rem);
+    left: -1.1rem;
+    display: none;
+    gap: 0.25rem;
+    width: 22rem;
+    padding: 0.75rem;
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 0 0 var(--radius) var(--radius);
-    box-shadow: 0 40px 60px -30px rgba(13, 25, 72, 0.4);
+    border-radius: 22px;
+    box-shadow: 0 30px 50px -28px rgba(13, 25, 72, 0.5);
     font-family: var(--font-body);
     font-weight: 400;
     opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: opacity 250ms var(--ease), transform 250ms var(--ease), visibility 250ms;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: 3rem 0;
+    transition: opacity 220ms var(--ease), transform 220ms var(--ease), display 220ms allow-discrete;
   }
-  .mega::before { content: ''; position: absolute; left: 0; right: 0; top: -1.25rem; height: 1.25rem; }
-  .has-menu:hover .mega, .has-menu.open .mega, .has-menu:focus-within .mega { opacity: 1; visibility: visible; transform: none; }
-  .mega { max-height: calc(100vh - 6rem); overflow-y: auto; }
-  .mega-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.92rem; color: var(--muted); }
+  .has-menu.open .pop { display: grid; opacity: 1; transform: none; }
+  @starting-style { .has-menu.open .pop { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+  .swap .pop { transition: none; }
 
   .actions { display: flex; align-items: center; gap: 1rem; }
   .signin { font-family: var(--font-display); font-weight: 600; text-decoration: none; }
@@ -440,6 +537,11 @@ const organization = {
   .go :global(svg) { width: 100%; height: 100%; }
   .menu-label { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; padding: 0.75rem 0.25rem 0.9rem; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
   .back { cursor: pointer; }
+  .set { margin-bottom: 1.5rem; }
+  .set h2 { margin: 0.5rem 0.85rem; font-size: 1.35rem; }
+  .set ul, ul.set { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .set-all { justify-self: start; margin-left: 0.85rem; }
+  .drawer-foot { display: grid; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   .back .go { transform: rotate(90deg); color: var(--ink); }
 
   @media (max-width: 1080px) {

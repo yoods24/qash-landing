@@ -5,7 +5,7 @@ import Photo from '../components/Photo.astro';
 import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
 import { scenes } from '../components/scenes';
-import { suites, shots, businessTypes, icons, photos } from '../features';
+import { suites, shots, businessTypes, typeHref, icons, photos } from '../features';
 import { waUrl } from '../site';
 
 // Every module that exists in Qash today; rendered twice for the seamless marquee.
@@ -16,18 +16,18 @@ const showcase = ['pelayan', 'layar-dapur', 'kasir', 'reservasi', 'denah-meja', 
 });
 
 const modules = [
-  'Kasir & register', 'Layar pelanggan', 'Papan nomor antrean', 'Aplikasi pelayan', 'Layar dapur', 'Denah meja', 'QR meja',
+  'Kasir & register', 'Layar pelanggan', 'Aplikasi pelayan', 'Layar dapur', 'Denah meja', 'QR meja',
   'Reservasi', 'Pesan online', 'Website brand', 'Bahan & stok', 'Resep & HPP', 'Produksi', 'Pembelian & pemasok', 'Stock opname',
   'Transfer antar outlet', 'Promo & kode promo', 'Laporan', 'Multi-outlet', 'Absensi', 'Roster & tukar shift', 'Cuti & lembur',
-  'Payroll & kasbon', 'Rekrutmen & halaman karier', 'Pajak & biaya layanan', 'Peran & izin',
+  'Payroll & kasbon', 'Halaman karier', 'Pajak & biaya layanan', 'Peran & izin',
 ];
 
 
 const faqs: { q: string; a: string }[] = [
-  { q: 'Qash cocok untuk usaha apa?', a: 'Usaha kuliner di Indonesia: kedai kopi, warung, kafe, bakery, restoran, bar, food court, sampai jaringan beberapa outlet. Setiap outlet memilih profil, yaitu restoran layanan penuh, layanan cepat, atau kasir ritel, dan Qash mengaktifkan modul yang sesuai.' },
+  { q: 'Qash cocok untuk usaha apa?', a: 'Usaha kuliner di Indonesia: coffee shop, warung, bakery, restoran, bar, food court, sampai jaringan beberapa outlet. Setiap outlet memilih profil, yaitu restoran layanan penuh, layanan cepat, atau kasir ritel, dan Qash mengaktifkan modul yang sesuai.' },
   { q: 'Berapa biayanya?', a: 'Rp1.000 per transaksi yang selesai. Tidak ada biaya bulanan, lisensi perangkat, atau biaya per pengguna. Secara bawaan biaya itu tampil di struk pelanggan sebagai Biaya Platform (Qash). Anda juga bisa memilih menanggungnya sendiri.' },
-  { q: 'Perlu perangkat khusus?', a: 'Tidak. Kasir, layar dapur, aplikasi pelayan, dan back office berjalan di browser tablet, laptop, PC, atau ponsel yang sudah Anda punya. Struk dan tiket dapur dicetak ke printer thermal lewat aplikasi stasiun cetak, sedangkan layar pelanggan dan papan nomor antrean jalan di layar mana pun.' },
-  { q: 'Tamu bisa pesan dan bayar sendiri?', a: 'Bisa. Tamu memindai QR di meja atau membuka tautan pemesanan, menyusun pesanan, lalu membayar di kasir atau secara online saat pembayaran digital aktif di outlet Anda. Pesanannya masuk ke daftar yang sama dengan pesanan kasir.' },
+  { q: 'Perlu perangkat khusus?', a: 'Tidak. Kasir, layar dapur, aplikasi pelayan, dan back office berjalan di browser tablet, laptop, PC, atau ponsel yang sudah Anda punya. Struk dan tiket dapur dicetak ke printer thermal lewat aplikasi Qash Printer, sedangkan layar pelanggan jalan di layar mana pun.' },
+  { q: 'Tamu bisa pesan dan bayar sendiri?', a: 'Bisa. Tamu memindai QR di meja atau membuka tautan pemesanan, menyusun pesanan, lalu membayar online dari ponselnya. Di meja yang dibuka staf dengan QR sesi, tamu juga bisa membayar di kasir. Pesanannya masuk ke daftar yang sama dengan pesanan kasir.' },
   { q: 'Bisa untuk lebih dari satu outlet?', a: 'Bisa. Setiap outlet punya denah meja, stok, pengaturan, dan hari operasional sendiri. Staf bisa ditugaskan ke lebih dari satu outlet, stok dipindah lewat transfer, dan dashboard pemilik serta laporan merangkum semua outlet.' },
   { q: 'Bahasa apa yang didukung?', a: 'Bahasa Indonesia dan Inggris. Tiap staf memilih bahasanya sendiri.' },
   { q: 'Bagaimana cara mulai?', a: 'Chat kami di WhatsApp. Kami tunjukkan Qash dengan data contoh, lalu bantu penyiapan menu, meja, dan printer sampai kasir pertama jalan.' },
@@ -75,7 +75,6 @@ const faqLd = {
           parallax={5}
           class="vh-photo"
         />
-        <p class="vh-tag" aria-label="Jenis layanan di kasir Qash"><span>Makan di tempat</span><span>Bawa pulang</span><span>Drive-thru</span></p>
       </div>
     </div>
   </section>
@@ -87,7 +86,7 @@ const faqLd = {
     </ul>
   </section>
 
-  <section class="section amp" aria-labelledby="amp-title">
+  <section class="section amp section-cream" aria-labelledby="amp-title">
     <div class="container">
       <div class="amp-grid">
         <div class="amp-type">
@@ -119,61 +118,6 @@ const faqLd = {
           <span class="amp-cap">Absen dari ponsel</span>
         </a>
       </div>
-    </div>
-  </section>
-
-  <section id="harga" class="section section-cream price">
-    <div class="container">
-      <div class="price-head">
-      <span class="eyebrow" data-reveal>Harga</span>
-      {/* The price line: first the prices the market is used to, each struck out as it lands, then the number drops to
-          1.000 and the thousands fold into a k (src/scripts/motion.ts, pricing). The markup is the finished line for
-          readers without motion. */}
-      <h2 class="price-line" aria-label="Hanya dengan Rp1.000 per transaksi.">
-        <span class="price-lead">Hanya dengan</span>
-        <span class="price-tag"><small>Rp</small><span class="price-n">1</span><span class="price-thou" hidden>.000</span><span class="price-k">k</span><i class="price-strike" aria-hidden="true"></i></span>
-        <span class="price-per">/transaksi</span>
-      </h2>
-      </div>
-      {/* Three receipt slips, printed one after another (src/scripts/motion.ts, pricing): what is included, who
-          carries the Rp1.000, and what is never charged. */}
-      <ul class="price-cards">
-        <li class="price-card slip card">
-          <h3>Termasuk seluruh fitur.</h3>
-          <p>Anda yang mengatur sesuai kebutuhan.</p>
-          <ul class="price-chips" aria-label="Sebelas bagian Qash">{suites.map((s) => <li>{s.name}</li>)}</ul>
-        </li>
-        <li class="price-card slip card">
-          <h3>Bisa dibebankan ke pelanggan.</h3>
-          {/* Who carries the Rp1.000: Pelanggan prints the fee line onto the sample receipt, Anda scatters it off
-              (src/scripts/motion.ts, feeToggle). */}
-          <div class="price-who">
-            <span>Rp1.000 ditanggung</span>
-            <div class="seg" data-who="pelanggan">
-              <button type="button" aria-pressed="true" data-who="pelanggan">Pelanggan</button>
-              <button type="button" aria-pressed="false" data-who="anda">Anda</button>
-              <i class="seg-thumb" aria-hidden="true"></i>
-            </div>
-          </div>
-          <dl class="price-receipt" aria-label="Contoh struk pelanggan">
-            <div><dt>Kopi susu × 2</dt><dd>44.000</dd></div>
-            <div class="fee"><dt>Biaya Platform (Qash)</dt><dd>1.000</dd></div>
-            <div class="total"><dt>Total</dt><dd class="price-total" data-with="45000" data-without="44000">Rp 45.000</dd></div>
-          </dl>
-          <p class="price-who-note" aria-live="polite">Pelanggan membayar Rp1.000 di struknya. Usaha Anda di Rp0.</p>
-        </li>
-        <li class="price-card slip card">
-          <h3>Tidak ada biaya tambahan.</h3>
-          <p>Yang tidak pernah Anda bayar ke Qash:</p>
-          <dl class="price-receipt price-zero" aria-label="Biaya yang tidak ada">
-            <div><dt>Biaya setup</dt><dd>0</dd></div>
-            <div><dt>Langganan bulanan</dt><dd>0</dd></div>
-            <div><dt>Lisensi per perangkat</dt><dd>0</dd></div>
-            <div><dt>Add-on fitur</dt><dd>0</dd></div>
-            <div class="total"><dt>Total</dt><dd><span class="price-zero-total">Rp 0</span></dd></div>
-          </dl>
-        </li>
-      </ul>
     </div>
   </section>
 
@@ -212,7 +156,7 @@ const faqLd = {
       <ul class="type-grid">
         {businessTypes.map((b, i) => (
           <li data-reveal style={`--d: ${i * 60}ms`}>
-            <a href={`/jenis-usaha#${b.slug}`} class="type-card card">
+            <a href={typeHref(b)} class="type-card card">
               <span class="icon" set:html={b.icon} />
               <strong>{b.name}</strong>
               <span>{b.short}</span>

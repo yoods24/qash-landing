@@ -10,11 +10,11 @@ const waMessage = 'Halo Qash, saya ingin tahu profil yang pas untuk usaha saya.'
 
 // A type with a photo (typePhotos) shows that; the others show one screen.
 const detail: Record<string, { profile: string; who: string; flow: string[]; modules: string[]; off?: string; shot?: (typeof shots)[keyof typeof shots] }> = {
-  'kedai-kopi': {
+  'coffee-shop': {
     profile: 'Restoran layanan cepat',
-    who: 'Warung kopi, kedai minuman, dan kios makanan cepat dengan satu counter.',
-    flow: ['Pesanan dibuat di kasir', 'Bar menyiapkan dari layar dapur', 'Nomor dipanggil di papan antrean', 'Selesai di counter'],
-    modules: ['Kasir & register', 'Layar dapur satu stasiun', 'Papan nomor antrean dan layar pelanggan', 'Bahan & stok dengan resep', 'Absensi dari ponsel'],
+    who: 'Coffee shop dan bar minuman dengan satu counter.',
+    flow: ['Pesanan dibuat di kasir', 'Bar menyiapkan dari layar dapur', 'Nomor di struk dipanggil', 'Selesai di counter'],
+    modules: ['Kasir & register', 'Layar dapur satu stasiun', 'Layar pelanggan dan nomor antrean di struk', 'Bahan & stok dengan resep', 'Absensi dari ponsel'],
     off: 'Aplikasi pelayan dan denah meja tidak perlu dinyalakan.',
   },
   'kafe-bakery': {
@@ -33,14 +33,14 @@ const detail: Record<string, { profile: string; who: string; flow: string[]; mod
   'bar-lounge': {
     profile: 'Restoran layanan penuh',
     who: 'Bar, lounge, dan tempat yang baru ramai setelah jam sembilan malam.',
-    flow: ['Tab dibuka per meja, atau per tamu lewat QR sesi', 'Stasiun bar menyiapkan', 'Pelayan mengantar', 'Tutup tab, lalu tutup register di akhir hari bisnis'],
-    modules: ['QR sesi yang dicetak kasir per tamu', 'Layar dapur untuk stasiun bar', 'Promo per periode untuk happy hour', 'Hari bisnis yang bisa lewat tengah malam', 'Roster untuk shift malam'],
+    flow: ['Tab dibuka per meja, atau per rombongan lewat QR sesi', 'Stasiun bar menyiapkan', 'Pelayan mengantar', 'Tutup tab, lalu tutup register di akhir hari bisnis'],
+    modules: ['QR sesi yang dicetak kasir per rombongan', 'Layar dapur untuk stasiun bar', 'Promo per periode untuk happy hour', 'Hari bisnis yang bisa lewat tengah malam', 'Roster untuk shift malam'],
   },
   'food-court': {
     profile: 'Restoran layanan cepat',
     who: 'Kios di food court dan tempat dengan antrean panjang tanpa meja sendiri.',
-    flow: ['Pesanan dibuat di kasir atau lewat tautan', 'Dapur menyiapkan', 'Nomor dipanggil di papan antrean', 'Diambil di counter'],
-    modules: ['Kasir dengan bawa pulang dan ambil sendiri', 'Papan nomor antrean dengan bunyi saat siap', 'Pesan via tautan tanpa meja', 'Layar dapur', 'Laporan per outlet'],
+    flow: ['Pesanan dibuat di kasir atau lewat tautan', 'Dapur menyiapkan', 'Nomor di struk dipanggil', 'Diambil di counter'],
+    modules: ['Kasir untuk bawa pulang', 'Nomor antrean di struk', 'Pesan via tautan tanpa meja', 'Layar dapur', 'Laporan per outlet'],
     shot: shots.posMobile,
   },
   ritel: {
@@ -64,7 +64,7 @@ const types = businessTypes.map((b) => ({ ...b, ...detail[b.slug] }));
 
 <Layout
   title="Jenis usaha — Qash"
-  description="Kedai kopi, kafe, restoran, bar, food court, ritel, sampai jaringan multi-outlet. Setiap outlet memilih profilnya dan Qash menyalakan modul yang perlu saja."
+  description="Coffee shop, bakery, restoran, bar, food court, ritel, sampai jaringan multi-outlet. Setiap outlet memilih profilnya dan Qash menyalakan modul yang perlu saja."
   wa={waMessage}
 >
   <section class="page-hero">
@@ -123,7 +123,10 @@ const types = businessTypes.map((b) => ({ ...b, ...detail[b.slug] }));
               t.shot && <div class="shot"><Frame shot={t.shot} sizes="(max-width: 900px) 100vw, 40vw" /></div>
             )}
           </div>
-          <p class="ask-type"><a href={wa(`Halo Qash, saya punya ${t.name.toLowerCase()} dan ingin lihat demo.`)} class="text-link arrow">Tanya soal {t.name.toLowerCase()} lewat WhatsApp</a></p>
+          <p class="ask-type">
+            {t.page && <a href={t.page} class="text-link arrow">Lihat halaman {t.name}</a>}
+            <a href={wa(`Halo Qash, saya punya ${t.name.toLowerCase()} dan ingin lihat demo.`)} class="text-link arrow">Tanya soal {t.name.toLowerCase()} lewat WhatsApp</a>
+          </p>
         </article>
       ))}
     </div>
@@ -148,7 +151,7 @@ const types = businessTypes.map((b) => ({ ...b, ...detail[b.slug] }));
   .profiles strong { color: var(--ink); }
   .page-hero .jump { margin-top: 1.75rem; }
   @media (min-width: 901px) { .page-hero .jump { display: none; } }
-  .ask-type { margin-top: 1.5rem; }
+  .ask-type { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1.5rem; }
 
   .layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); padding-block: clamp(2rem, 5vw, 3.5rem); }
   .side { position: sticky; top: 6rem; align-self: start; }

@@ -12,8 +12,8 @@ const notes: Record<string, string> = {
   'transfer-outlet': 'Dikirim dari pusat, dikonfirmasi di cabang. Stok berubah di dua sisi.',
   produksi: 'Satu batch: bahan mentah terpotong, hasil produksi masuk stok dengan HPP-nya.',
   pemasok: 'Setiap pengiriman tercatat ke pemasoknya; saldo terutang turun saat dibayar.',
-  absensi: 'Lokasi di dalam radius outlet dan selfie yang cocok, baru absen diterima.',
-  'split-payment': 'Satu tagihan, dua metode: sisa terhitung sendiri sampai lunas.',
+  absensi: 'Lokasi di dalam radius outlet dan selfie sebagai bukti, baru absen diterima.',
+  'split-payment': 'Satu meja, dua pembayaran: sisa tagihannya terhitung sendiri.',
 };
 ---
 
@@ -67,7 +67,7 @@ const notes: Record<string, string> = {
       <g class="ab-text" transform="translate(150 44)">
         <text class="ab-time" x="0" y="0">08:58</text>
         <text class="ab-line" x="0" y="24">Dalam radius 100 m</text>
-        <text class="ab-line" x="0" y="44">Selfie cocok</text>
+        <text class="ab-line" x="0" y="44">Selfie terkirim</text>
         <g class="ab-chip" transform="translate(0 66)"><rect x="0" y="0" width="64" height="24" rx="12" /><text x="32" y="16">Hadir</text></g>
       </g>
     </svg>
