@@ -9,8 +9,8 @@ interface Props {
   shot: Shot;
   /** Another device than the shot's own: the till runs on a tablet as well. */
   as?: ShotKind;
-  /** What the page moves in on while it scrolls (src/scripts/motion.ts, stories), each with a ring. Another screen than
-   *  the frame's own lies on top of it as a layer, hidden until its turn. */
+  /** What the page moves in on while it scrolls (src/scripts/motion.ts, stories), each with a ring that it places
+   *  there. Another screen than the frame's own lies on top of it as a layer, hidden until its turn. */
   views?: View[];
   eager?: boolean;
   priority?: boolean;
@@ -52,7 +52,7 @@ const poster = video ? await getImage({ src: shot.src, width: 1400, format: 'web
         fetchpriority={priority ? 'high' : undefined}
         decoding="async"
       />{layers.map((s) => <Image class="frame-layer" src={s.src} alt={s.alt} widths={widths} sizes={sizes ?? defaultSizes} format="webp" loading="lazy" decoding="async" />)}{
-        views?.map(({ at: [l, t, w, h], shot: s }) => <i class="frame-spot" data-layer={s && layers.indexOf(s)} style={`left: ${l}%; top: ${t}%; width: ${w}%; height: ${h}%`} />)
+        views?.map(({ at, small = at, shot: s }) => <i class="frame-spot" data-layer={s && layers.indexOf(s)} data-at={at.join()} data-small={small.join()} />)
       }</Cam>
     )
   }

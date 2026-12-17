@@ -3,13 +3,13 @@
 // later, and the way to the prices.
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
+import HeroActions from '../../components/HeroActions.astro';
 import Photo from '../../components/Photo.astro';
 import AddonRow from '../../components/AddonRow.astro';
 import ModuleTiles from '../../components/ModuleTiles.astro';
 import PriceBoard from '../../components/PriceBoard.astro';
 import Cta from '../../components/Cta.astro';
 import { businesses, type Business, type BusinessSlug } from '../../business';
-import { icons } from '../../features';
 import { wa } from '../../site';
 
 export const getStaticPaths = (() => Object.keys(businesses).map((type) => ({ params: { type } }))) satisfies GetStaticPaths;
@@ -25,10 +25,7 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
     <div class="hero-copy">
       <h1 data-split>{h1}</h1>
       <p class="lead" data-reveal style="--d: 160ms">{lead}</p>
-      <div class="actions" data-reveal style="--d: 240ms">
-        <a href={wa(waMessage)} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
-        <a href="#fitur" class="btn btn-ghost-light">Lihat fiturnya</a>
-      </div>
+      <HeroActions demo={wa(waMessage)} href="#fitur" label="Lihat fiturnya" short="Fitur" />
     </div>
   </section>
 
@@ -58,7 +55,6 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
   .hero-copy { grid-column: 2; position: relative; z-index: 1; padding: 2rem clamp(1.5rem, 4vw, 5.5rem) 2rem 0; }
   .hero h1 { font-size: clamp(2.2rem, 3.7vw, 4.4rem); }
   .hero .lead { margin-top: 1rem; max-width: 36ch; color: rgba(255, 255, 255, 0.86); }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
   /* The same, mirrored, and darker: these photos are bright on the side of the copy. */
   @media (min-width: 900.02px) {
     .left { grid-template-columns: 37fr 63fr; }
@@ -83,10 +79,7 @@ const waMessage = `Halo Qash, ${intro} dan ingin lihat demo.`;
     .long::after { background: linear-gradient(0deg, var(--ink) 12%, rgba(19, 19, 19, 0) 48%); }
   }
   @media (max-width: 620px) {
-    .actions { gap: 0.6rem; }
-    .actions .btn { padding-inline: 1.05rem; }
-    /* Longer copy than Coffee Shop's: a lower photo and both buttons on one line keep the next section in view at 360px. */
+    /* Longer copy than Coffee Shop's: a lower photo keeps the next section in view at 360px. */
     .long :global(.hero-photo), .long::after { aspect-ratio: 3 / 2; }
-    .long .actions .btn { padding-inline: 0.9rem; }
   }
 </style>

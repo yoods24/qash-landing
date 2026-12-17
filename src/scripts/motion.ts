@@ -48,8 +48,10 @@ export async function initMotion() {
     parallax();
     photoScenes();
   });
-  mm.add(`(min-width: 901px) and ${conditions.ok}`, openings);
-  mm.add(`(min-width: 901px) and (min-height: 621px) and ${conditions.ok}`, stories); // the same windows as Story.astro
+  mm.add(conditions.ok, openings);
+  // The same windows as Story.astro.
+  mm.add(`(min-width: 901px) and (min-height: 621px) and (scripting: enabled) and ${conditions.ok}`, () => stories(false));
+  mm.add(`(min-height: 321px) and (scripting: enabled) and ((max-width: 900px) or (max-height: 620px)) and ${conditions.ok}`, () => stories(true));
 
   // Line splitting and the swoosh position must see the final fonts, otherwise lines break in the wrong places.
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
@@ -78,25 +80,53 @@ function openings() {
 
 /** A scroll story (Story.astro). Its stops are every step with the whole screen showing, and then each of that step's
  *  points. The page never rests between two stops: it goes on to the next one in the direction of the scroll. Passing a
- *  third of the way there already opens that point, marks its spot, and sends the screen to it (CSS transitions). */
-function stories() {
+ *  third of the way there already opens that point, marks its spot, and sends the screen to it (CSS transitions).
+ *  On a wide window the screen moves inside its device. In a small one (`compact`) the whole device moves, until the spot
+ *  fills the stage. Under a finger the stops there are the browser's own snap points (Story.astro). */
+function stories(compact: boolean) {
+  const native = compact && matchMedia('(pointer: coarse)').matches;
   const stop = new AbortController();
   gsap.utils.toArray<HTMLElement>('[data-story]').forEach((story) => {
     const steps = [...story.querySelectorAll<HTMLElement>('[data-step]')].map((el) => {
-      const cam = el.querySelector<HTMLElement>('.frame-cam');
+      const cam = el.querySelector<HTMLElement>('.frame-cam')!; // every step has points, so every device has one
+      const mover = compact ? el.querySelector<HTMLElement>('.dolly')! : cam;
       const rings = [...el.querySelectorAll<HTMLElement>('.frame-spot')];
       const layers = [...el.querySelectorAll<HTMLElement>('.frame-layer')];
       const points = [...el.querySelectorAll<HTMLElement>('[data-point]')];
+      const spots = rings.map((r) => {
+        const [l, t, w, h] = (compact ? r.dataset.small : r.dataset.at)!.split(',').map(Number);
+        Object.assign(r.style, { left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` });
+        return { l, t, w, h };
+      });
       // Near enough to read a spot, with some screen around it, and never past the screen's edges.
-      const views = rings.map((r) => {
-        const [l, t, w, h] = [r.style.left, r.style.top, r.style.width, r.style.height].map(parseFloat);
+      const inside = () => spots.map(({ l, t, w, h }) => {
         const z = Math.max(1, Math.min(86 / w, 72 / h, 2.5));
         const edge = (at: number) => gsap.utils.clamp(100 - 100 * z, 0, 50 - at * z);
         return { z, transform: `translate(${edge(l + w / 2)}%, ${edge(t + h / 2)}%) scale(${z})` };
       });
+      // The same for the whole device on its stage: the spot in the middle and nearly as wide as the stage, but hardly
+      // larger than in the app, and an edge of the device never further in than where it stood.
+      const across = () => {
+        const stage = mover.parentElement!;
+        const frame = cam.parentElement!;
+        const app = el.querySelector('[data-screen="phone"]') ? 390 : 1920; // the width of the screen in the app
+        const [W, H, w, h] = [stage.clientWidth, stage.clientHeight, cam.offsetWidth / 100, cam.offsetHeight / 100];
+        const [x, y] = [frame.offsetLeft + frame.clientLeft, frame.offsetTop + frame.clientTop];
+        return spots.map((s) => {
+          const z = Math.max(1, Math.min((W - 40) / (s.w * w), (H - 56) / (s.h * h), (1.15 * app) / cam.offsetWidth));
+          const place = (room: number, size: number, from: number, at: number) => {
+            const to = room / 2 - from - at * z;
+            const ends = [room - 20 - from - size * z, 20 - from];
+            return gsap.utils.clamp(Math.min(...ends), Math.max(...ends), to);
+          };
+          const tx = place(W, mover.offsetWidth, mover.offsetLeft, x + (s.l + s.w / 2) * w);
+          const ty = place(H, mover.offsetHeight, mover.offsetTop, y + (s.t + s.h / 2) * h);
+          return { z, transform: `translate(${tx}px, ${ty}px) scale(${z})` };
+        });
+      };
       const picks = points.map((p) => p.querySelector<HTMLButtonElement>('.pick')!);
       picks.forEach((b) => (b.hidden = false));
-      return { el, cam, rings, layers, points, picks, views };
+      return { el, mover, rings, layers, points, picks, look: compact ? across : inside, views: [] as ReturnType<typeof inside> };
     });
     const stops = steps.flatMap((step) => [-1, ...step.points.keys()].map((point) => ({ step, point, y: 0 })));
     let now = -1;
@@ -107,6 +137,7 @@ function stories() {
       const view = panel.offsetHeight;
       const bar = parseFloat(getComputedStyle(panel).top);
       zone = view * 0.18;
+      steps.forEach((s) => (s.views = s.look()));
       stops.forEach((s) => {
         const gap = view * parseFloat(getComputedStyle(s.step.el).getPropertyValue('--gap'));
         s.y = s.step.el.getBoundingClientRect().top + scrollY - bar + (s.point + 1) * gap;
@@ -118,10 +149,8 @@ function stories() {
       steps.forEach((step) => {
         const first = stops.findIndex((s) => s.step === step);
         const open = Math.min(to - first, step.points.length) - 1; // steps already covered keep their last point
-        if (step.cam) {
-          step.cam.style.transform = step.views[open]?.transform ?? '';
-          if (step.views[open]) step.cam.style.setProperty('--z', String(step.views[open].z));
-        }
+        step.mover.style.transform = step.views[open]?.transform ?? '';
+        if (step.views[open]) step.mover.style.setProperty('--z', String(step.views[open].z));
         step.layers.forEach((l, i) => l.classList.toggle('on', String(i) === step.rings[open]?.dataset.layer));
         step.points.forEach((p, i) => {
           p.classList.toggle('on', i === open);
@@ -137,14 +166,18 @@ function stories() {
       while (k && y < stops[k].y - (stops[k].y - stops[k - 1].y) * 0.35) k--;
       show(k);
     };
-    const go = (to: number) => gsap.to(window, { scrollTo: { y: stops[to].y, autoKill: true }, duration: 0.5, ease: 'power3.out', overwrite: true });
+    const go = (to: number) => {
+      if (native) scrollTo({ top: stops[to].y, behavior: 'smooth' }); // snap points pull at a scroll that is set frame by frame
+      else gsap.to(window, { scrollTo: { y: stops[to].y, autoKill: true }, duration: 0.5, ease: 'power3.out', overwrite: true });
+    };
 
     ScrollTrigger.create({
       start: () => (measure(), stops[0].y - zone),
       end: () => stops[stops.length - 1].y + zone,
       onUpdate: follow,
-      onRefresh: follow,
-      snap: {
+      onRefresh: () => ((now = -1), follow()), // the window may have another size, and the views with it
+      onToggle: (self) => compact && document.body.classList.toggle('in-story', self.isActive),
+      snap: native ? undefined : {
         snapTo: (at, self) => {
           const { start, end, direction } = self!;
           const y = start + at * (end - start);
@@ -171,7 +204,8 @@ function stories() {
   return () => {
     stop.abort();
     document.querySelectorAll('[data-story] .on').forEach((el) => el.classList.remove('on'));
-    document.querySelectorAll('[data-story] .frame-cam').forEach((el) => el.removeAttribute('style'));
+    document.querySelectorAll('[data-story] :is(.dolly, .frame-cam)').forEach((el) => el.removeAttribute('style'));
+    document.body.classList.remove('in-story');
     document.querySelectorAll<HTMLButtonElement>('[data-story] .pick').forEach((b) => (b.hidden = true));
   };
 }

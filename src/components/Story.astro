@@ -2,8 +2,11 @@
 // A scroll story. Every step is one panel, a window high: a device, and beside it the step's list. The panel stays in
 // place while its points open one by one, each with the screen moving in on its spot, and then the next panel slides
 // over it like a curtain (it starts a window early, and has a solid background). The scroll locks onto every point:
-// src/scripts/motion.ts, stories. In narrow or low windows, and without motion or JavaScript, nothing opens or covers:
-// every point is there with its own piece of the screen.
+// src/scripts/motion.ts, stories.
+// On phones, tablets and low windows the panel is a stage with a caption: the camera moves in on the whole device, past
+// the edges of the stage, so the spot is as large as it is in the app, and the caption shows one point at a time under a
+// bar with a part for each. Under a finger the browser's own scroll snapping locks the points (.stop), one per swipe.
+// Without motion or JavaScript nothing opens or covers: every point is there with its own piece of the screen.
 import Crop from './Crop.astro';
 import Device from './Device.astro';
 import type { Step } from '../stories';
@@ -15,15 +18,21 @@ interface Props {
 }
 
 const { title, steps, flip } = Astro.props;
+const end = `${steps[0].id}-lewati`;
 ---
 
 <section class:list={['story', { flip }]} data-story>
+  <i class="stop edge"></i>
   <div class="container"><h2>{title}</h2></div>
   {steps.map((s) => (
     <div id={s.id} class="step" style={`--points: ${s.points?.length ?? 0}`} data-step>
+      {s.also?.map((id) => <span {id} class="also" />)}
+      {[s, ...(s.points ?? [])].map((_, i) => <i class="stop" style={`--i: ${i}`} />)}
       <div class="panel" data-panel>
         <div class="screen" data-screen={s.as ?? s.shot.kind}>
-          <Device shot={s.shot} as={s.as} views={s.points} sizes={`(max-width: 900px) 100vw, ${(s.as ?? s.shot.kind) === 'phone' ? '28rem' : '2300px'}`} />
+          <div class="dolly" data-moves>
+            <Device shot={s.shot} as={s.as} views={s.points} sizes={(s.as ?? s.shot.kind) === 'phone' ? '28rem' : '(max-width: 900px) 1100px, 2300px'} />
+          </div>
         </div>
         <div class="words">
           <h3>{s.title}</h3>
@@ -31,30 +40,36 @@ const { title, steps, flip } = Astro.props;
           {s.points && (
             <ul class="points">
               {s.points.map((p, i) => (
-                <li class="point" data-point>
+                <li class="point" style={`--i: ${i}`} data-point>
                   <Crop shot={p.shot ?? { ...s.shot, alt: '' }} at={p.small ?? p.at} />
                   <h4 id={`${s.id}-${i + 1}`}>{p.text}</h4>
                   <div class="pros"><ul>{p.pros.map((t) => <li>{t}</li>)}</ul></div>
-                  {/* Covers the line; only there while the list opens and closes (motion.ts). */}
+                  {/* Covers the line (or is its part of the bar); only there while the list opens and closes (motion.ts). */}
                   <button type="button" class="pick" aria-labelledby={`${s.id}-${i + 1}`} aria-expanded="false" hidden></button>
                 </li>
               ))}
             </ul>
           )}
+          <a class="skip-on" href={`#${end}`}>Lewati</a>
         </div>
       </div>
     </div>
   ))}
+  <i id={end} class="stop edge end"></i>
 </section>
 
 <style>
-  .story { --bar: 4.8rem; --view: calc(100dvh - var(--bar)); }
+  .story { position: relative; --bar: 4.8rem; --view: calc(100dvh - var(--bar)); }
+  .story + .story, :global(.ps) + .story { padding-top: clamp(4rem, 9vw, 7.5rem); }
   h2 { max-width: 15ch; font-size: clamp(2.1rem, 4.6vw, 3.6rem); }
-  .step { scroll-margin-top: calc(var(--bar) - 5.5rem); } /* 5.5rem: html's scroll-padding */
+  .step { position: relative; }
+  .step, .also, .stop { scroll-margin-top: calc(var(--bar) - 5.5rem); } /* 5.5rem: html's scroll-padding */
+  .also, .stop { position: absolute; top: 0; height: 1px; }
   .panel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5.5rem); padding-inline: max(clamp(1.25rem, 4vw, 4rem), 50% - 46rem); background: var(--white); }
   .flip .panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
-  .screen { position: sticky; top: var(--bar); display: grid; align-items: center; justify-items: center; height: var(--view); }
+  .screen { position: sticky; top: var(--bar); display: grid; align-items: center; height: var(--view); }
   .flip .screen { order: 1; }
+  .dolly { position: relative; display: grid; justify-items: center; }
   /* As wide as the column, but never taller than the window. */
   .screen :global(.device) { width: min(100%, (var(--view) - 5rem) * 1.75); }
   .screen :global(.device-phone) { width: min(100%, (var(--view) - 3rem) * 0.45); max-width: 22rem; }
@@ -67,23 +82,49 @@ const { title, steps, flip } = Astro.props;
   h4 { margin-top: 0.75rem; font-size: 1.3rem; line-height: 1.3; }
   .pros li { position: relative; margin-top: 0.4rem; padding-left: 1.15rem; line-height: 1.45; text-wrap: pretty; }
   .pros li::before { content: ''; position: absolute; left: 0.1rem; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .skip-on { display: none; }
   .pick { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
   .pick:focus-visible { outline: 3px solid var(--navy); outline-offset: -3px; }
+
+  /* Small windows without motion: one column, everything open. */
+  @media (max-width: 900px), (max-height: 620px) {
+    .panel, .flip .panel { display: block; width: min(100% - 2.5rem, var(--container)); margin-inline: auto; padding: 0; }
+    .screen, .words { max-width: 46rem; }
+    .screen { position: static; height: auto; margin-top: 3rem; }
+    .screen :global(.device), .screen :global(.device-tablet) { width: 100%; }
+    .screen :global(.device-phone) { width: 72%; }
+    .words { padding-block: 1.75rem 2rem; }
+  }
+
+  /* What both moving layouts share: the panel that stays, the curtain, and screens that change inside the device. */
+  @media (min-height: 321px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .step { height: calc(var(--view) * (2 + var(--points) * var(--gap))); margin-bottom: calc(-1 * var(--view)); } /* --gap: windows of scroll per point */
+    .step:last-of-type { height: calc(var(--view) * (1 + var(--points) * var(--gap))); margin-bottom: 0; }
+    .panel { position: sticky; top: var(--bar); height: var(--view); }
+    .point :global(.crop) { display: none; }
+
+    /* A new screen fades in over the last one, which waits under it; the device's own screen comes back when none is on. */
+    .step .screen :global(.frame .frame-layer) { display: block; opacity: 0; transition: opacity 0s 260ms; }
+    .step .screen :global(.frame .frame-layer.on) { z-index: 1; opacity: 1; transition: opacity 260ms; }
+    .step .screen :global(.frame-cam:not(:has(.frame-layer.on)) .frame-layer) { transition: opacity 260ms; }
+
+    /* The screen jumps to its spot; the ring waits until it is nearly there. */
+    .screen :global(.frame-spot) { transition: opacity 120ms; }
+    .screen :global(.frame-spot.on) { opacity: 1; transition: opacity 200ms 260ms; }
+  }
 
   @media (min-width: 901px) and (min-height: 621px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* GSAP moves the page to the next point; the browser's own smooth scrolling would fight it. */
     :global(html:has([data-story])) { scroll-behavior: auto; }
-    .step { --gap: 0.34; height: calc(var(--view) * (2 + var(--points) * var(--gap))); margin-bottom: calc(-1 * var(--view)); } /* --gap: windows of scroll per point */
-    .step:last-child { height: calc(var(--view) * (1 + var(--points) * var(--gap))); margin-bottom: 0; }
-    .panel { position: sticky; top: var(--bar); height: var(--view); }
+    .step { --gap: 0.34; }
     .screen { position: static; }
+    .screen :global(.frame-cam) { transition: transform 550ms var(--ease); }
     .words { padding-block: max(1.25rem, (var(--view) - 21rem - var(--points) * 3rem) / 2) 0; } /* the list with one point open, so the text never shifts */
 
     /* The list reads like the contents of a manual, as in the pop-ups (ModuleSheet): a rule down the side, the open
        item marked on it. */
     .points { margin-top: clamp(1rem, 3dvh, 1.75rem); border-left: 1px solid var(--line); }
     .point { margin: 0 0 2px -2px; padding: clamp(0.45rem, 1.2dvh, 0.7rem) 0.9rem clamp(0.45rem, 1.2dvh, 0.7rem) 1.1rem; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; transition: border-color 200ms var(--ease), background-color 200ms var(--ease); }
-    .point :global(.crop) { display: none; }
     h4 { margin: 0; font-size: 1.15rem; font-weight: 500; color: var(--muted); transition: color 200ms var(--ease); }
     .pros { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 320ms var(--ease), opacity 200ms var(--ease), visibility 320ms; }
     .pros ul { min-height: 0; overflow: hidden; }
@@ -92,28 +133,86 @@ const { title, steps, flip } = Astro.props;
     .on h4 { font-weight: 600; color: var(--orange-text); }
     .on .pros { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
     .point:not(.on):hover h4 { color: var(--navy); }
-
-    /* A new screen fades in over the last one, which waits under it; the device's own screen comes back when none is on. */
-    .step .screen :global(.frame .frame-layer) { display: block; opacity: 0; transition: opacity 0s 260ms; }
-    .step .screen :global(.frame .frame-layer.on) { z-index: 1; opacity: 1; transition: opacity 260ms; }
-    .step .screen :global(.frame-cam:not(:has(.frame-layer.on)) .frame-layer) { transition: opacity 260ms; }
-
-    /* The screen jumps to its spot; the ring waits until it is nearly there. */
-    .screen :global(.frame-cam) { transition: transform 550ms var(--ease); }
-    .screen :global(.frame-spot) { transition: opacity 120ms; }
-    .screen :global(.frame-spot.on) { opacity: 1; transition: opacity 200ms 260ms; }
   }
 
   @media (min-width: 901px) and (max-width: 1100px) and (min-height: 621px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .say { display: none; } /* a low window this narrow has no room for it above five points */
   }
 
-  @media (max-width: 900px), (max-height: 620px) {
-    .panel, .flip .panel { display: block; width: min(100% - 2.5rem, var(--container)); margin-inline: auto; padding: 0; }
-    .screen, .words { max-width: 46rem; }
-    .screen { position: static; height: auto; margin-top: 3rem; }
-    .screen :global(.device), .screen :global(.device-tablet) { width: 100%; }
-    .screen :global(.device-phone) { width: 72%; }
-    .words { padding-block: 1.75rem 2rem; }
+  /* The stage and its caption. The same windows as `compact` in motion.ts. */
+  @media (min-height: 321px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) and ((max-width: 900px) or (max-height: 620px)) {
+    .stop { top: calc(var(--view) * var(--gap) * var(--i)); scroll-snap-align: start; scroll-snap-stop: always; }
+    .edge { top: -1.5rem; scroll-snap-stop: normal; }
+    .end { top: 100%; }
+
+    /* One swipe, one point. Outside the story the page is free, and only near its first stop is it pulled in; inside
+       (in-story, motion.ts) it always rests on a stop. The edges are the way out: just above the title, and just below
+       the last panel. A mouse wheel moves too little at a time for this, so there motion.ts does the snapping. */
+    @media (pointer: coarse) {
+      :global(html:has([data-story])) { scroll-snap-type: y proximity; }
+      :global(html:has(.in-story)) { scroll-snap-type: y mandatory; }
+    }
+    @media not (pointer: coarse) {
+      :global(html:has([data-story])) { scroll-behavior: auto; }
+    }
+
+    /* A phone's address bar slides away while scrolling. The panel is as high as the window without it, so the next one
+       never shows under it, and what is in the panel fits the window with it. */
+    .story { --view: calc(100lvh - var(--bar)); }
+    .step { --gap: 0.55; }
+    h2 { margin-bottom: 2rem; }
+    .panel, .flip .panel { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0; width: auto; margin: 0; padding: 0 0 calc(100lvh - 100svh); overflow: clip; }
+
+    .flip .screen { order: 0; }
+    .screen { position: relative; top: 0; container-type: size; align-items: safe center; justify-items: center; max-width: none; height: auto; margin: 0; padding-block: 1.5rem; overflow: clip; background: var(--cream); }
+    .dolly { transform-origin: 0 0; transition: transform 700ms var(--ease); }
+    .screen :global(.device), .screen :global(.device-tablet) { width: min(100cqw - 2.5rem, 100cqh * 1.7); }
+    .screen :global(.device-phone) { width: min(60cqw, max(100cqh * 0.46, 11.5rem)); }
+    .step:has(.on) .screen :global(.frame-zoom-icon) { opacity: 0; } /* it would grow with the device */
+
+    .words { position: relative; display: grid; grid-template-rows: auto 1fr; align-content: start; width: 100%; max-width: 46rem; margin-inline: auto; padding: 2.9rem 1.25rem 1.5rem; }
+    h3 { grid-area: 1 / 1; font-size: 1.7rem; }
+    .say { grid-area: 2 / 1; margin-top: 0.75rem; font-size: 1.1rem; }
+    .points { grid-area: 1 / 1 / 3 / 2; display: grid; }
+    .point { position: static; grid-area: 1 / 1; margin: 0; }
+    h4 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+    .pros { margin-top: 0.7rem; }
+    /* The title makes way for a point, and a point for the next. */
+    .words > h3, .say, h4, .pros { transition: opacity 260ms var(--ease) 120ms, transform 420ms var(--ease) 120ms, visibility 0s 120ms; }
+    .words:has(.on) > :is(h3, .say), .point:not(.on) :is(h4, .pros) { visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 120ms, transform 0s 120ms, visibility 0s 120ms; }
+
+    /* The bar: a part for each point, filled up to the open one, and the way past the whole story. */
+    .words { --part: calc((100% - 6.25rem) / var(--points)); }
+    .pick { inset: 0 auto auto calc(1.05rem + var(--part) * var(--i)); width: var(--part); height: 2.75rem; }
+    .skip-on { position: absolute; top: 0; right: 0.5rem; display: block; padding: 0.7rem 0.75rem; font-size: 0.85rem; line-height: 1.1rem; color: var(--muted); text-decoration: none; }
+    .skip-on:hover, .skip-on:focus-visible { color: var(--orange-text); }
+    .pick::before, .pick::after { content: ''; position: absolute; inset: 1.15rem 0.2rem auto; height: 4px; border-radius: 4px; background: var(--line); }
+    .pick::after { background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease); }
+    .on .pick::after, .point:has(~ .on) .pick::after { transform: none; }
+
+    /* The button that floats over the page on phones (Layout.astro) would lie on the caption. */
+    :global(body.in-story .wa-bar) { opacity: 0; pointer-events: none; }
+  }
+
+  /* A tablet's caption: the title and the text side by side. */
+  @media (min-width: 600px) and (max-width: 900px) and (min-height: 621px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .words { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 2.5rem; padding-block: 3.5rem 3rem; }
+    .say { grid-area: 1 / 2; margin: 0; }
+    .points { grid-area: 1 / 1 / 2 / 3; grid-template-columns: subgrid; }
+    .point { display: grid; grid-template-columns: subgrid; grid-column: 1 / 3; }
+    h4 { font-size: 1.7rem; }
+    .pros { margin-top: -0.2rem; }
+    .pros li { font-size: 1.1rem; }
+    .pick { height: 3.25rem; }
+    .pick::before, .pick::after { top: 1.4rem; }
+    .skip-on { padding-block: 0.95rem; }
+  }
+
+  /* A phone on its side, or a low window: the caption beside the stage. */
+  @media (min-height: 321px) and (max-height: 620px) and (min-aspect-ratio: 13/10) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .panel, .flip .panel { grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
+    .flip .panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    .flip .screen { order: 1; }
+    .words { padding-bottom: 0.5rem; }
   }
 </style>

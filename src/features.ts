@@ -73,6 +73,8 @@ export type Spot = [number, number, number, number];
 /** A spot the page moves in on, on a screen of its own when the device has to change screens for it. */
 export interface View {
   at: Spot;
+  /** The part of it to show instead on phones and small tablets, when the spot is too wide to read there. */
+  small?: Spot;
   shot?: Shot;
 }
 
@@ -392,18 +394,6 @@ export const shots = {
     "hrm/payslip-check",
     "Rincian gaji Bagas bulan November: hari hadir dan telat, gaji pokok, uang makan dan transport, dan potongan BPJS",
   ),
-  hrmDashboard: laptop(
-    "hrm/dashboard",
-    "Dashboard HR: tujuh dari delapan orang bertugas, satu datang terlambat, dan sembilan pengajuan menunggu keputusan",
-  ),
-  hrmProfile: laptop(
-    "hrm/employee-profile",
-    "Profil Bagas Nugroho: posisi, departemen, masa kerja, dan detail bank yang disembunyikan",
-  ),
-  hrmPayslipMobile: phone(
-    "hrm/payslip-mobile",
-    "Slip Gaji Saya di ponsel Bagas: dibayar pada 3 Desember 2026, dengan tombol unduh",
-  ),
   secRole: laptop(
     "security/role",
     "Peran Kasir: halaman dan tindakan yang dinyalakan satu per satu, dengan 12 halaman, 10 tindakan, dan 1 hak akses sensitif",
@@ -572,10 +562,6 @@ export const shots = {
     "inventory/count-post",
     "Sebelum opname diposting: kurang Rp 8.325, lebih Rp 1.800, bersih minus Rp 6.525, dan daftar empat barang yang berselisih",
   ),
-  invAlertDetail: laptop(
-    "inventory/alert-detail",
-    "Peringatan Telur Ayam: stok 32,5 dari batas 40, cukup dua hari lagi, dengan saran pesan 2 tray",
-  ),
   invTransfer: laptop(
     "inventory/transfer",
     "Terima kiriman dari Gudang Pusat: dari 300 gelas plastik, 294 diterima baik dan 6 rusak, dengan alasannya",
@@ -592,14 +578,6 @@ export const shots = {
     "inventory/home-mobile",
     "Ringkasan Stok di ponsel: Terima barang, Catat buang, Mulai opname, Buat pesanan, dan peringatan stok",
   ),
-  invWasteMobile: phone(
-    "inventory/waste-mobile",
-    "Alasan buang di ponsel: basi, kedaluwarsa, rusak, kehilangan, terbuang saat persiapan, komplain pelanggan",
-  ),
-  invCountMobile: phone(
-    "inventory/count-mobile",
-    "Opname beras di ponsel: 22 kg dihitung, selisih kurang 150 g atau Rp 2.400, dengan alasannya",
-  ),
   purchasingPoForm: laptop(
     "purchasing/po-form",
     "Pesanan pembelian ke Pasar Segar Kramat Jati: enam barang dengan jumlah dan harganya, total Rp 561.000",
@@ -611,10 +589,6 @@ export const shots = {
   purchasingPayBill: laptop(
     "purchasing/pay-bill",
     "Bayar faktur Susu Segar Lembang: total Rp 378.000, sudah dibayar Rp 189.000, sisa Rp 189.000",
-  ),
-  purchasingReceiveMobile: phone(
-    "purchasing/receive-mobile",
-    "Terima selada di ponsel: datang 2,5 kg dari pesanan 2 kg, kelebihannya ditagihkan atau dicatat bonus",
   ),
   productionRequested: laptop(
     "production/main-requested",
@@ -792,8 +766,8 @@ export const icons = {
   article: svg(
     '<path d="M19 10V6l-4-3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M9 9h4M9 13h3M14 20.5l.7-2.7 5-5 2 2-5 5-2.7.7Z"/>',
   ),
-  compare: svg(
-    '<rect x="3" y="6" width="7.5" height="15" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="18" rx="1.5"/><path d="M6 10.5h1.5M6 14h1.5M16.5 7.5H18M16.5 11H18M16.5 14.5H18"/>',
+  book: svg(
+    '<path d="M12 6.5C10 4.8 7 4.5 3 4.5v14c4 0 7 .3 9 2 2-1.7 5-2 9-2v-14c-4 0-7 .3-9 2Z"/><path d="M12 6.5v14"/>',
   ),
   help: svg(
     '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7l-4.5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M10 9.3a2 2 0 1 1 2.8 1.8c-.6.3-.8.6-.8 1.200M12 14.3h.01"/>',
@@ -1205,7 +1179,7 @@ export const suites: Suite[] = [
     slug: "keamanan",
     name: "PIN & keamanan",
     icon: icons.lock,
-    short: "Hak akses per peran, PIN, dan log-nya.",
+    short: "Hak akses per peran, PIN, dan lognya.",
     tagline: "Setiap tindakan sensitif punya PIN dan jejaknya.",
     body: "Peran dan izin per karyawan, PIN untuk void, refund, dan diskon manual, serta log yang mencatat siapa memasukkan PIN untuk apa.",
     features: [

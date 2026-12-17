@@ -184,7 +184,7 @@ const box = (r: typeof s) => `left: ${r.left}%; top: ${r.top}%; width: ${r.width
     .ps-media, .ps-right .ps-media { grid-area: 1 / 1; aspect-ratio: 4 / 3; }
     .ps-media::after { display: none; }
     .ps-copy, .ps-right .ps-copy { grid-area: 2 / 1; padding: 2rem 1.4rem 1.5rem; }
-    .ps-panel > :global(.ps-card), .ps-right .ps-panel > :global(.ps-card) { grid-area: 3 / 1; justify-self: stretch; width: auto; margin: 0 1.4rem 1.6rem; }
+    .ps-panel > :global(.ps-card), .ps-right .ps-panel > :global(.ps-card) { grid-area: 3 / 1; justify-self: stretch; width: auto; margin: 0 1.4rem var(--under, 1.6rem); }
     /* The screen sits in the middle of the narrow photo, and its label hangs under the dot so it never runs off the edge. */
     .ps-photo, .ps-right .ps-photo { --cx: 50; }
     .ps-mark { flex-direction: column; gap: 0.5rem; translate: -50% -9px; }
