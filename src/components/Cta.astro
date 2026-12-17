@@ -24,7 +24,9 @@ const href = message ? wa(message) : waUrl;
         sampai kasir pertama jalan. Tanpa perangkat baru.
       </p>
       <div class="actions">
-        <a href={href} class="btn btn-primary-no-hover"><span class="btn-icon" set:html={icons.whatsapp} />Chat via WhatsApp</a>
+        <a href={href} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Chat via WhatsApp</a>
+        <a href="https://download.withqash.com/qash.apk?v=4" class="btn btn-ghost-light">Unduh aplikasi Android</a>
+        <span class="number">{waDisplay}</span>
       </div>
     </div>
     <Photo src={photos.appScreens.src} alt="" position={photos.appScreens.position} sizes="(max-width: 860px) calc(100vw - 2.5rem), 42vw" widths={[480, 720, 960, 1280, 1725]} reveal parallax={-6} class="cta-photo" />
