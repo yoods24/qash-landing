@@ -5,11 +5,11 @@ import Frame from '../components/Frame.astro';
 import Photo from '../components/Photo.astro';
 import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
+import HeroActions from '../components/HeroActions.astro';
 import Plans from '../components/Plans.astro';
 import { scenes } from '../components/scenes';
 import { suites, icons, photos } from '../features';
 import { firstYear, perMonth, rp } from '../pricing';
-import { waUrl } from '../site';
 import heroLoop from '../assets/brand/video/hero-loop.mp4';
 import heroStill from '../assets/brand/video/hero-loop-poster.jpg';
 
@@ -62,10 +62,7 @@ const faqLd = {
           <svg class="swoosh" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path d="M5 33C62 34 118 29 172 19C204 13 234 8 256 11C274 14 287 23 295 38" /></svg>
         </div>
 
-        <div class="actions" data-reveal style="--d: 240ms">
-          <a href={waUrl} class="btn btn-primary"><span class="btn-icon" set:html={icons.whatsapp} />Jadwalkan demo</a>
-          <a href="/harga" class="btn btn-ghost-light">Lihat harganya</a>
-        </div>
+        <HeroActions href="/harga" label="Lihat harganya" short="Harga" />
         <ul class="hero-facts" data-reveal style="--d: 320ms">
           <li>Cloud Based</li>
           <li>All Device Compatible</li>
@@ -196,7 +193,7 @@ const faqLd = {
 
 <style>
   /* ── Hero: a dark panel with the brand video, edge to edge, that starts under the see-through header ── */
-  .vh { --nav: calc(4.75rem + 1px); margin-top: calc(var(--nav) * -1); }
+  .vh { --nav: calc(4.75rem + 1px); --h1: clamp(2.6rem, 5.2vw, 4.7rem); margin-top: calc(var(--nav) * -1); }
   .vh-panel {
     position: relative;
     display: grid;
@@ -213,12 +210,11 @@ const faqLd = {
   .vh-panel::before { content: ''; grid-area: 1 / 1; position: sticky; top: 0; z-index: 3; align-self: start; height: calc(var(--nav) + 1rem); background: linear-gradient(var(--ink) 80%, rgba(19, 19, 19, 0)); pointer-events: none; }
   .vh-eyebrow { color: var(--orange); }
   .vh-title { position: relative; }
-  h1 { font-size: clamp(2.6rem, 5.2vw, 4.7rem); color: var(--white); }
+  h1 { font-size: var(--h1); color: var(--white); }
   .vh-mark { font-style: normal; }
-  .swoosh { position: absolute; left: 3.7em; top: 2.05em; width: 4.4em; height: 0.42em; overflow: visible; font-size: clamp(2.6rem, 5.2vw, 4.7rem); pointer-events: none; }
+  .swoosh { position: absolute; left: 3.7em; top: 2.05em; width: 4.4em; height: 0.42em; overflow: visible; font-size: var(--h1); pointer-events: none; }
   .swoosh path { fill: none; stroke: var(--orange); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .lead { margin-top: 1.6rem; max-width: 44ch; color: rgba(255, 255, 255, 0.74); }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
   .hero-facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6); }
   .hero-facts li { display: inline-flex; align-items: center; gap: 0.5rem; }
   .hero-facts li::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--orange); }
@@ -301,7 +297,8 @@ const faqLd = {
   }
 
   /* ── Showcase carousel ────────────────────── */
-  .showcase .section-head { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .showcase .section-head { max-width: none; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .showcase .section-head p { max-width: 44rem; }
   .track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .track::-webkit-scrollbar { display: none; }
   .track:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
@@ -317,9 +314,9 @@ const faqLd = {
     .slide :global(.ps-copy) { padding-block: 2.5rem; }
     .slide :global(.ps-copy .ps-card) { display: none; }
   }
-  /* On phones the highlights go (the feature page has them), and a slide with nothing under its copy leaves room for
-     the dashes. */
+  /* On phones the highlights go (the feature page has them), and the bottom of every slide leaves room for the dashes. */
   @media (max-width: 1000px) {
+    .slide { --under: 3.25rem; }
     .slide :global(.ps-copy:last-child) { padding-bottom: 3.25rem; }
     .slide :global(.check-list) { display: none; }
   }
@@ -349,12 +346,9 @@ const faqLd = {
   /* ── Responsive ───────────────────────────────── */
   @media (max-width: 900px) {
     .types-in { flex-direction: column; align-items: start; }
-    .vh-panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .vh-panel::before { display: none; }
-    .vh-copy { padding: calc(var(--nav) + 1.5rem) 1.25rem 2rem; }
-    .vh-media { aspect-ratio: 4 / 4.4; overflow: clip; }
-    .vh-tag { top: 0.75rem; left: 0.75rem; right: 0.75rem; bottom: auto; justify-content: flex-start; }
-    .vh-tag span { padding: 0.3rem 0.6rem; font-size: 0.72rem; }
+    /* A tablet keeps the video beside the copy; below it would fill the whole screen. */
+    .vh { --h1: clamp(2.2rem, 5.2vw, 2.9rem); }
+    .vh-panel { min-height: min(38rem, 100svh - 3.65rem); }
     .amp-grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
       grid-template-rows: auto clamp(210px, 62vw, 330px) repeat(2, clamp(130px, 38vw, 200px)) auto clamp(150px, 44vw, 220px);
@@ -368,6 +362,15 @@ const faqLd = {
     }
     .amp-type { padding: 0 0 2rem; }
     .amp-type::after { bottom: 0.75rem; }
+  }
+  @media (max-width: 700px) {
+    .vh { --h1: clamp(2.2rem, 10.6vw, 3.4rem); }
+    .vh-panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .vh-panel::before { display: none; }
+    .vh-copy { padding: calc(var(--nav) + 1.5rem) 1.25rem 2rem; }
+    .vh-media { aspect-ratio: 4 / 4.4; max-height: 80svh; overflow: clip; }
+    .vh-tag { top: 0.75rem; left: 0.75rem; right: 0.75rem; bottom: auto; justify-content: flex-start; }
+    .vh-tag span { padding: 0.3rem 0.6rem; font-size: 0.72rem; }
   }
   @media (max-width: 560px) {
     .amp-blue { padding: 1rem; }

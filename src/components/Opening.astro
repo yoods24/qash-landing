@@ -6,16 +6,18 @@ import type { Shot } from '../features';
 
 interface Props {
   id: string;
+  also?: string[];
   title: string;
   text: string;
   shot: Shot;
   phone?: Shot;
 }
 
-const { id, title, text, shot, phone } = Astro.props;
+const { id, also, title, text, shot, phone } = Astro.props;
 ---
 
 <section {id} class="opening" data-opening>
+  {also?.map((id) => <span {id} class="also" />)}
   <div class="container">
     <header>
       <h2>{title}</h2>
@@ -29,7 +31,8 @@ const { id, title, text, shot, phone } = Astro.props;
 </section>
 
 <style>
-  .opening { overflow: clip; padding-block: clamp(4rem, 9vw, 7.5rem); }
+  .opening { position: relative; overflow: clip; padding-block: clamp(4rem, 9vw, 7.5rem); }
+  .also { position: absolute; top: 0; }
   header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
   h2 { max-width: 15ch; font-size: clamp(2.1rem, 4.6vw, 3.6rem); }
   header p { max-width: 34ch; font-size: 1.15rem; color: var(--muted); text-wrap: pretty; }
@@ -40,6 +43,9 @@ const { id, title, text, shot, phone } = Astro.props;
   @media (max-width: 900px) {
     header { display: block; }
     header p { margin-top: 1rem; }
+    .front { width: 23%; }
+  }
+  @media (max-width: 600px) {
     .both { padding-bottom: 0; }
     .front { position: static; width: 62%; margin: -8% auto 0; }
     .front :global(.device-phone) { margin-inline: auto; }

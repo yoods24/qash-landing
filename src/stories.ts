@@ -6,23 +6,21 @@ import { shots, type Shot, type ShotKind, type Spot, type View } from './feature
 
 export interface Step {
   id: string;
+  /** Features without a part of their own: their links in the menu land here. */
+  also?: string[];
   shot: Shot;
   /** The device it stands in, when that is not the shot's own. */
   as?: ShotKind;
   title: string;
   text: string;
   /** The list beside the device. The open point moves the screen to its spot, on another screen of the same device when it
-   *  has its own `shot`, and shows what the visitor gains by it (`pros`). `small`: the piece shown with it where the
-   *  screen does not move (phones, reduced motion), when the spot is too wide to read there. */
-  points?: (View & { text: string; pros: string[]; small?: Spot })[];
+   *  has its own `shot`, and shows what the visitor gains by it (`pros`). */
+  points?: (View & { text: string; pros: string[] })[];
 }
 
 export type Piece =
-  | { kind: 'opening'; id: string; title: string; text: string; shot: Shot; phone?: Shot }
+  | { kind: 'opening'; id: string; also?: string[]; title: string; text: string; shot: Shot; phone?: Shot }
   | { kind: 'story'; title: string; steps: Step[]; /** The device on the right. */ flip?: boolean }
-  | { kind: 'close-up'; id: string; title: string; shot: Shot; at: Spot; small?: Spot }
-  /** Smaller things side by side: each a piece of its screen, a name and one line. */
-  | { kind: 'row'; title: string; items: { id?: string; name: string; text: string; shot: Shot; at: Spot; small?: Spot }[] }
   /** The feature's own photo scene, as it was. */
   | { kind: 'scene'; id: string };
 
@@ -33,6 +31,7 @@ export const stories: Record<string, Piece[]> = {
       title: 'Dari menu sampai bayar, satu layar.',
       text: 'Kasir berjalan di laptop, tablet, atau ponsel, dengan menu dan harga yang sama.',
     },
+    { kind: 'scene', id: 'reservasi' },
     // A cashier's shift in three parts: whose it is, what they do, and what the owner reads afterwards. The session that is
     // opened up is Bagas Nugroho's of 14 December, 15:10, with the shortage of Rp 25.000.
     {
@@ -68,7 +67,7 @@ export const stories: Record<string, Piece[]> = {
           ],
         },
         {
-          id: 'melayani', shot: shots.posLaptop,
+          id: 'melayani', also: ['pelanggan'], shot: shots.posLaptop,
           title: 'Melayani tamu tanpa pindah layar.',
           text: 'Pilihan menu, dapur, dan antrean diurus dari layar kasir yang sama.',
           points: [
@@ -178,12 +177,6 @@ export const stories: Record<string, Piece[]> = {
         },
       ],
     },
-    {
-      kind: 'close-up', id: 'pelanggan', shot: shots.customers,
-      title: 'Alergi dan kebiasaan tamu, tercatat.',
-      at: [17.4, 18.4, 47, 16.2], small: [22.1, 18.9, 22.4, 10.9],
-    },
-    { kind: 'scene', id: 'reservasi' },
   ],
   // Table T5 on 16 December: Rp 431.970, paid in three parts of Rp 150.150, 55.440 and 226.380.
   'bill-pembayaran': [
@@ -461,6 +454,7 @@ export const stories: Record<string, Piece[]> = {
       title: 'Dicatat di meja, langsung ke dapur.',
       text: 'Pelayan memakai browser di ponselnya, dapur melihat pesanannya di layar. Tanpa kertas.',
     },
+    { kind: 'scene', id: 'layar-dapur' },
     {
       kind: 'story', title: 'Satu pesanan, pergi dan kembali.',
       steps: [
@@ -560,7 +554,6 @@ export const stories: Record<string, Piece[]> = {
         },
       ],
     },
-    { kind: 'scene', id: 'layar-dapur' },
   ],
 
   // One ingredient, the egg: what it costs in a portion, what is sold, what is counted, and how it is bought again.
@@ -646,15 +639,10 @@ export const stories: Record<string, Piece[]> = {
       ],
     },
     {
-      kind: 'close-up', id: 'peringatan-stok', shot: shots.invAlertDetail,
-      title: 'Telurnya cukup dua hari lagi.',
-      at: [34.6, 24.8, 30.1, 50.6],
-    },
-    {
       kind: 'story', title: 'Dibeli lagi tanpa kira-kira.', flip: true,
       steps: [
         {
-          id: 'pesanan-pembelian', shot: shots.purchasing,
+          id: 'pesanan-pembelian', also: ['peringatan-stok'], shot: shots.purchasing,
           title: 'Daftar belanjanya sudah tersusun.',
           text: 'Qash menyarankan apa yang perlu dibeli, berapa banyak, dan dari supplier mana.',
           points: [
@@ -756,23 +744,6 @@ export const stories: Record<string, Piece[]> = {
         },
       ],
     },
-    {
-      kind: 'row', title: 'Di gudang, cukup dari ponsel.',
-      items: [
-        {
-          name: 'Terima barang', shot: shots.purchasingReceiveMobile, at: [5, 58.9, 90, 27.2],
-          text: 'Datang lebih dari pesanan? Tagihkan, atau catat sebagai bonus.',
-        },
-        {
-          name: 'Catat buang', shot: shots.invWasteMobile, at: [8.4, 71.6, 91.6, 27.7],
-          text: 'Alasannya dipilih dari daftar, jadi laporannya mudah dibaca.',
-        },
-        {
-          name: 'Hitung opname', shot: shots.invCountMobile, at: [5, 42.2, 90, 27.2],
-          text: 'Hitung sambil berdiri di depan rak, satu barang demi satu.',
-        },
-      ],
-    },
   ],
 
   // Dimas plans a happy hour, Sari applies what runs at the till, and Dimas reads what the voucher RIMBUN20 brought in.
@@ -786,7 +757,7 @@ export const stories: Record<string, Piece[]> = {
       kind: 'story', title: 'Satu promo, dihitung sebelum dijalankan.',
       steps: [
         {
-          id: 'promo-produk', shot: shots.promoTypes,
+          id: 'promo-produk', also: ['promo-total'], shot: shots.promoTypes,
           title: 'Dimas tahu untung ruginya dulu.',
           text: 'Ia ingin mengisi jam sepi dengan Happy Hour, tanpa menjual di bawah modal.',
           points: [
@@ -870,11 +841,6 @@ export const stories: Record<string, Piece[]> = {
         },
       ],
     },
-    {
-      kind: 'close-up', id: 'promo-total', shot: shots.appliedChip,
-      title: 'Belanja 150 ribu, diskonnya otomatis.',
-      at: [0, 4, 100, 96],
-    },
   ],
 
   // Bagas clocks in for the shift Siang of 16 December; Ratna sets the rules and sees the result.
@@ -949,7 +915,7 @@ export const stories: Record<string, Piece[]> = {
           ],
         },
         {
-          id: 'detail-kehadiran', shot: shots.attendanceDayList,
+          id: 'detail-kehadiran', also: ['bukti-absen'], shot: shots.attendanceDayList,
           title: 'Ratna melihat hari itu.',
           text: 'Absen Bagas pukul 13.52 sudah ada di daftar, bersama tujuh rekannya.',
           points: [
@@ -974,17 +940,12 @@ export const stories: Record<string, Piece[]> = {
         },
       ],
     },
-    {
-      kind: 'close-up', id: 'bukti-absen', shot: shots.attendanceDetail,
-      title: 'Wajah, tempat, dan jam. Tercatat.',
-      at: [0, 14, 100, 64],
-    },
   ],
 
   // Ratna plans 14 to 20 December, Bagas asks for leave and a swap, Dimas checks the pay of November.
   hrm: [
     {
-      kind: 'opening', id: 'roster', shot: shots.roster, phone: shots.hrmSchedule,
+      kind: 'opening', id: 'roster', also: ['dasbor-hrm', 'karyawan-departemen'], shot: shots.roster, phone: shots.hrmSchedule,
       title: 'Seminggu kerja di satu papan.',
       text: 'Siapa bekerja kapan, per posisi atau departemen, dan hari mana yang masih kurang orang.',
     },
@@ -1102,23 +1063,6 @@ export const stories: Record<string, Piece[]> = {
               at: [76, 29.8, 22.4, 7.6],
             },
           ],
-        },
-      ],
-    },
-    {
-      kind: 'row', title: 'Sekali lihat, tanpa bertanya.',
-      items: [
-        {
-          id: 'dasbor-hrm', name: 'Dasbor HRM', shot: shots.hrmDashboard, at: [16.8, 15.1, 19.8, 14.1],
-          text: 'Siapa yang bertugas, terlambat, atau cuti hari ini, tanpa menelepon outlet.',
-        },
-        {
-          id: 'karyawan-departemen', name: 'Karyawan & departemen', shot: shots.hrmProfile, at: [35.2, 38.6, 20, 16.2],
-          text: 'Departemen, posisi, dan masa kerja. Nomor rekeningnya tersembunyi sampai dibuka.',
-        },
-        {
-          name: 'Slip gaji di ponsel', shot: shots.hrmPayslipMobile, at: [14.4, 19, 83, 15.6],
-          text: 'Karyawan melihat gajinya sudah dibayar, lalu mengunduh slipnya sendiri.',
         },
       ],
     },
@@ -1318,15 +1262,10 @@ export const stories: Record<string, Piece[]> = {
       ],
     },
     {
-      kind: 'close-up', id: 'dasbor-pemilik', shot: shots.boOwner,
-      title: 'Rabu ini, dibanding Rabu lalu.',
-      at: [64.7, 33.1, 33.4, 31], small: [17, 15.5, 19.8, 16.3],
-    },
-    {
       kind: 'story', title: 'Dari satu outlet ke semuanya.', flip: true,
       steps: [
         {
-          id: 'laporan', shot: shots.boExport,
+          id: 'laporan', also: ['dasbor-pemilik'], shot: shots.boExport,
           title: 'Laporannya siap untuk pembukuan.',
           text: 'Dimas memilih bulan ini, lalu mengirim angkanya ke bagian keuangan.',
           points: [
@@ -1466,7 +1405,7 @@ export const stories: Record<string, Piece[]> = {
           ],
         },
         {
-          id: 'terbitkan', shot: shots.studioPublished,
+          id: 'terbitkan', also: ['tautan-pesanan'], shot: shots.studioPublished,
           title: 'Satu tombol, lalu tayang.',
           text: 'Selama diedit, pengunjung masih melihat halaman yang lama.',
           points: [
@@ -1508,11 +1447,6 @@ export const stories: Record<string, Piece[]> = {
           ],
         },
       ],
-    },
-    {
-      kind: 'close-up', id: 'tautan-pesanan', shot: shots.orderingDesktop,
-      title: 'Satu tautan untuk semua tempat.',
-      at: [16.6, 78, 81.8, 22], small: [17, 78.4, 23.3, 21.5],
     },
   ],
 };

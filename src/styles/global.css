@@ -140,6 +140,7 @@ html.splash { overflow: hidden; }
 .btn:hover::before, .btn:focus-visible::before { transform: scaleX(1); }
 .btn:hover, .btn:focus-visible { color: var(--white); }
 .btn-primary { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+.btn-primary-no-hover { border-color: var(--orange); background: var(--orange); color: var(--ink); }
 .btn-primary:hover, .btn-primary:focus-visible { border-color: var(--navy); } /* no orange ring around the navy fill */
 .btn-navy { background: var(--navy); color: var(--white); }
 .btn-navy::before { background: var(--orange); }
@@ -171,7 +172,7 @@ html.splash { overflow: hidden; }
 
 .text-link { font-family: var(--font-display); font-weight: 600; color: var(--orange-text); text-decoration: none; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.arrow::after { content: ' \2192'; }
+.arrow::after { content: '\00a0\2192'; } /* never alone on a line */
 
 .card {
   background: var(--white);

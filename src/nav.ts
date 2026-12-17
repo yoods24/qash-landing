@@ -97,9 +97,9 @@ export const businessFoot: NavFoot = {
   href: '/jenis-usaha',
 };
 
-// The small dropdown. Blog and Perbandingan are a mockup: give them an href once the pages exist.
+// The small dropdown. Blog is a mockup: give it an href once the page exists.
 export const guides: NavEntry[] = [
   { name: 'Blog', icon: icons.article, short: 'Cerita dan panduan usaha F&B.' },
-  { name: 'Perbandingan', icon: icons.compare, short: 'Qash dibandingkan aplikasi kasir lain.' },
+  { name: 'Tutorial', icon: icons.book, short: 'Panduan onboarding untuk tenant baru.', href: '/tutorial' },
   { name: 'FAQ', icon: icons.help, short: 'Jawaban untuk yang sering ditanyakan.', href: '/#faq' },
 ];

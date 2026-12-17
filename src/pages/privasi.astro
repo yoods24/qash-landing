@@ -23,11 +23,13 @@ const sections = [
         </nav>
       </aside>
 
-      <article class="doc">
+      <header class="doc">
         <span class="eyebrow">Legal</span>
         <h1>Kebijakan Privasi</h1>
         <p class="effective">Berlaku efektif per tanggal 16 September 2026</p>
+      </header>
 
+      <article class="doc text">
         <h2 id="pendahuluan">Pendahuluan</h2>
         <p>PT Sukshes Dunia Akhirat (“Qash”, “Kami”) adalah pemilik konten dan operator situs web www.withqash.com, situs terkait dan microsites yang diakses melalui situs web tersebut, dan aplikasi Qash beserta seluruh fitur yang disediakan di dalamnya, mencakup manajemen pesanan, inventaris, promo, layanan pelayan dan dapur, kehadiran karyawan, HRM, POS, backoffice, tagihan dan pembayaran, serta design studio, dan layanan lain yang mungkin disediakan Qash dari waktu ke waktu (secara bersama-sama “Layanan”).</p>
         <p>Dalam Kebijakan Privasi ini, yang dimaksud dengan:</p>
@@ -101,8 +103,8 @@ const sections = [
 
 <style>
   .policy { padding-top: clamp(2.5rem, 5vw, 4rem); }
-  .grid { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 3rem 4rem; align-items: start; }
-  aside { position: sticky; top: 6rem; align-self: start; }
+  .grid { display: grid; grid-template: 'toc head' auto 'toc text' 1fr / 17rem minmax(0, 1fr); column-gap: 4rem; align-items: start; }
+  aside { grid-area: toc; position: sticky; top: 6rem; align-self: start; }
   .toc { display: grid; }
   .toc a {
     padding: 0.7rem 0;
@@ -118,6 +120,8 @@ const sections = [
   .toc a:first-child { border-top: 1px solid var(--line); }
 
   .doc { max-width: 70ch; }
+  header { grid-area: head; }
+  .text { grid-area: text; }
   .doc h1 { margin-top: 0.75rem; font-size: clamp(2.2rem, 5vw, 3.4rem); }
   .effective { margin-top: 0.5rem; color: var(--muted); }
   .doc h2 { margin-top: 3rem; font-size: clamp(1.4rem, 2.4vw, 1.8rem); scroll-margin-top: 6rem; }
@@ -128,8 +132,9 @@ const sections = [
   .doc li { margin-top: 0.5rem; }
 
   @media (max-width: 800px) {
-    .grid { grid-template-columns: 1fr; }
-    aside { position: static; }
+    .grid { grid-template: 'head' 'toc' 'text' / minmax(0, 1fr); }
+    aside { position: static; margin-top: 2rem; }
+    .doc p, .doc li { text-align: start; } /* a line this short would be all gaps */
   }
 </style>
 

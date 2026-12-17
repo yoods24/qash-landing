@@ -5,11 +5,11 @@
 import Layout from '../../layouts/Layout.astro';
 import { scenes } from '../../components/scenes';
 import Cta from '../../components/Cta.astro';
+import HeroActions from '../../components/HeroActions.astro';
 import Plans from '../../components/Plans.astro';
 import Photo from '../../components/Photo.astro';
 import Opening from '../../components/Opening.astro';
 import Story from '../../components/Story.astro';
-import Crop from '../../components/Crop.astro';
 import { suites, suitePhotos, suiteHeroes, type Suite } from '../../features';
 import { stories } from '../../stories';
 import { wa } from '../../site';
@@ -40,12 +40,7 @@ const pieces = stories[suite.slug];
 <Layout title={`${suite.name} — Qash`} description={suite.body} wa={waMessage}>
   {hero && heroFeature ? (
     <hero.Scene feature={heroFeature} hero={suite} {...hero.props}>
-      <Fragment slot="actions">
-        <div class="actions" data-reveal style="--d: 280ms">
-          <a href={wa(waMessage)} class="btn btn-primary">Jadwalkan demo</a>
-          <a href="/harga" class="btn btn-ghost-light">Lihat harga</a>
-        </div>
-      </Fragment>
+      <HeroActions slot="actions" demo={wa(waMessage)} href="/harga" label="Lihat harga" short="Harga" />
     </hero.Scene>
   ) : (
   <section class="suite-hero">
@@ -59,10 +54,7 @@ const pieces = stories[suite.slug];
             <li><a href={`#${f.slug}`}><span class="icon" set:html={f.icon} />{f.name}</a></li>
           ))}
         </ul>
-        <div class="actions" data-reveal style="--d: 320ms">
-          <a href={wa(waMessage)} class="btn btn-primary">Jadwalkan demo</a>
-          <a href="/harga" class="btn btn-ghost">Lihat harga</a>
-        </div>
+        <HeroActions demo={wa(waMessage)} href="/harga" label="Lihat harga" short="Harga" onLight />
       </div>
       {photo && <Photo src={photo.src} alt={photo.alt} position={photo.position} sizes="(max-width: 900px) calc(100vw - 2.5rem), 40vw" eager reveal parallax={5} class="suite-photo" />}
     </div>
@@ -72,26 +64,6 @@ const pieces = stories[suite.slug];
   {pieces.map((p) => {
     if (p.kind === 'opening') return <Opening {...p} />;
     if (p.kind === 'story') return <Story {...p} />;
-    if (p.kind === 'close-up') return (
-      <section id={p.id} class="section section-cream close-up">
-        <div class="container">
-          <h2>{p.title}</h2>
-          <Crop shot={p.shot} at={p.at} small={p.small} grow={1.3} />
-        </div>
-      </section>
-    );
-    if (p.kind === 'row') return (
-      <section class="section section-cream row">
-        <div class="container">
-          <h2>{p.title}</h2>
-          <ul>
-            {p.items.map((m) => (
-              <li id={m.id}><Crop shot={m.shot} at={m.at} small={m.small} /><h3>{m.name}</h3><p>{m.text}</p></li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    );
     const { Scene, props } = scenes[p.id];
     return <Scene feature={suite.features.find((f) => f.slug === p.id)!} {...props} />;
   })}
@@ -128,15 +100,6 @@ const pieces = stories[suite.slug];
   .hero-grid :global(.suite-photo) { aspect-ratio: 4 / 3; border-radius: 22px; }
   h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
   .lead { margin-top: 1.25rem; max-width: 48ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-  .close-up h2 { max-width: 18ch; }
-  .close-up :global(.crop) { margin-top: clamp(2rem, 4vw, 3rem); border-radius: var(--radius); box-shadow: var(--shadow-card); }
-
-  .row h2 { max-width: 18ch; }
-  .row ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.5rem, 4vw, 3.5rem); margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; list-style: none; }
-  .row h3 { margin-top: 1.25rem; font-size: 1.3rem; }
-  .row p { max-width: 34ch; margin-top: 0.4rem; color: var(--muted); text-wrap: pretty; }
-
   /* The home page's price cards. */
   .prices { overflow-x: clip; } /* the cards slide in from the side */
   .prices header { text-align: center; }
@@ -165,6 +128,5 @@ const pieces = stories[suite.slug];
   @media (max-width: 900px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr); }
     .hero-grid :global(.suite-photo) { order: -1; aspect-ratio: 16 / 10; }
-    .row ul { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

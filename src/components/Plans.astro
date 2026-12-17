@@ -225,6 +225,13 @@ const plans = [
     .plans:has([value='bulanan']:checked) .cards, .plans:has([value='tahunan']:checked) .cards { grid-template: none; gap: 1rem; max-width: 34rem; margin-inline: auto; }
     .cards .plan { display: block; }
   }
+  /* A tablet: one card under the other, each with its points beside the price. */
+  @media (min-width: 640px) and (max-width: 1000px) {
+    .plans:has([value='bulanan']:checked) .cards, .plans:has([value='tahunan']:checked) .cards { max-width: 46rem; }
+    .cards .plan { display: grid; grid-row: auto; grid-template: none / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 2rem; }
+    .cards .plan > * { grid-column: 1; }
+    .cards .plan > .points { grid-area: 1 / 2 / span 6; margin: 0; padding: 0.4rem 0 0 2rem; border-top: 0; border-left: 1px solid var(--line); }
+  }
   @media (max-width: 760px) {
     .wide-in { grid-template-columns: 1fr; }
   }
